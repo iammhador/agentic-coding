@@ -1,0 +1,110 @@
+import { useSyncExternalStore } from "react"
+
+/* Small localStorage-backed stores. Keys are kept from the first version so progress carries over. */
+const DONE = "ccfc-done-v1"
+const QUIZ = "ccfc-quiz-v1"
+const MODE = "ccfc-mode"
+
+const read = <T,>(k: string, d: T): T => {
+  try {
+    const v = localStorage.getItem(k)
+    return v ? (JSON.parse(v) as T) : d
+  } catch {
+    return d
+  }
+}
+const write = (k: string, v: unknown) => {
+  try {
+    localStorage.setItem(k, JSON.stringify(v))
+  } catch {
+    /* storage unavailable: keep in memory only */
+  }
+}
+
+function createStore<T>(get: () => T) {
+  let state = get()
+  const subs = new Set<() => void>()
+  return {
+    get: () => state,
+    set(next: T) {
+      state = next
+      subs.forEach((f) => f())
+    },
+    subscribe(f: () => void) {
+      subs.add(f)
+      return () => subs.delete(f)
+    },
+  }
+}
+
+const doneStore = createStore<string[]>(() => read<string[]>(DONE, []))
+const quizStore = createStore<Record<string, number>>(() => read(QUIZ, {}))
+
+export function useDone() {
+  const list = useSyncExternalStore(doneStore.subscribe, doneStore.get)
+  return {
+    done: new Set(list),
+    toggle(id: string) {
+      const s = new Set(doneStore.get())
+      if (s.has(id)) s.delete(id)
+      else s.add(id)
+      const next = [...s]
+      write(DONE, next)
+      doneStore.set(next)
+    },
+    reset() {
+      write(DONE, [])
+      doneStore.set([])
+      write(QUIZ, {})
+      quizStore.set({})
+    },
+  }
+}
+
+export function useQuizScores() {
+  const scores = useSyncExternalStore(quizStore.subscribe, quizStore.get)
+  return {
+    scores,
+    record(id: string, score: number) {
+      const next = { ...quizStore.get(), [id]: Math.max(score, quizStore.get()[id] ?? 0) }
+      write(QUIZ, next)
+      quizStore.set(next)
+    },
+  }
+}
+
+/* theme: light unless the reader picked dark */
+const modeStore = createStore<"light" | "dark">(() => {
+  try {
+    return localStorage.getItem(MODE) === "dark" ? "dark" : "light"
+  } catch {
+    return "light"
+  }
+})
+export const applyMode = (m: "light" | "dark") => document.documentElement.classList.toggle("dark", m === "dark")
+applyMode(modeStore.get())
+export function useMode() {
+  const mode = useSyncExternalStore(modeStore.subscribe, modeStore.get)
+  return {
+    mode,
+    toggle() {
+      const next = mode === "dark" ? "light" : "dark"
+      try {
+        localStorage.setItem(MODE, next)
+      } catch {
+        /* ignore */
+      }
+      applyMode(next)
+      modeStore.set(next)
+    },
+  }
+}
+
+/* hash routing: #m3 (module), #m3-2 (lesson), #videos, #glossary, #progress, #cheatsheet */
+const hashStore = createStore<string>(() => location.hash.slice(1))
+window.addEventListener("hashchange", () => hashStore.set(location.hash.slice(1)))
+export const useHash = () => useSyncExternalStore(hashStore.subscribe, hashStore.get)
+export const go = (h: string) => {
+  if (location.hash.slice(1) === h) window.scrollTo({ top: 0 })
+  location.hash = h
+}

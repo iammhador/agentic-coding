@@ -1,0 +1,216 @@
+import { useMemo, useState } from "react"
+import { motion } from "motion/react"
+import { Search, PlayCircle, GraduationCap, BookA, RotateCcw, ArrowRight, Target, Trophy, BookOpen, Flame } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Illustration, Ring, VideoCard, fade } from "@/components/course/bits"
+import { modules, courses, videosFor, videoCount, glossary, moduleById, lessons, extraFor, totalMinutes, fmtHours } from "@/data"
+import { useDone, useQuizScores } from "@/lib/store"
+import { cn } from "@/lib/utils"
+
+export function PageHead({ icon: Icon, title, desc, children }: { icon: typeof Search; title: string; desc: string; children?: React.ReactNode }) {
+  return (
+    <section className="relative overflow-hidden border-b">
+      <div className="glow pointer-events-none absolute inset-0 opacity-60" />
+      <motion.div {...fade} className="relative mx-auto max-w-[1240px] px-4 py-10 md:px-6 md:py-14">
+        <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_var(--brand)]"><Icon className="size-5" /></span>
+        <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
+        <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{desc}</p>
+        {children}
+      </motion.div>
+    </section>
+  )
+}
+
+export function VideosPage() {
+  const [q, setQ] = useState("")
+  const [mod, setMod] = useState("all")
+  const query = q.trim().toLowerCase()
+  const match = (v: { title: string; by: string; why: string }) => !query || (v.title + " " + v.by + " " + v.why).toLowerCase().includes(query)
+  const groups = modules.map((m) => ({ m, vids: videosFor(m.id).filter(match) })).filter((g) => g.vids.length && (mod === "all" || mod === g.m.id))
+  const cs = courses.filter(match)
+  const shown = groups.reduce((a, g) => a + g.vids.length, 0) + (mod === "all" || mod === "courses" ? cs.length : 0)
+
+  return (
+    <div>
+      <PageHead icon={PlayCircle} title="Video library" desc={`${videoCount} hand-picked talks and walkthroughs plus ${courses.length} free courses, matched to the modules. Every link was checked in December 2026. Videos open on YouTube.`}>
+        <div className="relative mt-6 max-w-md">
+          <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search videos by title, channel or topic" className="h-12 rounded-xl bg-background pl-10 text-base" aria-label="Search videos" />
+        </div>
+      </PageHead>
+      <div className="sticky top-14 z-20 border-b bg-background/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1240px] gap-2 overflow-x-auto px-4 py-3 md:px-6">
+          {[{ id: "all", t: "All" }, { id: "courses", t: "Free courses" }, ...modules.map((m) => ({ id: m.id, t: `${m.n}. ${m.title}` }))].map((c) => (
+            <button key={c.id} onClick={() => setMod(c.id)} className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors", mod === c.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
+              {c.t}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mx-auto max-w-[1240px] space-y-12 px-4 py-10 md:px-6">
+        {!shown ? <p className="py-10 text-center text-muted-foreground">No videos match “{q}”.</p> : null}
+        {(mod === "all" || mod === "courses") && cs.length ? (
+          <section>
+            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold"><GraduationCap className="size-5 text-primary" /> Free full courses</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{cs.map((v) => <VideoCard key={v.url} v={v} />)}</div>
+          </section>
+        ) : null}
+        {mod !== "courses" &&
+          groups.map(({ m, vids }) => (
+            <section key={m.id}>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-xl font-semibold"><m.icon className="size-5 text-primary" /> Module {m.n}: {m.title}</h2>
+                <a href={"#" + m.id} className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">Open module <ArrowRight className="size-3.5" /></a>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{vids.map((v) => <VideoCard key={v.url} v={v} />)}</div>
+            </section>
+          ))}
+        <p className="text-sm text-muted-foreground">Titles and channels are shown exactly as they appear on the video site. If a video disappears or looks out of date, the lessons and the official docs take priority.</p>
+      </div>
+    </div>
+  )
+}
+
+export function GlossaryPage() {
+  const [q, setQ] = useState("")
+  const query = q.trim().toLowerCase()
+  const list = glossary.filter((g) => !query || (g.term + " " + g.def).toLowerCase().includes(query))
+  const groups = useMemo(() => {
+    const out: Record<string, typeof list> = {}
+    list.forEach((g) => {
+      const c = /[a-z]/i.test(g.term[0]) ? g.term[0].toUpperCase() : "#"
+      ;(out[c] ??= []).push(g)
+    })
+    return Object.entries(out).sort(([a], [b]) => (a === "#" ? -1 : b === "#" ? 1 : a.localeCompare(b)))
+  }, [list])
+
+  return (
+    <div>
+      <PageHead icon={BookA} title="Glossary" desc={`${glossary.length} key terms from across the course, in plain language. Each one links to the module that teaches it.`}>
+        <div className="relative mt-6 max-w-md">
+          <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search terms and definitions" className="h-12 rounded-xl bg-background pl-10 text-base" aria-label="Search the glossary" />
+        </div>
+      </PageHead>
+      <div className="sticky top-14 z-20 border-b bg-background/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1240px] gap-1 overflow-x-auto px-4 py-2.5 md:px-6">
+          {groups.map(([c]) => (
+            <button key={c} onClick={() => document.getElementById("g-" + c)?.scrollIntoView({ behavior: "smooth" })} className="grid size-9 shrink-0 place-items-center rounded-lg text-sm font-semibold hover:bg-muted">
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="mx-auto max-w-[1240px] px-4 py-10 md:px-6">
+        {!list.length ? (
+          <div className="py-10 text-center text-muted-foreground"><Illustration id="empty" className="mx-auto mb-4 h-32" />No terms match “{q}”.</div>
+        ) : null}
+        <div className="space-y-10">
+          {groups.map(([c, items]) => (
+            <section key={c} id={"g-" + c} className="scroll-mt-32">
+              <h2 className="mb-4 text-2xl font-semibold text-primary">{c}</h2>
+              <dl className="grid gap-3 md:grid-cols-2">
+                {items.map((g) => {
+                  const m = moduleById[g.moduleId]
+                  return (
+                    <div key={g.term + g.moduleId} className="rounded-xl border bg-card p-4">
+                      <dt className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold">{g.term}</span>
+                        <a href={"#" + m.id}><Badge variant="secondary" className="gap-1 rounded-full"><m.icon className="size-3" /> {m.title}</Badge></a>
+                      </dt>
+                      <dd className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{g.def}</dd>
+                    </div>
+                  )
+                })}
+              </dl>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function ProgressPage() {
+  const { done, reset } = useDone()
+  const { scores } = useQuizScores()
+  const d = lessons.filter((l) => done.has(l.id))
+  const pct = d.length / lessons.length
+  const minutesDone = d.reduce((a, l) => a + l.minutes, 0)
+  const quizzes = modules.filter((m) => scores[m.id] !== undefined)
+  const next = lessons.find((l) => !done.has(l.id))
+  const modsDone = modules.filter((m) => m.lessons.every((l) => done.has(l.id))).length
+
+  return (
+    <div>
+      <PageHead icon={Trophy} title="My progress" desc="Everything here is saved in this browser only. It won't follow you to another device." />
+      <div className="mx-auto max-w-[1240px] px-4 py-10 md:px-6">
+        <div className="grid gap-4 md:grid-cols-[auto_1fr]">
+          <div className="flex items-center gap-6 rounded-2xl border bg-card p-6">
+            <Ring value={pct} size={120} stroke={10} />
+            <div>
+              <p className="text-3xl font-semibold tabular-nums">{d.length}<span className="text-lg text-muted-foreground">/{lessons.length}</span></p>
+              <p className="text-muted-foreground">lessons complete</p>
+              {next ? <Button asChild className="mt-4 h-10 rounded-xl px-4"><a href={"#" + next.id}>Continue: {next.n} <ArrowRight /></a></Button> : <Badge className="mt-4 rounded-full bg-ok/15 text-ok">Course complete</Badge>}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[
+              [BookOpen, `${modsDone}/${modules.length}`, "modules finished"],
+              [Flame, fmtHours(minutesDone), `of ${fmtHours(totalMinutes)} studied`],
+              [Target, `${quizzes.length}/${modules.length}`, "quizzes taken"],
+              [Trophy, quizzes.length ? `${Math.round((quizzes.reduce((a, m) => a + scores[m.id] / (extraFor(m.id)?.quiz.length || 5), 0) / quizzes.length) * 100)}%` : "–", "average best score"],
+            ].map(([Icon, v, l]) => {
+              const I = Icon as typeof BookOpen
+              return (
+                <div key={String(l)} className="rounded-2xl border bg-card p-5">
+                  <I className="size-5 text-primary" />
+                  <p className="mt-3 text-2xl font-semibold tabular-nums">{String(v)}</p>
+                  <p className="text-sm text-muted-foreground">{String(l)}</p>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+
+        <h2 className="mt-12 mb-4 text-xl font-semibold">By module</h2>
+        <div className="overflow-hidden rounded-2xl border bg-card">
+          {modules.map((m) => {
+            const md = m.lessons.filter((l) => done.has(l.id)).length
+            const qn = extraFor(m.id)?.quiz.length ?? 0
+            return (
+              <a key={m.id} href={"#" + m.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-5 py-4 last:border-b-0 hover:bg-muted/40">
+                <m.icon className="size-5 shrink-0 text-primary" />
+                <span className="min-w-40 flex-1 font-medium">{m.n}. {m.title}</span>
+                <span className="flex w-full items-center gap-3 sm:w-64">
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: (md / m.lessons.length) * 100 + "%" }} /></span>
+                  <span className="w-10 text-right text-sm tabular-nums text-muted-foreground">{md}/{m.lessons.length}</span>
+                </span>
+                <span className={cn("w-24 text-right text-sm tabular-nums", scores[m.id] !== undefined ? "font-medium" : "text-muted-foreground")}>{scores[m.id] !== undefined ? `Quiz ${scores[m.id]}/${qn}` : qn ? "No quiz yet" : ""}</span>
+              </a>
+            )
+          })}
+        </div>
+
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" className="mt-8 h-10 rounded-xl px-4"><RotateCcw /> Reset progress</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Reset all progress?</DialogTitle>
+              <DialogDescription>This clears your completed lessons and quiz scores in this browser. It can't be undone.</DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+              <DialogClose asChild><Button variant="destructive" onClick={reset}>Reset progress</Button></DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  )
+}

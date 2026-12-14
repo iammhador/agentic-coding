@@ -1,0 +1,568 @@
+<section id="m11-1">
+  <p class="lead">A plan tells Claude how to build something this afternoon. A spec records what the system is supposed to do, and it keeps doing that after the session ends. This lesson explains why that difference matters once an agent writes most of your code, how spec-driven development (SDD) works, and when it is more process than the job needs.</p>
+
+  <h2>Plans get used up, specs keep their value</h2>
+  <p>In <a href="#m4-3">lesson 4.3</a> you used plan mode: Claude reads the code, writes a plan, you approve it, and it builds. That works well for a single task. Look at where the plan ends up, though. It is saved under <code>~/.claude/plans/</code> on your machine, outside the repository. Nobody reviews it in a pull request, and nobody reads it again after the task ships. Three months later, when someone asks whether password reset links expire after one hour or twenty-four, the plan won't answer them. The code will, if they can find the right line.</p>
+  <p>A spec is a different kind of document. It describes behaviour, not steps: "the system SHALL do X; when Y happens, then Z." It lives in the repo next to the code, it goes through review like code, and it stays true because every change to behaviour also changes the spec. Over time the specs folder becomes the answer to "what does this system actually do?", and both you and the agent can read it.</p>
+  <table>
+    <thead><tr><th></th><th>Plan mode plan</th><th>Spec</th></tr></thead>
+    <tbody>
+      <tr><td>Describes</td><td>How to make one change</td><td>What the system must do</td></tr>
+      <tr><td>Lives in</td><td>Your home directory</td><td>The repository, versioned with the code</td></tr>
+      <tr><td>Reviewed by</td><td>You, once, at the approval prompt</td><td>The team, in pull requests</td></tr>
+      <tr><td>Lifetime</td><td>Until the task ships</td><td>As long as the feature exists</td></tr>
+    </tbody>
+  </table>
+  <p>Specs matter more with an agent because the agent has no memory of why the code looks the way it does. A <a href="#m5-1">CLAUDE.md</a> tells it about conventions and commands. A spec tells it which behaviours are deliberate and must not change. Without one, "simplify the reset flow" can quietly remove the rule that protects you from account enumeration, because nothing marked it as a requirement.</p>
+
+  <h2>The SDD loop: spec, proposal, tasks, implement, archive</h2>
+  <p>Most SDD tools share the same basic shape, even when they name the steps differently:</p>
+  <ol class="steps">
+    <li><b>Specs are the source of truth</b>A folder of spec files, one per capability (authentication, billing, exports), describes current behaviour as requirements with concrete scenarios.</li>
+    <li><b>A proposal describes a change</b>Before any code, you and Claude write down why the change is needed, what will change, and the exact requirements being added, modified or removed. These are called <em>deltas</em>: differences against the current specs.</li>
+    <li><b>Tasks break it into checkable steps</b>The proposal becomes a numbered checklist, and each item says how it will be verified.</li>
+    <li><b>Implement</b>Claude works through the tasks and checks them off. Because the target is written down, you review the result against the spec rather than against your memory of a chat.</li>
+    <li><b>Archive</b>When the change ships, its deltas are merged into the main specs and the change folder moves to an archive. The specs now describe the new behaviour.</li>
+  </ol>
+  <p>The review happens at step 2, when changing direction costs almost nothing. Rewriting a requirement takes thirty seconds. Rewriting the code an agent built from the wrong requirement takes an afternoon and some tokens.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 206" role="img" aria-labelledby="fig-m11-1-t">
+      <title id="fig-m11-1-t">The spec-driven development loop: specs, proposal, tasks, implement, archive, and back to the specs</title>
+      <defs><marker id="arr-m11-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="60" width="112" height="70" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="68.0" y="85.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Specs</text>
+      <text x="68.0" y="105.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">source of truth</text>
+      <rect x="148" y="60" width="112" height="70" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="204.0" y="85.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Proposal</text>
+      <text x="204.0" y="105.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">why + deltas</text>
+      <rect x="284" y="60" width="112" height="70" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340.0" y="85.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Tasks</text>
+      <text x="340.0" y="105.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">checkable steps</text>
+      <rect x="420" y="60" width="112" height="70" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="476.0" y="85.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Implement</text>
+      <text x="476.0" y="105.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">tick off tasks</text>
+      <rect x="556" y="60" width="112" height="70" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="612.0" y="85.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Archive</text>
+      <text x="612.0" y="105.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">change ships</text>
+      <line x1="125" y1="95.0" x2="147" y2="95.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-1)"/>
+      <line x1="261" y1="95.0" x2="283" y2="95.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-1)"/>
+      <line x1="397" y1="95.0" x2="419" y2="95.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-1)"/>
+      <line x1="533" y1="95.0" x2="555" y2="95.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-1)"/>
+      <rect x="104" y="18" width="200" height="26" rx="13" fill="var(--il-surface)" stroke="var(--il-accent)" stroke-width="1.5"/>
+      <text x="204" y="31" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Review here: cheap to change</text>
+      <path d="M612 132 V164 H68 V134" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-1)"/>
+      <text x="340" y="184" font-size="13" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Archive merges the deltas into the specs</text>
+    </svg>
+    <figcaption>Every change starts and ends at the specs. The cheap moment to review is the proposal, before any code exists.</figcaption>
+  </figure>
+
+  <h2>Three tools, three styles</h2>
+  <p>You can do SDD with plain Markdown files and discipline, but tools help because they give the agent a fixed format and give you validation. Three approaches are common right now:</p>
+  <table>
+    <thead><tr><th>Tool</th><th>Where specs live</th><th>Flow</th><th>Feels like</th></tr></thead>
+    <tbody>
+      <tr><td>OpenSpec</td><td><code>openspec/specs/</code> plus <code>openspec/changes/</code></td><td>propose, apply, archive; deltas merge into specs</td><td>Lightweight, built for existing codebases</td></tr>
+      <tr><td>GitHub Spec Kit</td><td>Per-feature spec folders created by its CLI</td><td><code>/speckit-constitution</code>, <code>/speckit-specify</code>, <code>/speckit-plan</code>, <code>/speckit-tasks</code>, <code>/speckit-implement</code>, <code>/speckit-converge</code>, with optional clarify, checklist and analyze steps</td><td>Thorough, more phases, needs Python 3.11+ and <code>uv</code></td></tr>
+      <tr><td>Kiro-style specs</td><td><code>.kiro/specs/</code>: <code>requirements.md</code>, <code>design.md</code>, <code>tasks.md</code></td><td>Requirements-first or design-first, plus bugfix specs and a one-pass Quick Spec</td><td>Requirements written in EARS form: <code>WHEN … THE SYSTEM SHALL …</code></td></tr>
+    </tbody>
+  </table>
+  <p>The difference that matters most is what happens after a feature ships. OpenSpec is built around a persistent spec per capability that changes update through deltas, so it works well on a codebase that already exists. Spec Kit is organized around feature-by-feature specs with more gates between phases, which suits larger greenfield work and teams that want each phase approved. (OpenSpec's own README calls Spec Kit "thorough but heavyweight". That is a competitor's opinion, so judge for yourself.) Kiro is an IDE with specs built in. You can borrow its three-file layout and EARS phrasing even if you never use it.</p>
+  <p>This module uses OpenSpec because it installs as Claude Code skills, works on existing projects, and has a small surface area. The ideas transfer to the others.</p>
+
+  <h2>When SDD is overkill</h2>
+  <p>A spec is overhead you pay so you can review the decision before the code exists. That pays off when the decision is the hard part. It doesn't pay off when the change is obvious. Skip it for:</p>
+  <ul>
+    <li><b>Small bug fixes</b> where the correct behaviour is already clear. Write a failing test instead (<a href="#m4-5">lesson 4.5</a>).</li>
+    <li><b>Refactors, dependency bumps, docs</b>: anything with no visible behaviour change. OpenSpec even lets a change mark itself <code>skip_specs: true</code> for this case.</li>
+    <li><b>Spikes and prototypes</b> you plan to throw away. Spec the real version after you've learned something.</li>
+    <li><b>One-line config changes</b>. Use plan mode or just ask.</li>
+  </ul>
+  <p>Reach for a spec when the change touches behaviour a user or another system depends on, when more than one person needs to agree, when the work spans several sessions, or when you'll hand it to agents running in parallel (<a href="#m13-1">module 13</a>). A useful test: if you would write a design comment in the ticket before coding it yourself, it deserves a spec.</p>
+  <div class="tip"><p>SDD and plan mode work together. The spec says <em>what</em>. When Claude implements a task, it can still plan <em>how</em>. The spec is just a much better input to that plan than a one-line prompt.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick a feature you shipped recently in your practice repo or at work.</li>
+    <li>Without looking at the code, write down three requirements it must meet, each with one concrete scenario in the form "WHEN …, THEN …".</li>
+    <li>Now ask Claude in plan mode: <code>Read the code for &lt;feature&gt;. For each of these requirements, tell me whether the code meets it and point to the lines: &lt;paste&gt;</code>.</li>
+    <li>Note any requirement the code doesn't meet, or any behaviour Claude finds that you didn't list.</li>
+  </ol><p>What to notice: the gaps between what you believed and what the code does are exactly what a spec would have caught, and that was with just three requirements.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Plan mode plans describe one change and stay on your machine. Specs describe behaviour and live in the repo.</li>
+    <li>The SDD loop is spec, proposal with deltas, tasks, implement, archive, and the deltas merge back into the specs.</li>
+    <li>The cheapest review is the one that happens before code exists.</li>
+    <li>OpenSpec suits existing codebases, Spec Kit adds more phases and gates, and Kiro-style specs use three files with EARS phrasing.</li>
+    <li>Skip specs for obvious fixes, refactors, spikes and trivial changes.</li>
+  </ul>
+  <details class="quiz"><summary>Your teammate says "we already use plan mode, so we don't need specs." What is the strongest counterargument?</summary><p>A plan is consumed by one task and never reviewed or read again. It doesn't record which behaviours are deliberate. A spec persists in the repo, is reviewed by the team, and tells future sessions (human or agent) what must not change. The two complement each other: specs define what, plans work out how.</p></details>
+  <details class="quiz"><summary>Would you write a spec for upgrading your test runner from one major version to the next? Why or why not?</summary><p>No. It changes no user-visible behaviour, so there is nothing for a spec to describe. The existing tests passing is the acceptance criterion. Use plan mode, or an OpenSpec change with <code>skip_specs: true</code> if your team tracks all work as changes.</p></details>
+  </div>
+</section>
+
+<section id="m11-2">
+  <p class="lead">This lesson installs OpenSpec, connects it to Claude Code, and walks through what it puts in your repo. OpenSpec has changed a lot this year, and most tutorials online show commands that no longer exist, so pay attention to the version notes.</p>
+
+  <h2>Know which generation you are reading about</h2>
+  <p>OpenSpec has gone through three generations of commands. If a blog post or video uses the old ones, it is out of date:</p>
+  <table>
+    <thead><tr><th>Version</th><th>How you ran it in Claude Code</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>0.x</td><td><code>/openspec:proposal</code>, <code>/openspec:apply</code>, <code>/openspec:archive</code>; generated <code>openspec/project.md</code> and <code>AGENTS.md</code></td><td>Removed in 1.0</td></tr>
+      <tr><td>1.x</td><td><code>/opsx:propose</code>, <code>/opsx:apply</code>, <code>/opsx:archive</code> and friends</td><td>Command files removed in 2.0</td></tr>
+      <tr><td>2.x (current)</td><td>Skills: <code>/openspec-propose</code>, <code>/openspec-apply-change</code>, <code>/openspec-archive-change</code>, and the <code>/openspec</code> router</td><td>Current. 2.4.1 at the time of writing</td></tr>
+    </tbody>
+  </table>
+  <p>In 2.x each workflow is a <a href="#m8-1">skill</a>, so Claude Code loads its instructions only when you invoke it or when your request matches it. Project context moved out of <code>project.md</code> into <code>openspec/config.yaml</code>, and OpenSpec no longer writes anything into your <code>CLAUDE.md</code>.</p>
+
+  <h2>Install the CLI</h2>
+  <p>OpenSpec is a command-line tool, <code>openspec</code>, plus the skills it installs. Pick one install method:</p>
+  <pre data-label="Install (choose one)"><code class="language-bash"># Standalone installer (macOS/Linux), no Node needed
+curl -fsSL https://openspec.dev/cli/install.sh | sh
+
+# npm (needs Node.js 22.20.0 or newer)
+npm install -g @fission-ai/openspec@latest
+
+# Homebrew
+brew install openspec
+
+# check it worked
+openspec version</code></pre>
+  <p>On Windows, the PowerShell installer is <code>irm https://openspec.dev/cli/install.ps1 | iex</code>. The npm route fails on older Node versions, so check <code>node -v</code> first. If you don't want to upgrade Node, the standalone installer avoids the problem.</p>
+  <p>To upgrade later, run <code>openspec install</code> (standalone), the same <code>npm install -g</code> line, or <code>brew upgrade openspec</code>. Then run <code>openspec update</code> in each repo to refresh the skills.</p>
+  <div class="note"><p>OpenSpec collects anonymous usage data (command names and version). To opt out, run <code>openspec config set telemetry.enabled false</code>, or set <code>OPENSPEC_TELEMETRY=0</code> or <code>DO_NOT_TRACK=1</code> in your environment.</p></div>
+
+  <h2>Initialize it for Claude Code: pick a scope</h2>
+  <p>Run <code>openspec init</code> from the repo root. With no flags it shows an interactive tool picker. For Claude Code, the real decision is <em>where the skills go</em>:</p>
+  <pre data-label="Init options"><code class="language-bash">cd ~/code/acme-web
+
+openspec init                                  # interactive picker
+openspec init --tools claude                   # skills installed globally (default since 2.1)
+openspec init --scope project --tools claude   # skills committed into this repo
+openspec init --tools none                     # only create the openspec/ folder</code></pre>
+  <table>
+    <thead><tr><th>Scope</th><th>Skills land in</th><th>Choose it when</th></tr></thead>
+    <tbody>
+      <tr><td>Global (default)</td><td><code>~/.agents/skills/</code>, linked into <code>~/.claude/skills/</code></td><td>You use OpenSpec across many personal repos and don't want skill files in each one</td></tr>
+      <tr><td>Project</td><td><code>.agents/skills/</code>, linked into <code>.claude/skills/</code></td><td>A team repo: everyone who clones it gets the same skills at the same version</td></tr>
+    </tbody>
+  </table>
+  <p>For team projects, use project scope. Skills that exist only in your home directory don't travel with the repo, so a teammate ends up on a different version or has none at all. One version change to know about: before 2.1, <code>--tools claude</code> installed into the project. Setup scripts written for 2.0 now install globally instead. Add <code>--scope project</code> explicitly.</p>
+  <p>A project-scope init prints something like this:</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/code/acme-web · shell</span></div><div class="body"><span class="u">openspec init --scope project --tools claude</span>
+<span class="g">Created: Claude Code</span>
+7 skills in .agents/skills/ (also in .claude/skills/)
+Config: openspec/config.yaml (schema: spec-driven)
+Getting started:
+  Start your first change: /openspec-propose "your idea"</div></div>
+  <p>Re-running init is safe: it refreshes what's there and adds any new tools you selected. Other flags include <code>--profile core|custom</code>, <code>--language &lt;lang&gt;</code> and <code>--force</code>.</p>
+
+  <h2>What lands in your repo</h2>
+  <pre data-label="After init (project scope)"><code class="language-bash">openspec/
+├── config.yaml     # project context and rules for the AI
+├── specs/          # source of truth: specs/&lt;capability&gt;/spec.md
+└── changes/        # in-flight changes, one folder each
+    └── archive/    # finished changes, date-prefixed
+
+.agents/skills/openspec*/      # the skill folders
+.claude/skills/openspec-*      # symlinks Claude Code reads</code></pre>
+  <p><code>specs/</code> starts empty. You don't have to spec your whole codebase on day one. Specs grow one capability at a time as changes are archived. That gradual approach is what makes OpenSpec practical on an existing codebase.</p>
+  <p>If the repo has an <code>openspec/project.md</code> from an old install, init leaves it alone and prints a prompt you can give Claude to move its content into <code>config.yaml</code>. Do that, then delete the old file so the two can't drift apart.</p>
+
+  <h3>config.yaml: context every artifact sees</h3>
+  <p><code>schema</code> is the only required field, and the default is <code>spec-driven</code>. The two fields you'll actually edit are <code>context</code>, free text injected into every proposal, spec and task list (up to 50KB), and <code>rules</code>, extra instructions for a specific artifact type:</p>
+  <pre data-label="openspec/config.yaml"><code class="language-yaml">schema: spec-driven
+context: |
+  Next.js 15 app router, TypeScript, Postgres via Prisma.
+  Tests: Vitest for units, Playwright for end-to-end.
+  Email goes through src/lib/mailer.ts; never call the provider SDK directly.
+  Users are identified by email; there are no usernames.
+rules:
+  proposal:
+    - Keep proposals under 500 words
+    - List any database migration under Impact
+  tasks:
+    - Every task names the test that proves it is done</code></pre>
+  <p>Keep <code>context</code> about the domain and architecture facts a spec writer needs. Build commands and code style belong in <a href="#m5-3">CLAUDE.md</a>, which Claude already loads. Duplicating them in both places means one of them will eventually be wrong.</p>
+
+  <h2>The skills you get</h2>
+  <p>The default "core" profile installs these, and you invoke them in Claude Code with <code>/</code>:</p>
+  <table>
+    <thead><tr><th>Skill</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/openspec</code></td><td>Router. Ask anything ("where does add-auth stand?") or chain steps ("verify add-auth, then archive it")</td></tr>
+      <tr><td><code>/openspec-explore</code></td><td>Thinking partner: reads code, weighs options, writes no code</td></tr>
+      <tr><td><code>/openspec-propose</code></td><td>Creates a change folder with proposal, spec deltas, optional design and tasks, then stops</td></tr>
+      <tr><td><code>/openspec-apply-change</code></td><td>Implements the tasks and ticks them off in <code>tasks.md</code></td></tr>
+      <tr><td><code>/openspec-update-change</code></td><td>Revises planning artifacts and checks they still agree with each other</td></tr>
+      <tr><td><code>/openspec-sync-specs</code></td><td>Merges a change's deltas into <code>openspec/specs/</code></td></tr>
+      <tr><td><code>/openspec-archive-change</code></td><td>Moves a finished change to the archive and syncs the specs</td></tr>
+    </tbody>
+  </table>
+  <p>More workflows, including <code>/openspec-verify-change</code>, <code>/openspec-new-change</code>, <code>/openspec-continue-change</code>, <code>/openspec-ff-change</code>, <code>/openspec-bulk-archive-change</code> and <code>/openspec-onboard</code>, are optional. Turn them on with <code>openspec config profile</code>, then run <code>openspec update</code>.</p>
+  <div class="warn"><p><code>openspec update</code> replaces the built-in skill folders entirely, and any edits you made inside them are lost. Run <code>openspec update --dry-run</code> first. Put customizations in <code>config.yaml</code> rules, or in your own separately named skill, never inside an <code>openspec-*</code> folder.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Install OpenSpec with one of the methods above and confirm with <code>openspec version</code>.</li>
+    <li>In your practice repo, run <code>openspec init --scope project --tools claude</code>.</li>
+    <li>Fill in <code>context</code> in <code>openspec/config.yaml</code> with five lines a new engineer would need to write a spec for this codebase.</li>
+    <li>Start <code>claude</code>, type <code>/openspec</code>, and check that the skills appear. Then ask: <code>/openspec what changes and specs exist in this repo?</code></li>
+    <li>Run <code>git status</code> and look at exactly what init added.</li>
+  </ol><p>What to notice: init touches only <code>openspec/</code> and the skill folders. Your code and your CLAUDE.md are unchanged, so trying it out costs very little.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Current OpenSpec (2.x) uses skills such as <code>/openspec-propose</code>. The <code>/openspec:*</code> and <code>/opsx:*</code> commands are gone.</li>
+    <li>Since 2.1, <code>--tools claude</code> installs skills globally. Use <code>--scope project</code> for team repos.</li>
+    <li>Specs live in <code>openspec/specs/</code>, changes in <code>openspec/changes/</code>, project context in <code>openspec/config.yaml</code>.</li>
+    <li><code>openspec update</code> overwrites skill folders, so never edit them in place.</li>
+  </ul>
+  <details class="quiz"><summary>A teammate follows a tutorial and types <code>/opsx:propose</code>, but nothing happens. What's going on, and what should they use?</summary><p>The tutorial is for OpenSpec 1.x. Version 2.0 stopped writing <code>/opsx:*</code> command files and turned each command into a skill. The equivalent is <code>/openspec-propose</code>. They should also check that the skills are installed (project or global scope) and run <code>openspec update</code> after upgrading.</p></details>
+  <details class="quiz"><summary>Why put "Email goes through src/lib/mailer.ts" in config.yaml rather than only in CLAUDE.md?</summary><p>It is a domain and architecture fact that shapes proposals, designs and tasks, and <code>context</code> is injected into every OpenSpec artifact. Commands and style rules belong in CLAUDE.md. Architectural constraints that a spec writer must respect fit in config.yaml. Avoid copying the same line into both.</p></details>
+  </div>
+</section>
+
+<section id="m11-3">
+  <p class="lead">This lesson takes one feature through the whole OpenSpec loop in a Next.js app: propose, review and edit the spec, apply, verify and archive. The goal is to see where your judgment goes in, because that is the part the tool can't do for you.</p>
+
+  <h2>The feature: password reset via email</h2>
+  <p>The app is a Next.js 15 project with Prisma and Postgres, set up with OpenSpec as in <a href="#m11-2">lesson 11.2</a>. Users sign in with email and password, and there is no way to recover an account. It's a good SDD candidate because the hard part is the decisions, not the code. How long is a link valid? What do you tell someone who enters an unknown email? What happens to their other sessions?</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 316" role="img" aria-labelledby="fig-m11-3-t">
+      <title id="fig-m11-3-t">OpenSpec change folder: propose, review, apply and archive work inside openspec/changes/add-password-reset/; archiving merges the delta into openspec/specs and moves the folder into the archive</title>
+      <defs><marker id="arr-m11-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="16" width="146" height="58" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="85.0" y="35.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Propose</text>
+      <text x="85.0" y="55.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">no code yet</text>
+      <rect x="182" y="16" width="146" height="58" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="255.0" y="35.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Review</text>
+      <text x="255.0" y="55.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">mostly the spec</text>
+      <rect x="352" y="16" width="146" height="58" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="425.0" y="35.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Apply</text>
+      <text x="425.0" y="55.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">after /clear</text>
+      <rect x="522" y="16" width="146" height="58" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="595.0" y="35.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Verify, archive</text>
+      <text x="595.0" y="55.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">tests green first</text>
+      <line x1="159" y1="45.0" x2="181" y2="45.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-3)"/>
+      <line x1="329" y1="45.0" x2="351" y2="45.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-3)"/>
+      <line x1="499" y1="45.0" x2="521" y2="45.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-3)"/>
+      <line x1="85.0" y1="76" x2="85.0" y2="102" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-3)"/>
+      <line x1="255.0" y1="76" x2="255.0" y2="102" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-3)"/>
+      <line x1="425.0" y1="76" x2="425.0" y2="102" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-3)"/>
+      <line x1="595.0" y1="76" x2="595.0" y2="102" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-3)"/>
+      <rect x="12" y="104" width="656" height="82" rx="10" fill="var(--il-bg)"/>
+      <text x="28" y="124" font-size="13" font-weight="600" fill="var(--il-ink)" text-anchor="start" dominant-baseline="middle">openspec/changes/add-password-reset/</text>
+      <rect x="80.0" y="142" width="92" height="30" rx="8" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="126.0" y="157" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">proposal.md</text>
+      <rect x="188.0" y="142" width="212" height="30" rx="8" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="294.0" y="157" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">specs/password-reset/spec.md</text>
+      <rect x="416.0" y="142" width="88" height="30" rx="8" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="460.0" y="157" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">design.md</text>
+      <rect x="520.0" y="142" width="80" height="30" rx="8" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="560.0" y="157" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">tasks.md</text>
+      <line x1="171" y1="188" x2="171" y2="234" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-3)"/>
+      <text x="183" y="211" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">delta merged</text>
+      <line x1="509" y1="188" x2="509" y2="234" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-3)"/>
+      <text x="521" y="211" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">folder moved</text>
+      <rect x="12" y="236" width="318" height="64" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="171" y="258.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Living spec</text>
+      <text x="171" y="278.0" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">openspec/specs/password-reset/spec.md</text>
+      <rect x="350" y="236" width="318" height="64" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="509" y="258.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Archived change</text>
+      <text x="509" y="278.0" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">archive/YYYY-MM-DD-add-password-reset/</text>
+    </svg>
+    <figcaption>Propose, review and apply all work inside one change folder. Archiving merges its delta into the living spec and files the folder away.</figcaption>
+  </figure>
+
+  <h2>Step 1: propose</h2>
+  <p>Start a fresh session and describe the change the way you'd describe it to a colleague: what you want, plus the constraints you already know.</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/code/acme-web · claude</span></div><div class="body"><span class="u">/openspec-propose add-password-reset: users who forgot their password can request
+a reset link by email. Use the existing mailer. Links should be single-use and
+expire. Don't reveal whether an email is registered.</span>
+<span class="t">● Read</span> openspec/config.yaml
+<span class="t">● Search</span> "mailer|session|bcrypt" in src/
+<span class="t">● Read</span> src/lib/mailer.ts, src/lib/auth/session.ts, prisma/schema.prisma
+<span class="t">● Write</span> openspec/changes/add-password-reset/proposal.md
+<span class="t">● Write</span> openspec/changes/add-password-reset/specs/password-reset/spec.md
+<span class="t">● Write</span> openspec/changes/add-password-reset/design.md
+<span class="t">● Write</span> openspec/changes/add-password-reset/tasks.md
+<span class="d">Change ready for review. No code has been written.</span></div></div>
+  <p>The propose skill stops before implementing. That pause is deliberate: now you review.</p>
+
+  <h2>Step 2: review what it wrote</h2>
+  <p>Read the files in this order: proposal (is this the right change?), spec (is the behaviour right?), design (is the approach sound?), tasks (is the order sensible?). Most of your time should go on the spec.</p>
+  <pre data-label="openspec/changes/add-password-reset/proposal.md"><code class="language-markdown">## Why
+Users who forget their password cannot recover their account and must
+email support, which takes about a day to resolve.
+
+## What Changes
+- Add a "Forgot password?" flow: request form, emailed link, reset form
+- Store hashed, single-use reset tokens with an expiry
+- Sign the user out of other sessions after a successful reset
+
+## Capabilities
+### New Capabilities
+- `password-reset`: request, email and redeem password reset links
+
+### Modified Capabilities
+(none)
+
+## Impact
+- New Prisma model `PasswordResetToken` (migration required)
+- New routes: /forgot-password, /reset-password
+- Uses src/lib/mailer.ts; no new dependencies</code></pre>
+  <p>The delta spec is where behaviour gets pinned down. Because <code>password-reset</code> is a new capability, the spec opens with <code>## Purpose</code>, followed by <code>## ADDED Requirements</code>:</p>
+  <pre data-label="openspec/changes/add-password-reset/specs/password-reset/spec.md"><code class="language-markdown">## Purpose
+
+Lets users who forgot their password regain access by proving they
+control the email address on their account.
+
+## ADDED Requirements
+
+### Requirement: Request a reset link
+The system SHALL let a visitor request a password reset by entering an
+email address, and SHALL show the same confirmation whether or not an
+account exists for that address.
+
+#### Scenario: Registered email
+- **WHEN** a visitor submits the email of an existing account
+- **THEN** the system emails a single-use reset link to that address and shows "If an account exists, we have sent a link"
+
+#### Scenario: Unknown email
+- **WHEN** a visitor submits an email with no account
+- **THEN** the system sends no email and shows the same confirmation message
+
+### Requirement: Redeem a reset link
+The system SHALL let the holder of a valid reset link set a new password,
+and SHALL invalidate the link once used.
+
+#### Scenario: Valid link
+- **WHEN** a user opens an unused, unexpired link and submits a new password that meets the password policy
+- **THEN** the password is updated, the link is invalidated and the user is signed in
+
+#### Scenario: Link already used
+- **WHEN** a user opens a link that was already redeemed
+- **THEN** the system rejects it and offers to send a new link</code></pre>
+  <p>Check the format closely, because the tooling depends on it. Each requirement is a <code>### Requirement:</code> heading with SHALL or MUST language. Each scenario heading has exactly four hashes, and each scenario has a <code>**WHEN**</code> step and a <code>**THEN**</code> step. A scenario with three hashes, or written as plain bullets, fails without any error message: the validator just doesn't see it.</p>
+
+  <h3>Edit the spec: what's missing?</h3>
+  <p>Now read it as a skeptic. Three things are wrong or missing here:</p>
+  <ul>
+    <li>The proposal said links expire, but no requirement says <em>when</em>. Untested behaviour is undefined behaviour.</li>
+    <li>"Sign the user out of other sessions" appears in the proposal but has no requirement or scenario, so nothing would check it.</li>
+    <li>Nothing stops someone from flooding a victim's inbox with reset emails.</li>
+  </ul>
+  <p>Edit the file directly. This is your document, and editing it by hand is often faster than explaining the change in a prompt. Add a scenario to the redeem requirement, plus a new requirement:</p>
+  <pre data-label="Added by hand"><code class="language-markdown">#### Scenario: Expired link
+- **WHEN** a user opens a link more than 60 minutes after it was issued
+- **THEN** the system rejects it and offers to send a new link
+
+### Requirement: Protect the account after reset
+The system SHALL end all other sessions for the account after a successful
+reset, and SHALL send at most 3 reset emails per address per hour.
+
+#### Scenario: Other sessions signed out
+- **WHEN** a user resets their password while signed in on another device
+- **THEN** the session on the other device is no longer valid
+
+#### Scenario: Request limit reached
+- **WHEN** a fourth reset is requested for the same address within an hour
+- **THEN** the system sends no email and shows the usual confirmation message</code></pre>
+  <p>Hand edits can leave the tasks behind the spec, so ask Claude to reconcile them:</p>
+  <pre data-label="In Claude Code"><code class="language-bash">/openspec-update-change add-password-reset I edited the spec: added link expiry, session sign-out and a rate limit. Bring design and tasks in line.</code></pre>
+  <p>Then check the structure from a terminal. <code>--strict</code> also turns warnings, such as an overlong requirement description, into failures:</p>
+  <pre data-label="Terminal"><code class="language-bash">openspec list                                  # active changes
+openspec show add-password-reset               # print the proposal
+openspec status --change add-password-reset    # which artifacts are complete
+openspec validate add-password-reset --strict  # structural checks</code></pre>
+
+  <h3>Tasks: the checklist apply will follow</h3>
+  <pre data-label="openspec/changes/add-password-reset/tasks.md (excerpt)"><code class="language-markdown">## 1. Data
+- [ ] 1.1 Add PasswordResetToken model (hashed token, userId, expiresAt, usedAt) and migration; verify with prisma migrate status
+## 2. Request flow
+- [ ] 2.1 POST /api/password-reset with identical response for known and unknown emails; verify with Vitest for both cases
+- [ ] 2.2 Rate limit to 3 emails per address per hour; verify with a Vitest case for the fourth request
+## 3. Redeem flow
+- [ ] 3.1 Reset form and handler rejecting used and expired tokens; verify with Vitest for valid, used, expired
+- [ ] 3.2 Invalidate other sessions on success; verify with an integration test using two sessions
+## 4. End to end
+- [ ] 4.1 Playwright test: request, open link from captured email, reset, sign in</code></pre>
+  <p>Every task names its proof. If a task says "implement the reset page" with no verification, send it back. That's the same discipline as <a href="#m4-5">lesson 4.5</a>, written down ahead of time.</p>
+  <p>Commit the change folder now. A reviewed proposal is a useful checkpoint on its own, and on a team it can go up as a pull request before any code exists (more on that in <a href="#m11-4">lesson 11.4</a>).</p>
+
+  <h2>Step 3: apply with a clean context</h2>
+  <p>The OpenSpec README recommends clearing context before implementation, and it's good advice. The proposal session is full of back-and-forth you no longer need, and everything that matters is now in files. Run <code>/clear</code> (<a href="#m3-3">lesson 3.3</a>), then:</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/code/acme-web · claude</span></div><div class="body"><span class="u">/openspec-apply-change add-password-reset</span>
+<span class="t">● Read</span> openspec/changes/add-password-reset/tasks.md, specs/password-reset/spec.md, design.md
+<span class="t">● Edit</span> prisma/schema.prisma
+<span class="t">● Bash</span> npx prisma migrate dev --name password_reset_tokens
+<span class="t">● Edit</span> openspec/changes/add-password-reset/tasks.md  <span class="d">- [x] 1.1</span>
+<span class="t">● Write</span> src/app/api/password-reset/route.ts
+<span class="t">● Bash</span> npx vitest run src/app/api/password-reset
+<span class="g">  ✓ 4 passed</span>
+<span class="t">● Edit</span> openspec/changes/add-password-reset/tasks.md  <span class="d">- [x] 2.1</span>
+<span class="d">…</span></div></div>
+  <p>You can watch tasks get ticked from <code>- [ ]</code> to <code>- [x]</code>. If the session is interrupted, run apply again and it picks up from the unchecked boxes. If Claude finds the spec is wrong partway through (say the session store can't revoke individual sessions), stop and fix the spec with <code>/openspec-update-change</code>. Don't let the code quietly differ from what the spec says.</p>
+
+  <h2>Step 4: verify, then archive</h2>
+  <p>Verify against the spec, not against your impression. Run the full test suite yourself, then walk through each scenario: request a link for an unknown email, try a used link, wait out (or fake) the expiry. If you enabled the expanded profile, <code>/openspec-verify-change add-password-reset</code> asks Claude to check the implementation against the plan. Treat that as a second opinion, not a replacement for running the tests.</p>
+  <p>When everything is green and the work is committed, archive:</p>
+  <pre data-label="In Claude Code"><code class="language-bash">/openspec-archive-change add-password-reset</code></pre>
+  <p>Two things happen. The change folder moves to <code>openspec/changes/archive/YYYY-MM-DD-add-password-reset/</code>, and the delta is merged into the main specs, creating <code>openspec/specs/password-reset/spec.md</code>. There is also an <code>openspec archive &lt;name&gt; -y</code> CLI command, but its spec merging is in maintenance mode, and the docs recommend the archive skill when you work with an agent.</p>
+  <pre data-label="Terminal: confirm the result"><code class="language-bash">openspec list --specs                  # password-reset now appears
+openspec show password-reset --type spec
+openspec validate --all --strict</code></pre>
+  <div class="tip"><p>Archive in the same pull request as the code, not as an afterthought weeks later. If the archive lags, <code>openspec/specs/</code> stops describing production, and the whole point of the specs is that they do.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, pick a small new feature with at least one real decision in it (an export endpoint, an "archive item" action, an email notification).</li>
+    <li>Run <code>/openspec-propose &lt;name&gt;: &lt;description&gt;</code>. Do not apply yet.</li>
+    <li>Find one missing scenario in the spec, add it by hand, then run <code>/openspec-update-change &lt;name&gt;</code>.</li>
+    <li>Run <code>openspec validate &lt;name&gt; --strict</code> and fix anything it reports.</li>
+    <li><code>/clear</code>, then <code>/openspec-apply-change &lt;name&gt;</code>. Run the tests yourself, then <code>/openspec-archive-change &lt;name&gt;</code> and open the new file in <code>openspec/specs/</code>.</li>
+  </ol><p>What to notice: how much of your effort went into step 3 compared with step 5. The scenario you added is behaviour the agent would otherwise have guessed at.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li><code>/openspec-propose</code> writes proposal, spec deltas, optional design and tasks, then stops for review.</li>
+    <li>Spend your review time on the spec. Edit it by hand, then <code>/openspec-update-change</code> to bring the tasks back in line.</li>
+    <li>Scenarios use exactly four hashes with WHEN and THEN steps. <code>openspec validate --strict</code> catches structural mistakes.</li>
+    <li>Clear context before <code>/openspec-apply-change</code>, and fix the spec if implementation shows it was wrong.</li>
+    <li>Archive with <code>/openspec-archive-change</code> in the same pull request, so <code>openspec/specs/</code> describes what ships.</li>
+  </ul>
+  <details class="quiz"><summary>The proposal mentioned "sign out other sessions", but the first spec draft didn't include it. Why does that matter if the proposal already says it?</summary><p>The proposal is a summary of intent. Requirements and scenarios are what get implemented, tested and merged into the long-lived specs. Something mentioned only in the proposal has no scenario, so nothing defines or checks it, and after archiving it isn't in <code>openspec/specs/</code> at all.</p></details>
+  <details class="quiz"><summary>Halfway through apply, Claude discovers the session library can't revoke sessions per user. What should you do?</summary><p>Stop and update the change. Revise the requirement, or the design if there's another way to meet it, with <code>/openspec-update-change</code>, review the edit, then resume apply. Letting the code ship without the behaviour while the spec still claims it creates exactly the drift SDD is meant to prevent.</p></details>
+  </div>
+</section>
+
+<section id="m11-4">
+  <p class="lead">Most real work changes features that already exist. This lesson covers the MODIFIED, REMOVED and RENAMED deltas, how to keep specs authoritative when code and requests disagree with them, and how a team reviews specs in pull requests.</p>
+
+  <h2>Specs only stay useful if every change goes through them</h2>
+  <p>After <a href="#m11-3">lesson 11.3</a>, <code>openspec/specs/password-reset/spec.md</code> describes how reset works. It's only worth trusting if every behaviour change updates it. The rule is simple: <b>if a user, an API client or a test would notice the difference, the change gets a delta.</b> Refactors with no visible change don't need one.</p>
+  <p>Proposing a change to an existing capability works the same way as before. Claude reads the current spec and writes deltas against it:</p>
+  <pre data-label="In Claude Code"><code class="language-bash">/openspec-propose shorten-reset-expiry: security review asks for 15-minute reset links instead of 60, and we're dropping the "send me a new link" button on expired links in favour of the normal request form.</code></pre>
+  <p>The proposal lists <code>password-reset</code> under <code>### Modified Capabilities</code> this time, and the delta spec uses the other section headers.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 262" role="img" aria-labelledby="fig-m11-4-t">
+      <title id="fig-m11-4-t">How MODIFIED, REMOVED and RENAMED deltas change the current password-reset spec when the change is archived</title>
+      <defs><marker id="arr-m11-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <text x="117" y="22" font-size="13" font-weight="600" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Current spec</text>
+      <text x="340" y="22" font-size="13" font-weight="600" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Delta in the change</text>
+      <text x="563" y="22" font-size="13" font-weight="600" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Spec after archive</text>
+      <rect x="250" y="38" width="180" height="214" rx="10" fill="var(--il-bg)"/>
+      <rect x="12" y="50" width="210" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="117.0" y="67.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Redeem a reset link</text>
+      <text x="117.0" y="85.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">links expire in 60 min</text>
+      <rect x="262" y="50" width="156" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340.0" y="67.0" font-size="13" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">MODIFIED</text>
+      <text x="340.0" y="85.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">whole requirement</text>
+      <rect x="458" y="50" width="210" height="52" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="563.0" y="67.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Redeem a reset link</text>
+      <text x="563.0" y="85.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">links expire in 15 min</text>
+      <line x1="224" y1="76.0" x2="260" y2="76.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-4)"/>
+      <line x1="420" y1="76.0" x2="456" y2="76.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-4)"/>
+      <rect x="12" y="122" width="210" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="117.0" y="148.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Resend from expired link</text>
+      <rect x="262" y="122" width="156" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340.0" y="139.0" font-size="13" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">REMOVED</text>
+      <text x="340.0" y="157.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Reason + Migration</text>
+      <rect x="458" y="122" width="210" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="563.0" y="148.0" font-size="13" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">removed</text>
+      <line x1="224" y1="148.0" x2="260" y2="148.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-4)"/>
+      <line x1="420" y1="148.0" x2="456" y2="148.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-4)"/>
+      <rect x="12" y="194" width="210" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="117.0" y="211.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Protect the account</text>
+      <text x="117.0" y="229.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">after reset</text>
+      <rect x="262" y="194" width="156" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340.0" y="211.0" font-size="13" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">RENAMED</text>
+      <text x="340.0" y="229.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">FROM / TO</text>
+      <rect x="458" y="194" width="210" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="563.0" y="211.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Secure the account</text>
+      <text x="563.0" y="229.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">after reset</text>
+      <line x1="224" y1="220.0" x2="260" y2="220.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-4)"/>
+      <line x1="420" y1="220.0" x2="456" y2="220.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m11-4)"/>
+    </svg>
+    <figcaption>On archive, MODIFIED replaces the whole requirement, REMOVED deletes it, and RENAMED changes only its name.</figcaption>
+  </figure>
+
+  <h2>MODIFIED, REMOVED and RENAMED deltas</h2>
+  <h3>MODIFIED: paste the whole requirement</h3>
+  <p>A MODIFIED block replaces the requirement in the main spec when the change is archived. So it must contain the <em>entire</em> requirement, with the heading text exactly matching the current one and every scenario included, not just the one you changed. Anything you leave out disappears at archive time.</p>
+  <pre data-label="openspec/changes/shorten-reset-expiry/specs/password-reset/spec.md"><code class="language-markdown">## MODIFIED Requirements
+
+### Requirement: Redeem a reset link
+The system SHALL let the holder of a valid reset link set a new password,
+and SHALL invalidate the link once used.
+
+#### Scenario: Valid link
+- **WHEN** a user opens an unused, unexpired link and submits a new password that meets the password policy
+- **THEN** the password is updated, the link is invalidated and the user is signed in
+
+#### Scenario: Link already used
+- **WHEN** a user opens a link that was already redeemed
+- **THEN** the system rejects it and links to the reset request form
+
+#### Scenario: Expired link
+- **WHEN** a user opens a link more than 15 minutes after it was issued
+- **THEN** the system rejects it and links to the reset request form</code></pre>
+  <p>When you review, compare this block line by line with the current spec. A common agent mistake is "tidying" a scenario that wasn't meant to change. A diff tool on the two files makes that easy to see.</p>
+
+  <h3>REMOVED: say why and what replaces it</h3>
+  <p>Each removed requirement must include a <code>**Reason**</code> and a <code>**Migration**</code>. Suppose an earlier change had added a "Resend link" requirement that this change drops:</p>
+  <pre data-label="Same file, continued"><code class="language-markdown">## REMOVED Requirements
+
+### Requirement: Resend from expired link
+**Reason**: Duplicates the request form and bypassed the per-address rate limit.
+**Migration**: Expired and used links now point to /forgot-password, which applies the normal limit.</code></pre>
+  <p>The Migration line is for the people and systems that depended on the old behaviour: support docs, a mobile client, an email template. If you can't write one, you probably haven't finished thinking about the removal.</p>
+
+  <h3>RENAMED: change the name, keep the content</h3>
+  <p>Use RENAMED when a requirement's name no longer fits but its content is still right, so its history stays connected. It uses a FROM/TO pair:</p>
+  <pre data-label="RENAMED delta"><code class="language-markdown">## RENAMED Requirements
+- FROM: `### Requirement: Protect the account after reset`
+- TO: `### Requirement: Secure the account after reset`</code></pre>
+  <p>If you rename <em>and</em> change the content, rename it here and put the full new text under MODIFIED using the new name. After writing any of these, run <code>openspec validate shorten-reset-expiry --strict</code>. Mismatched headings and missing Reason or Migration lines are what it's for.</p>
+
+  <h2>When a request conflicts with the spec</h2>
+  <p>Sooner or later someone asks for something the spec deliberately forbids. A product manager wants the reset page to say "No account found for that email", which contradicts the requirement to show the same message either way. That requirement exists to prevent account enumeration.</p>
+  <p>Don't let the agent quietly resolve the conflict in either direction. Make it explicit:</p>
+  <ol class="steps">
+    <li><b>Ask Claude to check first</b><code>/openspec-explore Does "show 'no account found' on the reset page" conflict with anything in openspec/specs? Quote the requirement.</code> Explore reads and reasons but writes no code, which is exactly right here.</li>
+    <li><b>Decide as a team</b>The spec turns a vague worry into a specific question: are we willing to drop this requirement, and what replaces its protection?</li>
+    <li><b>If the answer is yes, change it on purpose</b>Propose a change with a MODIFIED (or REMOVED) delta. Mark it <b>BREAKING</b> under What Changes in the proposal, and say why in Why. Reviewers will see the reversal.</li>
+    <li><b>If the answer is no, the spec is your record</b>Link the requirement in the ticket. The next time someone asks, the reasoning is already written down.</li>
+  </ol>
+  <p>The same applies to drift in the other direction: a hotfix shipped without a change, and now the code and spec disagree. Don't leave it. Write a small change whose delta describes what production actually does now, review it like any other, and archive it. The spec is only the source of truth if you correct it when it's wrong.</p>
+  <div class="note"><p>Two in-flight changes that modify the same requirement will collide. Each MODIFIED block holds a full copy of the requirement, so whichever archives second overwrites the first. After the first one archives, run <code>/openspec-update-change</code> on the second so its block starts from the new text, and review that diff before archiving. Better still, sequence them.</p></div>
+
+  <h2>Team workflow: specs in pull requests</h2>
+  <p>Because changes are plain Markdown in the repo, they fit into code review with no extra tooling. Two patterns work well:</p>
+  <ul>
+    <li><b>Proposal first, then code.</b> For anything contentious or large, open a pull request containing only <code>openspec/changes/&lt;name&gt;/</code>. Reviewers argue about behaviour while it's cheap. Once it's merged, implement on a new branch. This is also how you hand a well-defined task to a parallel session or a cloud agent (<a href="#m13-3">lesson 13.3</a>).</li>
+    <li><b>One pull request, spec on top.</b> For routine changes, put proposal, code and archive in one pull request, and ask reviewers to read the delta before the diff. The delta tells them what the code is supposed to do, which makes the code review faster and sharper.</li>
+  </ul>
+  <p>A few habits keep this from becoming bureaucracy:</p>
+  <ul>
+    <li>Run <code>openspec validate --all --strict</code> in CI so broken formats fail the build, not a reviewer's patience. (<a href="#m12-1">Module 12</a> covers running Claude itself in CI.)</li>
+    <li>Have the archive land in the same pull request as the implementation, so <code>main</code> never has code without its spec.</li>
+    <li>Ask Claude to summarize the delta for reviewers: <code>/openspec summarize what shorten-reset-expiry changes in behaviour, as a PR description</code>.</li>
+    <li>Use <code>skip_specs: true</code> in a change's <code>.openspec.yaml</code> for refactors you still want to track as changes, so nobody writes fake requirements to satisfy the process.</li>
+  </ul>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Take the spec you archived in lesson 11.3 (or any capability in <code>openspec/specs/</code>).</li>
+    <li>Propose a change that modifies one scenario and removes or renames one requirement: <code>/openspec-propose &lt;name&gt;: &lt;description&gt;</code>.</li>
+    <li>Diff the MODIFIED block against the current spec: <code>diff &lt;(sed -n '/Requirement: &lt;name&gt;/,/^### /p' openspec/specs/&lt;cap&gt;/spec.md) &lt;(sed -n '/Requirement: &lt;name&gt;/,/^### /p' openspec/changes/&lt;change&gt;/specs/&lt;cap&gt;/spec.md)</code>, or just open both side by side.</li>
+    <li>Check the REMOVED entry has a Reason and Migration, then run <code>openspec validate &lt;name&gt; --strict</code>.</li>
+    <li>Apply and archive, then confirm the main spec reads the way you intended.</li>
+  </ol><p>What to notice: whether the agent changed anything in the MODIFIED block that you didn't ask for. That diff is the most valuable review you'll do on an existing feature.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Any change a user, client or test would notice goes through a delta. Pure refactors don't.</li>
+    <li>MODIFIED blocks contain the whole requirement with an exactly matching heading. REMOVED needs Reason and Migration. RENAMED uses FROM/TO.</li>
+    <li>When a request contradicts the spec, surface it with <code>/openspec-explore</code> and change the spec on purpose, marked BREAKING, or not at all.</li>
+    <li>Fix drift by writing a change that matches the spec to reality.</li>
+    <li>Review deltas in pull requests, validate in CI, and archive in the same pull request as the code.</li>
+  </ul>
+  <details class="quiz"><summary>Claude's MODIFIED block for a requirement contains only the one scenario you changed. What happens at archive time, and how do you fix it?</summary><p>A MODIFIED block replaces the whole requirement, so the other scenarios would be lost from the main spec. Fix it by pasting the complete current requirement into the block and editing only what should change, then compare it with the current spec before archiving.</p></details>
+  <details class="quiz"><summary>Two developers each have an open change modifying "Redeem a reset link". The first is archived. What risk does the second carry, and what should its author do?</summary><p>Its MODIFIED block is a copy of the requirement from before the first change, so archiving it would silently undo the first change. The author should run <code>/openspec-update-change</code> to rebase the block on the current spec text, review the diff, and only then archive. Sequencing related changes avoids the problem.</p></details>
+  </div>
+</section>

@@ -1,0 +1,414 @@
+<section id="m7-1">
+  <p class="lead">A subagent is a separate Claude instance that takes one job off the main session, does it in its own context window, and hands back the result. Understanding that isolation explains both why subagents keep long sessions sharp and why a badly briefed one comes back with the wrong answer.</p>
+
+  <h2>A subagent is a helper with its own context window</h2>
+  <p>In <a href="#m3-1">lesson 3.1</a> you saw that everything Claude reads (files, test output, search results) piles up in the context window. A long investigation can fill it with material you needed once and will never need again. Subagents solve that by doing the reading somewhere else.</p>
+  <p>Each subagent has:</p>
+  <ul>
+    <li><b>Its own context window.</b> The files it reads and the commands it runs fill its context, not yours.</li>
+    <li><b>Its own system prompt.</b> For a custom subagent, that is the body of its definition file. It does not get the Claude Code system prompt.</li>
+    <li><b>Its own tool set</b>, which can be narrower than the main session's.</li>
+    <li><b>Optionally its own model</b>, such as a cheaper one for simple searches.</li>
+  </ul>
+  <p>Equally important is what it does <em>not</em> get: your conversation history. A subagent knows only the task Claude writes for it, plus your CLAUDE.md files (the built-in Explore, Plan and web-fetch agents skip those, and a custom agent can opt out with <code>omitClaudeMd</code>). Everything you discussed for the last half hour is invisible to it unless the delegating prompt includes it.</p>
+
+  <h2>Only the result comes back</h2>
+  <p>When a subagent finishes, its final response is returned to the main conversation. The twenty files it opened and the grep output it scrolled through stay in its own context. Your main session receives the conclusion: "The retry logic lives in <code>src/lib/http.ts</code>; three call sites bypass it; here they are."</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 252" role="img" aria-labelledby="fig-m7-1-t">
+      <title id="fig-m7-1-t">The main session sends a task to a subagent. The subagent reads files and runs commands in its own context window, and only its final result returns to the main session. Conversation history is not shared.</title>
+      <defs><marker id="arr-m7-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="16" width="212" height="220" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="118" y="42" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Main session</text>
+      <rect x="28" y="70" width="180" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="118" y="90" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Delegates a job</text>
+      <rect x="28" y="126" width="180" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="118" y="146" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Conversation history</text>
+      <rect x="28" y="182" width="180" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="118" y="202" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Gets the summary</text>
+      <rect x="400" y="16" width="268" height="220" rx="10" fill="var(--il-surface)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="534" y="42" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Subagent</text>
+      <text x="534" y="64" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">its own context window</text>
+      <rect x="424" y="84" width="220" height="36" rx="10" fill="var(--il-bg)" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="534" y="102" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Files it reads</text>
+      <rect x="424" y="132" width="220" height="36" rx="10" fill="var(--il-bg)" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="534" y="150" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Commands it runs</text>
+      <rect x="424" y="180" width="220" height="36" rx="10" fill="var(--il-bg)" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="534" y="198" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Search output</text>
+      <line x1="224" y1="90" x2="396" y2="90" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m7-1)"/>
+      <text x="310" y="76" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">task + CLAUDE.md</text>
+      <line x1="398" y1="202" x2="228" y2="202" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m7-1)"/>
+      <text x="310" y="188" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">final result only</text>
+      <line x1="208" y1="146" x2="296" y2="146" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="304" y="146" font-size="12" text-anchor="start" dominant-baseline="middle" fill="var(--il-muted)">not shared</text>
+    </svg>
+    <figcaption>The subagent does the heavy reading in its own context window; only the task goes in, and only its final result comes back.</figcaption>
+  </figure>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/shop-api · claude</span></div><div class="body"><span class="u">Where do we validate webhook signatures? Check every provider.</span>
+<span class="t">● Explore</span> Find webhook signature validation for all payment providers
+  <span class="d">⎿ Read 14 files, ran 6 searches</span>
+<span class="t">●</span> Signature checks live in two places:
+  - <span class="g">src/webhooks/stripe.ts</span> uses the provider SDK's verifier
+  - <span class="g">src/webhooks/paypal.ts</span> compares an HMAC by hand
+  <span class="y">src/webhooks/legacy.ts</span> has no signature check at all.</div></div>
+  <p>That is the whole trade. The main session pays for a short summary instead of fourteen files. The cost is that you see the subagent's conclusion, not its working. If it misread something, you find out only by checking. For research that is usually fine. For a security question like the one above, you would open <code>legacy.ts</code> yourself before acting.</p>
+  <p>If you want to see the full working, each subagent's transcript is saved under <code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;/subagents/</code>, and <code>Ctrl+O</code> opens the transcript viewer in the session.</p>
+
+  <h2>The built-in subagents</h2>
+  <p>Claude Code ships with several subagents and uses them without being asked:</p>
+  <table>
+    <thead><tr><th>Name</th><th>Model</th><th>What it is for</th></tr></thead>
+    <tbody>
+      <tr><td>Explore</td><td>Parent's model</td><td>File discovery and codebase search, at quick, medium or very thorough depth. Has no Edit or Write tools.</td></tr>
+      <tr><td>Plan</td><td>Inherits parent</td><td>Designs implementation plans in plan mode. Same tools as Explore.</td></tr>
+      <tr><td>general-purpose</td><td>Parent's model</td><td>Multi-step tasks that need both exploration and action</td></tr>
+      <tr><td>claude</td><td>Follows model order</td><td>Catch-all when no specialized agent fits</td></tr>
+      <tr><td>web-fetch</td><td>Haiku (or parent's model)</td><td>Reads web pages</td></tr>
+      <tr><td>claude-code-guide</td><td>Haiku</td><td>Answers questions about Claude Code itself</td></tr>
+      <tr><td>statusline-setup</td><td>Sonnet</td><td>Runs for <code>/statusline</code></td></tr>
+    </tbody>
+  </table>
+  <p>When you see <code>Explore</code> in a transcript, Claude decided the search was big enough to keep out of your context. You can also ask for one directly: <code>use an Explore subagent, very thorough, to map how auth works</code>. If you'd rather Claude never used Explore or Plan, a deny rule such as <code>Agent(Explore)</code> or the environment variable <code>CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1</code> turns them off.</p>
+
+  <h2>Foreground, background, and forks</h2>
+  <p>A foreground subagent blocks the main conversation until it finishes, and its permission prompts pass through to you. A background subagent runs while you keep working. Its permission prompts appear in your main session labeled with its name, and pressing Esc on one denies that single tool call without stopping the agent. Subagents Claude spawns from the main conversation start in the background by default (web-fetch is the exception). Set <code>CLAUDE_CODE_FORK_SUBAGENT=0</code> if you want Claude to wait for results in interactive sessions.</p>
+  <p>Useful controls:</p>
+  <ul>
+    <li><code>/tasks</code> lists running background shells and subagents.</li>
+    <li><code>Ctrl+B</code> sends running Bash commands and agents to the background.</li>
+    <li><code>Ctrl+X Ctrl+K</code> stops all background subagents in the session.</li>
+  </ul>
+  <p>A <b>fork</b> is a different animal. It inherits the parent conversation and its exact tools, so it starts with everything you have discussed. <code>/subtask &lt;task&gt;</code> spawns one. Use a fork when the side job depends on the conversation so far; use a regular subagent when a fresh, focused context is the point. For a quick question that needs no tools at all, <code>/btw</code> is cheaper than either.</p>
+  <p>Two limits worth knowing: subagents can nest up to three layers below the main conversation by default, and some tools are removed from every subagent, including <code>AskUserQuestion</code>. A subagent cannot stop and ask you for clarification, so it will guess. That is the main reason the brief matters, which is where <a href="#m7-2">lesson 7.2</a> picks up.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, run <code>/context</code> and note how full the context is.</li>
+    <li>Ask: <code>Use an Explore subagent to find every place we read environment variables, and summarize them grouped by purpose.</code></li>
+    <li>While it runs, type <code>/tasks</code> to see it listed.</li>
+    <li>When it returns, run <code>/context</code> again. Compare the change with what it would have cost to read all those files in the main session.</li>
+    <li>Pick one item from the summary and open the file yourself to check it.</li>
+  </ol><p>What to notice: the main context grew by roughly the size of the summary, not the size of the files. And the spot check is your only window into whether the summary was right.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>A subagent has its own context window, system prompt, tools and optionally model.</li>
+    <li>It does not see your conversation history; it does see CLAUDE.md unless it opts out.</li>
+    <li>Only its final result returns to the main session; its intermediate work stays in its own context.</li>
+    <li>Built-ins such as Explore and Plan run automatically; <code>/tasks</code> shows what is running.</li>
+    <li>A fork (<code>/subtask</code>) inherits the conversation; a regular subagent starts fresh.</li>
+  </ul>
+  <details class="quiz"><summary>You spent 30 minutes agreeing with Claude that the billing module must not change. A subagent then edits billing code. What most likely went wrong?</summary><p>The subagent never saw that conversation. It gets only the task Claude wrote for it, plus CLAUDE.md. Constraints that live only in chat history don't reach it unless the delegating prompt repeats them, or they are written into CLAUDE.md or the agent's definition.</p></details>
+  <details class="quiz"><summary>Why does delegating a broad search to a subagent help a long session even if it costs more tokens overall?</summary><p>Because the main context receives only the conclusion. The files and search output the subagent read never enter the main window, so the main session stays focused and has room for the work that follows.</p></details>
+  </div>
+</section>
+
+<section id="m7-2">
+  <p class="lead">Subagents are great at some jobs and wasteful or risky at others. This lesson gives you a quick test for deciding, shows what they cost, and explains how to brief one so it comes back with something useful.</p>
+
+  <h2>Good jobs for a subagent</h2>
+  <p>A task is a good fit when the work is large but the answer is small, and when it doesn't need to be interleaved with what you are doing.</p>
+  <ul>
+    <li><b>Research and broad searches.</b> "Find every caller of <code>legacyAuth()</code> and classify how each uses the return value." Lots of reading, one table back.</li>
+    <li><b>Independent review.</b> A reviewer that did not write the code reads it without the author's assumptions. Because it has no conversation history, it can't be talked into agreeing with your reasoning. You will build one in <a href="#m7-4">lesson 7.4</a>.</li>
+    <li><b>Parallel independent work.</b> "Investigate these three flaky tests in parallel using separate subagents." Each one is self-contained, so they can run at the same time. At least 20 can run at once by default.</li>
+    <li><b>Noisy verification.</b> Running a slow test suite and reporting only the failures keeps hundreds of lines of output out of your context.</li>
+  </ul>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="u">Three e2e tests are flaky: login.spec, entries.spec, export.spec. Investigate
+each in parallel using separate subagents. Don't change code. Report the likely
+cause and a proposed fix for each.</span>
+<span class="t">● Agent</span> Investigate flaky login.spec
+<span class="t">● Agent</span> Investigate flaky entries.spec
+<span class="t">● Agent</span> Investigate flaky export.spec
+<span class="d">  3 agents running in background</span></div></div>
+
+  <h2>Bad jobs for a subagent</h2>
+  <ul>
+    <li><b>Small lookups.</b> "What port does the dev server use?" The answer is one file read away. Spinning up a subagent adds startup cost, a fresh read of CLAUDE.md, and a summary step to a job that takes the main session seconds.</li>
+    <li><b>Tightly coupled edits.</b> Changing an API and its three callers is one piece of work. Split across subagents, each one edits without seeing the others' decisions, and you get mismatched signatures. Keep coupled changes in one context.</li>
+    <li><b>Anything needing back-and-forth with you.</b> Subagents cannot ask clarifying questions. If the task has open decisions, settle them in the main session first.</li>
+    <li><b>Work where you need to see the reasoning.</b> You get the conclusion, not the path. For a subtle bug where the path is the insight, stay in the main session.</li>
+  </ul>
+  <p>Two more reasons to be careful with subagents that edit files. Rewind does not restore subagent edits in most cases (<a href="#m4-6">lesson 4.6</a>), so commit before you delegate edits. And parallel subagents editing the same checkout can trample each other; <code>isolation: worktree</code> in an agent's definition gives each one its own temporary git worktree (more in module 13).</p>
+  <div class="tip"><p>A quick test: "Could I hand this to a contractor with a one-paragraph brief and no follow-up questions, and would I only need their final report?" If yes, it is a subagent job.</p></div>
+
+  <h2>What subagents cost</h2>
+  <p>A subagent is not free context. It is extra context, paid for separately.</p>
+  <ul>
+    <li><b>Every subagent is a new conversation</b> with its own tokens: its system prompt, CLAUDE.md, the task, every file it reads and every response it writes. Three parallel subagents that each read the same ten files pay for those files three times.</li>
+    <li><b>Background subagents keep sending requests</b> while you do other things. Check <code>/usage</code> if your limits drain faster than expected.</li>
+    <li><b>Model choice is the biggest lever.</b> Subagents inherit the main model unless their definition sets one. A file-finding or log-summarizing agent rarely needs your strongest model; <code>model: haiku</code> is the cost-saving choice the docs suggest for simple jobs.</li>
+    <li><b>Descriptions cost context too.</b> Every custom subagent's description is available to Claude so it can decide when to delegate. Claude Code warns at startup when combined descriptions exceed 15,000 tokens.</li>
+  </ul>
+  <p>The trade is worth it when the main session's context is the scarce resource: a long feature where you need room for the build-and-verify loop. It is not worth it for quick tasks in a fresh session with plenty of room.</p>
+
+  <h2>Brief a subagent like a contractor</h2>
+  <p>Claude writes the delegation prompt, but you shape it with your request. Because the subagent starts with nothing but that prompt, a vague request produces a vague brief.</p>
+  <div class="cmp"><div><p><code>Use a subagent to look into the caching problem.</code></p></div><div class="good"><p><code>Use a subagent to find why /api/reports returns stale data after an update. Context: we cache with Redis in src/lib/cache.ts, TTL 10 minutes, and invalidate in the update handler. Don't change code. Return the code path from update to cache read, where invalidation is missed, and file:line references.</code></p></div></div>
+  <p>A good brief has four parts: the goal, the context the subagent can't see (decisions from your conversation, files that matter, what you have ruled out), the scope (read-only? which directories?), and the shape of the answer you want back. The last one is easy to forget and saves the most time: "a table", "file:line references", "under 200 words".</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick two questions about your practice repo: one tiny ("where is the database URL configured?") and one broad ("which modules have no tests, and which of those are most critical?").</li>
+    <li>Ask the tiny one directly, with no subagent. Note how quickly it answers.</li>
+    <li>Ask the broad one with a full brief: goal, context, scope (read-only), and answer format. Ask Claude to use a subagent.</li>
+    <li>Run <code>/usage</code> before and after the broad question to see what it cost.</li>
+  </ol><p>What to notice: the subagent earned its cost on the broad question by keeping a large investigation out of your context. On the tiny one it would only have added overhead.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Use subagents when the work is large, the answer is small, and the task is self-contained.</li>
+    <li>Good fits: research, broad searches, independent review, parallel independent investigations.</li>
+    <li>Poor fits: small lookups, tightly coupled edits, tasks needing your input, and work where you need the reasoning.</li>
+    <li>Each subagent pays for its own tokens; set a cheaper model for simple jobs.</li>
+    <li>Brief it with goal, context, scope and answer format, because it sees nothing else.</li>
+  </ul>
+  <details class="quiz"><summary>You need to rename a function and update its 40 call sites across the codebase. Should you split it across four parallel subagents?</summary><p>Usually not. The edits are tightly coupled to one decision (the new name and signature), they would run in the same checkout, and subagent edits are mostly not covered by rewind. One session, or one subagent doing the whole change, keeps it consistent. If you parallelize, give each subagent worktree isolation and a precise, identical spec.</p></details>
+  <details class="quiz"><summary>Why is a subagent a better reviewer than asking the main session "review what you just wrote"?</summary><p>The main session carries all the reasoning that produced the code, so it tends to review its intentions rather than the code. A subagent starts with no conversation history, reads the code cold, and can be given a narrow review checklist and read-only tools.</p></details>
+  </div>
+</section>
+
+<section id="m7-3">
+  <p class="lead">A custom subagent is a Markdown file: YAML frontmatter that configures it and a body that becomes its system prompt. This lesson covers where the file goes, every frontmatter field, and how to write the prompt and description so Claude delegates to it at the right moments.</p>
+
+  <h2>Where subagent files live</h2>
+  <p>Subagents are defined in Markdown files in one of these places. On a name collision, the higher entry wins:</p>
+  <ol>
+    <li>Managed settings (organization-wide)</li>
+    <li>The <code>--agents</code> CLI flag (JSON, current session only, not saved)</li>
+    <li><code>.claude/agents/</code> in the project</li>
+    <li><code>~/.claude/agents/</code> for all your projects</li>
+    <li>A plugin's <code>agents/</code> directory</li>
+  </ol>
+  <p>Commit project agents in <code>.claude/agents/</code> so the whole team gets them. Keep personal helpers in <code>~/.claude/agents/</code>. Both directories are scanned recursively, so you can organize them into subfolders. An agent's identity comes only from its <code>name</code> field, not the filename or folder, but keeping the filename equal to the name saves confusion.</p>
+  <p>Note that a project agent beats a personal one with the same name. Skills (module 8) resolve the other way round, with personal beating project, so don't assume the two behave alike.</p>
+
+  <h2>Creating one: ask Claude or write the file</h2>
+  <p>In current versions, <code>/agents</code> prints a reminder to ask Claude or to edit <code>.claude/agents/</code> and <code>~/.claude/agents/</code> directly. Older versions (2.1.197 and earlier) opened a wizard instead. Either way, the result is a file you can read and edit. The quickest route is to ask:</p>
+  <pre data-label="prompt"><code class="language-markdown">Create a project subagent in .claude/agents/test-runner.md. It runs our test
+suite, reads the failures, and reports each failing test with the likely cause.
+It may run Bash and read files but must not edit anything. Use haiku.</code></pre>
+  <p>Then open the file and tighten it. Claude Code picks up edits to agent files within seconds, without a restart.</p>
+  <pre data-label=".claude/agents/test-runner.md"><code class="language-markdown">---
+name: test-runner
+description: Runs the test suite and diagnoses failures. Use proactively after code changes, or when the user asks why tests fail.
+tools: Bash, Read, Grep, Glob
+model: haiku
+color: yellow
+---
+
+You run tests and explain failures. You never edit files.
+
+1. Run `npm test` (or the command named in your task).
+2. For each failure, read the test and the code under test.
+3. Report: test name, file:line, the assertion that failed, and the most
+   likely cause in one or two sentences.
+
+If everything passes, say so in one line. Do not paste full test output.</code></pre>
+
+  <h2>Every frontmatter field</h2>
+  <p>Only <code>name</code> and <code>description</code> are required. Multi-word field names are camelCase (<code>disallowedTools</code>, <code>permissionMode</code>). Unknown fields are silently ignored, so a typo just does nothing, which is a good reason to double-check spelling.</p>
+  <table>
+    <thead><tr><th>Field</th><th>Values</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td><code>name</code></td><td>String, max 256 chars, no leading <code>-</code>, no <code>:</code></td><td>Identity; how you and Claude refer to it</td></tr>
+      <tr><td><code>description</code></td><td>String</td><td>Tells Claude when to delegate</td></tr>
+      <tr><td><code>tools</code></td><td>Comma-separated string or YAML list</td><td>Allowlist; omitted means all subagent-available tools</td></tr>
+      <tr><td><code>disallowedTools</code></td><td>Same format</td><td>Removes tools from the inherited or listed set</td></tr>
+      <tr><td><code>model</code></td><td><code>sonnet</code>, <code>opus</code>, <code>haiku</code>, <code>fable</code>, a full model ID, or <code>inherit</code></td><td>Cost and capability</td></tr>
+      <tr><td><code>effort</code></td><td><code>low</code> to <code>max</code></td><td>Thinking effort for this agent</td></tr>
+      <tr><td><code>permissionMode</code></td><td><code>default</code>, <code>acceptEdits</code>, <code>auto</code>, <code>dontAsk</code>, <code>bypassPermissions</code>, <code>plan</code>, <code>manual</code></td><td>The agent's permission mode</td></tr>
+      <tr><td><code>maxTurns</code></td><td>Number</td><td>Caps a runaway agent; output is marked partial at the limit</td></tr>
+      <tr><td><code>skills</code></td><td>List of skill names (up to 32)</td><td>Skills preloaded into the agent</td></tr>
+      <tr><td><code>mcpServers</code></td><td>Server names or inline definitions</td><td>MCP access for this agent only</td></tr>
+      <tr><td><code>hooks</code></td><td>Lifecycle hooks</td><td>Hooks scoped to this agent</td></tr>
+      <tr><td><code>memory</code></td><td><code>user</code>, <code>project</code> or <code>local</code></td><td>A memory scope for the agent</td></tr>
+      <tr><td><code>background</code></td><td>Boolean</td><td>Keep it in the background even when Claude waits</td></tr>
+      <tr><td><code>isolation</code></td><td><code>worktree</code></td><td>Run in a temporary git worktree</td></tr>
+      <tr><td><code>omitClaudeMd</code></td><td>Boolean</td><td>Skip user, project and local CLAUDE.md</td></tr>
+      <tr><td><code>autoCompactWindow</code></td><td>Integer, 100000 or more</td><td>When the agent's own context compacts</td></tr>
+      <tr><td><code>color</code></td><td><code>red</code>, <code>blue</code>, <code>green</code>, <code>yellow</code>, <code>purple</code>, <code>orange</code>, <code>pink</code>, <code>cyan</code></td><td>Telling agents apart in the UI</td></tr>
+      <tr><td><code>initialPrompt</code></td><td>String</td><td>Auto-submitted first turn when run as the main session agent</td></tr>
+      <tr><td><code>experimental</code></td><td>Map (<code>cacheTtl</code>: <code>5m</code> or <code>1h</code>)</td><td>Experimental options</td></tr>
+    </tbody>
+  </table>
+  <p>Plugin subagents ignore <code>hooks</code>, <code>mcpServers</code> and <code>permissionMode</code>, so a plugin can't ship an agent that quietly raises its own permissions.</p>
+  <h3>Tools: grant the minimum</h3>
+  <p>If you omit <code>tools</code>, the agent inherits every tool available to subagents, including Edit, Write and Bash. That is rarely what you want for a specialist. A reviewer or researcher should get <code>Read, Grep, Glob</code>; add <code>WebSearch, WebFetch</code> for web research; add <code>Bash</code> only when it must run commands. Use <code>disallowedTools</code> when you want "everything except": for example, inherit all tools but disallow <code>Write, Edit</code>.</p>
+  <h3>Model: match it to the job</h3>
+  <p><code>haiku</code> for searching, summarizing logs and running tests. <code>sonnet</code> or <code>inherit</code> for review and design work where judgment matters. If you leave <code>model</code> out, the agent uses the main session's model, which may be your most expensive one.</p>
+
+  <h2>The prompt and the description do different jobs</h2>
+  <p>The <b>description</b> is read by the main Claude when deciding whether to delegate. Write it as a trigger: what the agent does and when to use it. Adding "use proactively" encourages Claude to delegate without being asked.</p>
+  <div class="cmp"><div><p><code>description: Helps with tests</code></p></div><div class="good"><p><code>description: Runs the test suite and diagnoses failures. Use proactively after code changes, or when the user asks why tests fail.</code></p></div></div>
+  <p>The <b>body</b> is the agent's whole system prompt. It replaces the Claude Code system prompt, so it must carry everything the agent needs to behave well: its role, its constraints ("never edit files"), its procedure, and the exact format of its report. Short, imperative and specific beats long and general. Ending with the output format is the single most useful habit, because the report is all the main session will see.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 244" role="img" aria-labelledby="fig-m7-3-t">
+      <title id="fig-m7-3-t">An agent file has frontmatter and a body. The description in the frontmatter goes to the main Claude, which decides whether to delegate. The body becomes the subagent's entire system prompt.</title>
+      <defs><marker id="arr-m7-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="12" width="292" height="220" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="158" y="36" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">test-runner.md</text>
+      <text x="36" y="64" font-size="12" text-anchor="start" dominant-baseline="middle" fill="var(--il-muted)">Frontmatter</text>
+      <text x="36" y="84" font-size="13" text-anchor="start" dominant-baseline="middle" fill="var(--il-muted)">name, tools, model …</text>
+      <rect x="28" y="100" width="260" height="36" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="158" y="118" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">description</text>
+      <line x1="28" y1="152" x2="288" y2="152" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="36" y="170" font-size="12" text-anchor="start" dominant-baseline="middle" fill="var(--il-muted)">Body</text>
+      <rect x="28" y="182" width="260" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="158" y="200" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">role, rules, steps, report format</text>
+      <rect x="400" y="60" width="268" height="72" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="534" y="84" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Main Claude</text>
+      <text x="534" y="108" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">decides when to delegate</text>
+      <rect x="400" y="164" width="268" height="72" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="534" y="188" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Subagent</text>
+      <text x="534" y="212" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">its entire system prompt</text>
+      <line x1="288" y1="118" x2="396" y2="100" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m7-3)"/>
+      <line x1="288" y1="200" x2="396" y2="200" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m7-3)"/>
+    </svg>
+    <figcaption>The description is read by the main Claude to decide when to delegate; the body becomes the subagent's entire system prompt.</figcaption>
+  </figure>
+  <h3>Explicit and automatic invocation</h3>
+  <ul>
+    <li><b>Automatic:</b> Claude matches the task against each agent's description.</li>
+    <li><b>By name, in natural language:</b> <code>Use the test-runner subagent to check the auth tests.</code></li>
+    <li><b>By @-mention:</b> <code>@"test-runner (agent)" check the auth tests</code>.</li>
+    <li><b>As the whole session:</b> <code>claude --agent test-runner</code> runs the main session as that agent. You can also set <code>"agent"</code> in <code>.claude/settings.json</code>.</li>
+  </ul>
+  <p>Explicit invocation is predictable; automatic invocation is convenient once you trust the description. Start explicit, watch how the agent behaves, then let the description do the work.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Ask Claude to create <code>.claude/agents/test-runner.md</code> using the prompt above, adjusted to your test command (<code>php artisan test</code>, <code>pytest</code>, and so on).</li>
+    <li>Open the file. Check that <code>tools</code> has no Edit or Write, and that <code>model</code> is set.</li>
+    <li>Invoke it explicitly: <code>Use the test-runner subagent to run the tests.</code></li>
+    <li>Break a test on purpose, then ask <code>why are the tests failing?</code> without naming the agent. See whether Claude delegates on its own.</li>
+    <li>If it didn't, sharpen the description and try again.</li>
+  </ol><p>What to notice: the report format you wrote in the body is exactly what came back, and the description alone decided whether Claude delegated automatically.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Subagents are Markdown files in <code>.claude/agents/</code> (team) or <code>~/.claude/agents/</code> (you); project beats user on a name collision.</li>
+    <li>Only <code>name</code> and <code>description</code> are required; unknown fields are silently ignored.</li>
+    <li>Set <code>tools</code> to the minimum and pick <code>model</code> deliberately; omitting either inherits everything.</li>
+    <li>The description is a trigger for the main Claude; the body is the agent's entire system prompt.</li>
+    <li>Invoke by name, by <code>@"name (agent)"</code>, automatically via the description, or with <code>claude --agent</code>.</li>
+  </ul>
+  <details class="quiz"><summary>You wrote <code>allowedTools: Read, Grep</code> in an agent's frontmatter, but it still edits files. Why?</summary><p>The field is called <code>tools</code>, not <code>allowedTools</code>. Unknown fields are silently ignored, so the agent got the default: every subagent-available tool, including Edit and Write.</p></details>
+  <details class="quiz"><summary>Why does the end of a subagent's system prompt usually describe the output format?</summary><p>Because the final response is the only thing the main session receives. A defined format (sections, priorities, file:line references, a length limit) makes that result reliable and easy to act on, instead of a different shape every time.</p></details>
+  </div>
+</section>
+
+<section id="m7-4">
+  <p class="lead">In this lesson you build a code-reviewer subagent that knows your team's standards, cannot change code, and returns findings sorted by how much they matter. Then you wire it into the moment it is most useful: right after a change, before you commit.</p>
+
+  <h2>Design decisions first</h2>
+  <p>Claude Code already has a built-in review command (<code>/code-review</code>, also <code>/review</code>) and <code>/security-review</code>. Use them. A custom reviewer adds something they can't: your team's conventions, your risk areas, and a report format you choose. Before writing the file, decide four things:</p>
+  <ul>
+    <li><b>Tools: read-only.</b> A reviewer that can edit will "fix" things you didn't ask it to touch. <code>Read, Grep, Glob</code> is enough to read changed files and their surroundings.</li>
+    <li><b>Model: a strong one.</b> Review is judgment work. <code>sonnet</code> is a reasonable default; use <code>inherit</code> if you want it to match your main session.</li>
+    <li><b>Input: a diff or a list of files.</b> Without Bash, it can't run <code>git diff</code> itself, so the main session hands it the changes. That keeps it read-only by construction.</li>
+    <li><b>Output: prioritized and short.</b> Critical issues first, nitpicks last or not at all, each with a file:line reference and a concrete fix.</li>
+  </ul>
+
+  <h2>The complete agent file</h2>
+  <p>Save this as <code>.claude/agents/code-reviewer.md</code> and commit it. Adjust the conventions section to your codebase; the examples mix a TypeScript and a Laravel stack so you can keep what applies.</p>
+  <pre data-label=".claude/agents/code-reviewer.md"><code class="language-markdown">---
+name: code-reviewer
+description: Reviews code changes for correctness, security, tests and team conventions, and returns prioritized findings. Use proactively after a feature or fix is implemented and before committing, or when the user asks for a review.
+tools: Read, Grep, Glob
+model: sonnet
+color: red
+---
+
+You are a senior code reviewer for this repository. You review changes; you
+never edit files and never propose rewriting code that was not changed.
+
+## Input
+You receive a diff or a list of changed files. Read every changed file in
+full, plus the callers and tests of any changed function (use Grep to find
+them). If the task gives you no diff and no file list, say so and stop.
+
+## Checklist
+Work through every section. Only report real problems you can point to.
+
+Correctness
+- Logic errors, off-by-one, wrong conditions, unhandled null/undefined
+- Error paths: are failures caught, surfaced, and not silently swallowed?
+- Async: missing await, unhandled promise rejections, race conditions
+- Behavior changes for existing callers (signatures, return shapes)
+
+Security
+- Input validation on every new endpoint, form request or handler
+- Authorization: is the current user allowed to touch this resource?
+- Injection: raw SQL, shell commands, or HTML built from user input
+- Secrets or tokens in code, logs or error messages
+- Mass assignment (Laravel $fillable/$guarded; spreading request bodies into ORM calls)
+
+Tests
+- Is the new behavior covered by a test that would fail without the change?
+- Are edge cases and error paths tested, not only the happy path?
+- Do tests assert outcomes, not implementation details?
+
+Conventions
+- Follows CLAUDE.md and the patterns used in neighboring files
+- TypeScript: no new `any`, no non-null assertions without a reason
+- Laravel: validation in Form Requests, queries in models or services, not controllers
+- Names, file placement and error handling match the surrounding code
+
+## Output
+Use exactly this format. Omit empty sections. Keep the whole report under
+400 words.
+
+### Verdict
+One line: "Ready to commit", "Fix before committing", or "Needs rework".
+
+### Critical (must fix)
+- `path/file.ts:42`: problem. Why it matters. Suggested fix.
+
+### Important (should fix)
+- same format
+
+### Minor (optional)
+- At most three items. Skip style issues a formatter or linter would catch.
+
+### Tests to add
+- One line per missing test case.</code></pre>
+  <p>A few choices are worth explaining. "Only report real problems you can point to" and the file:line requirement push against the most common failure of AI review: plausible but vague concerns. Capping minor findings at three keeps signal high; a review with twenty nitpicks gets ignored. The verdict line gives you a one-glance answer. And telling the agent to stop if it has no input prevents it from reviewing random files.</p>
+  <div class="note"><p>Your CLAUDE.md is loaded into this agent automatically (unless you set <code>omitClaudeMd</code>), so "follows CLAUDE.md" is a real check, not a hope. That is a good reason to keep CLAUDE.md conventions concrete (<a href="#m5-3">lesson 5.3</a>).</p></div>
+
+  <h2>Using it after a change</h2>
+  <p>The best moment is after the implementation passes its tests and before you commit. Because the reviewer can't run git, ask the main session to collect the changes and pass them along:</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/shop-api · claude</span></div><div class="body"><span class="u">Run git diff for the uncommitted changes and pass the full diff to the
+code-reviewer subagent. Then list its critical and important findings.</span>
+<span class="t">● Bash</span> git diff
+<span class="t">● code-reviewer</span> Review uncommitted changes to refund endpoint
+  <span class="d">⎿ Read 6 files, ran 3 searches</span>
+<span class="t">●</span> Verdict: <span class="y">Fix before committing</span>
+  Critical: <span class="r">src/routes/refunds.ts:31</span> no check that the order belongs
+  to the current user, so any logged-in user can refund any order.
+  Important: no test for refunding an already-refunded order.</div></div>
+  <p>Then decide what to act on. The reviewer's findings are input, not orders. Ask the main session to fix the critical items, add the missing test, rerun the tests, and, for a large change, run the reviewer once more on the new diff. Stop there; a third round mostly produces nitpicks.</p>
+  <p>Other ways to call it:</p>
+  <ul>
+    <li><code>@"code-reviewer (agent)" review src/routes/refunds.ts and its test</code> for a specific file.</li>
+    <li>Rely on the description: because it says "use proactively ... before committing", Claude will often offer a review on its own after finishing a feature.</li>
+    <li><code>claude --agent code-reviewer</code> starts a whole session as the reviewer, which is handy for reviewing a teammate's branch.</li>
+  </ul>
+  <div class="tip"><p>If you'd rather the reviewer fetch the diff itself, the cleanest option keeps it read-only: a skill that runs <code>git diff</code> through dynamic context injection and hands the result to this agent. You will see how in <a href="#m8-3">lesson 8.3</a>.</p></div>
+
+  <h2>Tune it like code</h2>
+  <p>Treat the agent file as a living part of the repo. When the reviewer misses something a human reviewer catches, add a checklist line. When it repeatedly flags something your team accepts, add an explicit exception ("We allow <code>any</code> in test fixtures"). Review changes to the file in pull requests like any other code, because they change how every teammate's reviews behave.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Save the agent file above in your practice repo and edit the Conventions section to match your stack.</li>
+    <li>Make a small change with a deliberate flaw: an endpoint or controller action with no authorization check, or a function that ignores an error.</li>
+    <li>Ask the main session to run <code>git diff</code> and pass the diff to the code-reviewer subagent.</li>
+    <li>Check that the flaw appears under Critical with a correct file:line. Check that the report follows the format.</li>
+    <li>Change one checklist line based on what you saw, and rerun.</li>
+  </ol><p>What to notice: the read-only tool list meant the reviewer could only report, and the strict output format made its report something you could act on in under a minute.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>A custom reviewer adds your conventions and risk areas to what the built-in review commands do.</li>
+    <li>Give it read-only tools (<code>Read, Grep, Glob</code>) and pass it the diff from the main session.</li>
+    <li>A checklist covering correctness, security, tests and conventions keeps reviews consistent.</li>
+    <li>A prioritized, length-limited output format with file:line references keeps them actionable.</li>
+    <li>Run it after tests pass and before committing; tune the file when it misses or over-reports.</li>
+  </ul>
+  <details class="quiz"><summary>Why not give the reviewer Bash so it can run <code>git diff</code> itself?</summary><p>Bash can do far more than read a diff, including editing files and running scripts, so the agent would no longer be read-only by construction. Passing the diff from the main session (or injecting it through a skill) keeps the reviewer's tool list limited to reading.</p></details>
+  <details class="quiz"><summary>The reviewer returns 15 minor style comments and one real bug buried in the middle. What would you change in the agent file?</summary><p>Tighten the output section: put critical issues first, cap minor items (for example at three), and exclude anything a formatter or linter catches. Requiring a file:line reference and a concrete reason for every finding also cuts vague comments.</p></details>
+  </div>
+</section>

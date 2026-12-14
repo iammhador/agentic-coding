@@ -1,0 +1,388 @@
+<section id="cheatsheet">
+  <p class="lead">Everything from the course you are likely to look up, on one page: commands, flags, paths, frontmatter fields and config formats. Facts reflect Claude Code 2.1.346 and OpenSpec 2.4.1 (December 2026). Both change often, so when something here disagrees with <code>/help</code> or <code>openspec --help</code>, trust the tool.</p>
+
+  <h2>Install and update</h2>
+  <pre data-label="install"><code class="language-bash">curl -fsSL https://claude.ai/install.sh | bash      # macOS, Linux, WSL (native, auto-updates)
+irm https://claude.ai/install.ps1 | iex             # Windows PowerShell
+brew install --cask claude-code                      # Homebrew stable; claude-code@latest for latest
+winget install Anthropic.ClaudeCode                  # WinGet
+npm install -g @anthropic-ai/claude-code@latest      # npm, Node 18+, never with sudo</code></pre>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>claude --version</code></td><td>Print the installed version</td></tr>
+      <tr><td><code>claude update</code></td><td>Update now (native installs also update in the background)</td></tr>
+      <tr><td><code>claude install stable</code> / <code>latest</code> / <code>2.1.89</code></td><td>Install a channel or a specific build</td></tr>
+      <tr><td><code>claude doctor</code></td><td>Read-only diagnostics, including settings errors</td></tr>
+      <tr><td><code>claude auth login</code> / <code>status</code> / <code>logout</code></td><td>Account sign-in; <code>/login</code> and <code>/logout</code> in a session</td></tr>
+      <tr><td><code>claude setup-token</code></td><td>One-year OAuth token for CI (<code>CLAUDE_CODE_OAUTH_TOKEN</code>)</td></tr>
+    </tbody>
+  </table>
+  <p>Homebrew, WinGet, apt, dnf and apk installs do not auto-update by default; upgrade them with the package manager.</p>
+
+  <h2>Starting sessions and CLI flags</h2>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>claude</code> / <code>claude "query"</code></td><td>Interactive session, optionally with a first prompt</td></tr>
+      <tr><td><code>claude -p "query"</code></td><td>One-shot print mode, then exit</td></tr>
+      <tr><td><code>claude -c</code></td><td>Continue the most recent conversation in this directory</td></tr>
+      <tr><td><code>claude -r</code> / <code>claude -r name "query"</code></td><td>Session picker / resume a named or ID session</td></tr>
+      <tr><td><code>claude -n auth-refactor</code></td><td>Name the session at startup</td></tr>
+      <tr><td><code>claude -w feature-auth</code></td><td>Start in a git worktree at <code>.claude/worktrees/feature-auth</code></td></tr>
+      <tr><td><code>claude --from-pr 1234</code></td><td>Picker filtered to sessions linked to a PR</td></tr>
+      <tr><td><code>claude --bg "task"</code> / <code>claude agents</code></td><td>Start a background session / open agent view</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Flag</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>--model sonnet|opus|haiku|fable|&lt;full id&gt;</code></td><td>Model for the session</td></tr>
+      <tr><td><code>--effort low|medium|high|xhigh|max</code></td><td>Effort level</td></tr>
+      <tr><td><code>--permission-mode &lt;mode&gt;</code></td><td>Starting permission mode (see below)</td></tr>
+      <tr><td><code>--allowedTools</code> / <code>--disallowedTools</code></td><td>Rules in permission syntax, e.g. <code>"Bash(npm test)" "Read"</code></td></tr>
+      <tr><td><code>--add-dir &lt;path&gt;</code></td><td>Grant access to another directory</td></tr>
+      <tr><td><code>--settings &lt;file-or-json&gt;</code></td><td>Session-only settings</td></tr>
+      <tr><td><code>--mcp-config &lt;files&gt;</code></td><td>Load MCP servers from files</td></tr>
+      <tr><td><code>--append-system-prompt "..."</code></td><td>Add to the system prompt</td></tr>
+      <tr><td><code>--agent &lt;name&gt;</code></td><td>Run the whole session as a subagent</td></tr>
+      <tr><td><code>--plugin-dir &lt;path&gt;</code></td><td>Load a plugin for this session</td></tr>
+      <tr><td><code>--bare</code></td><td>Skip hooks, skills, subagents, MCP, memory and CLAUDE.md (scripts, CI)</td></tr>
+      <tr><td><code>--output-format text|json|stream-json</code></td><td>Print-mode output</td></tr>
+      <tr><td><code>--json-schema '&lt;schema&gt;'</code></td><td>Validated JSON in <code>structured_output</code></td></tr>
+      <tr><td><code>--max-turns N</code> / <code>--max-budget-usd N</code></td><td>Cap a print-mode run</td></tr>
+      <tr><td><code>--debug</code> / <code>--safe-mode</code></td><td>Debug logs / start with customizations disabled</td></tr>
+    </tbody>
+  </table>
+  <p>Not restored on resume, so pass them again: <code>--add-dir</code>, <code>--mcp-config</code>, <code>--plugin-dir</code>, <code>--settings</code>, <code>--tools</code>, <code>--allowedTools</code>, <code>--disallowedTools</code>, <code>--fallback-model</code>.</p>
+
+  <h2>Permission modes</h2>
+  <table>
+    <thead><tr><th>Mode</th><th>Runs without asking</th><th>Use for</th></tr></thead>
+    <tbody>
+      <tr><td><code>default</code> (alias <code>manual</code>)</td><td>Reads and pre-approved actions</td><td>Sensitive or unfamiliar work</td></tr>
+      <tr><td><code>acceptEdits</code></td><td>Reads, edits in the working directory, common file commands</td><td>Iterating on code you will review</td></tr>
+      <tr><td><code>plan</code></td><td>Reads and exploration; file edits blocked until you approve</td><td>Agreeing on a plan first</td></tr>
+      <tr><td><code>auto</code></td><td>Everything, checked by a background classifier</td><td>Long tasks with fewer prompts</td></tr>
+      <tr><td><code>dontAsk</code></td><td>Only pre-approved tools; anything else is denied</td><td>Locked-down scripts and CI</td></tr>
+      <tr><td><code>bypassPermissions</code></td><td>Everything except explicit ask rules and critical removals</td><td>Disposable containers and VMs only</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Interactive sessions start in <code>auto</code>; <code>claude -p</code> and the Agent SDK start in <code>default</code>.</li>
+    <li><code>Shift+Tab</code> cycles default, acceptEdits, plan, then bypass (if enabled) and auto. <code>dontAsk</code> is flag-only.</li>
+    <li><code>defaultMode</code> of <code>auto</code> or <code>bypassPermissions</code> is ignored in project and local settings.</li>
+    <li>Deny rules apply in every mode, including bypass.</li>
+  </ul>
+
+  <h2>Keyboard shortcuts</h2>
+  <table>
+    <thead><tr><th>Keys</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>Esc</code></td><td>Interrupt Claude; work so far is kept</td></tr>
+      <tr><td><code>Esc</code> <code>Esc</code></td><td>Clear the draft, or on an empty prompt open the rewind menu</td></tr>
+      <tr><td><code>Shift+Tab</code></td><td>Cycle permission modes</td></tr>
+      <tr><td><code>Ctrl+C</code> / <code>Ctrl+D</code></td><td>Interrupt or clear input / exit (press twice)</td></tr>
+      <tr><td><code>Ctrl+O</code></td><td>Transcript viewer with tool detail</td></tr>
+      <tr><td><code>Ctrl+T</code></td><td>Show or hide Claude's task checklist</td></tr>
+      <tr><td><code>Ctrl+B</code></td><td>Send running Bash commands and agents to the background</td></tr>
+      <tr><td><code>Ctrl+G</code></td><td>Edit the prompt (or the plan) in your editor</td></tr>
+      <tr><td><code>Ctrl+R</code></td><td>Reverse search through prompt history</td></tr>
+      <tr><td><code>Ctrl+S</code></td><td>Stash the prompt; again on an empty prompt to restore</td></tr>
+      <tr><td><code>Ctrl+J</code> or <code>\</code> then Enter</td><td>New line in the prompt (Shift+Enter in supported terminals)</td></tr>
+      <tr><td><code>Option+P</code> / <code>Alt+P</code></td><td>Switch model without clearing the prompt</td></tr>
+      <tr><td><code>Ctrl+X</code> <code>Ctrl+K</code></td><td>Stop all background subagents</td></tr>
+    </tbody>
+  </table>
+  <p>Prefixes at the start of a message: <code>/</code> command or skill, <code>!</code> run a shell command, <code>@</code> mention a file or folder, <code>?</code> on an empty prompt for shortcut help. Customize keys in <code>~/.claude/keybindings.json</code> (<code>/keybindings</code>).</p>
+
+  <h2>Slash commands you use daily</h2>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/help</code></td><td>Help and the command list</td></tr>
+      <tr><td><code>/init</code></td><td>Generate a CLAUDE.md for the project</td></tr>
+      <tr><td><code>/memory</code></td><td>Edit CLAUDE.md files; toggle and view auto memory</td></tr>
+      <tr><td><code>/plan [task]</code></td><td>Enter plan mode, optionally starting on a task</td></tr>
+      <tr><td><code>/model</code> / <code>/effort</code></td><td>Switch model / set effort level</td></tr>
+      <tr><td><code>/resume</code> / <code>/rename</code></td><td>Switch sessions / name this one</td></tr>
+      <tr><td><code>/rewind</code></td><td>Restore code and/or conversation to a checkpoint</td></tr>
+      <tr><td><code>/diff</code></td><td>Review working-tree changes</td></tr>
+      <tr><td><code>/review</code> (<code>/code-review</code>)</td><td>Review the diff, a PR, a branch or a path</td></tr>
+      <tr><td><code>/security-review</code></td><td>Security review of the branch versus the default branch</td></tr>
+      <tr><td><code>/verify</code></td><td>Build, run and observe the app to confirm a change</td></tr>
+      <tr><td><code>/permissions</code></td><td>Manage allow, ask and deny rules</td></tr>
+      <tr><td><code>/status</code> / <code>/config</code></td><td>Version, account, setting sources / settings UI</td></tr>
+      <tr><td><code>/agents</code> / <code>/skills</code> / <code>/mcp</code> / <code>/plugin</code></td><td>Subagents / skills / MCP servers / plugins</td></tr>
+      <tr><td><code>/tasks</code></td><td>Background shells and subagents</td></tr>
+      <tr><td><code>/usage</code></td><td>Session cost and plan limits</td></tr>
+      <tr><td><code>/doctor</code></td><td>In-session setup checkup; <code>/doctor prompt-audit</code> audits instruction files</td></tr>
+      <tr><td><code>/export</code> / <code>/copy</code></td><td>Export the conversation / copy the last response</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Context commands</h2>
+  <table>
+    <thead><tr><th>Command</th><th>When to use it</th></tr></thead>
+    <tbody>
+      <tr><td><code>/context</code></td><td>See what fills the window, with suggestions</td></tr>
+      <tr><td><code>/compact [focus]</code></td><td>Summarize now, e.g. <code>/compact focus on the auth bug</code></td></tr>
+      <tr><td><code>/clear [name]</code></td><td>Fresh context between unrelated tasks; the old session stays resumable</td></tr>
+      <tr><td><code>/autocompact 500k</code> / <code>auto</code></td><td>Set the auto-compact window / restore the default</td></tr>
+      <tr><td><code>/rewind</code> then "Summarize from here"</td><td>Compress part of the conversation</td></tr>
+      <tr><td><code>/btw question</code></td><td>Side question that stays out of the history</td></tr>
+      <tr><td><code>/branch</code> / <code>/fork</code></td><td>Copy the conversation and switch / copy it into a background session</td></tr>
+    </tbody>
+  </table>
+  <p>Survives compaction: project-root CLAUDE.md and unscoped rules, auto memory, skill descriptions, the approved plan. Path-scoped rules and nested CLAUDE.md files reload on demand.</p>
+
+  <h2>CLAUDE.md locations</h2>
+  <table>
+    <thead><tr><th>Scope</th><th>Path</th><th>Shared</th></tr></thead>
+    <tbody>
+      <tr><td>Managed</td><td>Linux/WSL <code>/etc/claude-code/CLAUDE.md</code>; macOS <code>/Library/Application Support/ClaudeCode/CLAUDE.md</code></td><td>Whole org</td></tr>
+      <tr><td>User</td><td><code>~/.claude/CLAUDE.md</code></td><td>You, all projects</td></tr>
+      <tr><td>Project</td><td><code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code></td><td>Team (commit it)</td></tr>
+      <tr><td>Local</td><td><code>./CLAUDE.local.md</code> (gitignore it)</td><td>You, this project</td></tr>
+      <tr><td>Subdirectory</td><td><code>CLAUDE.md</code> in a subfolder</td><td>Loads when Claude works there</td></tr>
+      <tr><td>Rules</td><td><code>.claude/rules/*.md</code>, <code>~/.claude/rules/</code>; <code>paths:</code> frontmatter scopes them</td><td>Team / you</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>All found files are concatenated; closer files are read last. Aim for under 200 lines per file.</li>
+    <li><code>@path/to/file</code> imports another file (up to four hops). Imports organize; they do not save context.</li>
+    <li>Write what Claude cannot infer: commands, conventions, gotchas, definition of done. Skip the stack list and folder tree.</li>
+    <li><code>AGENTS.md</code> is read only when there is no CLAUDE.md or CLAUDE.local.md.</li>
+  </ul>
+
+  <h2>Settings files and precedence</h2>
+  <table>
+    <thead><tr><th>Scope</th><th>File</th><th>Commit?</th></tr></thead>
+    <tbody>
+      <tr><td>Managed</td><td><code>managed-settings.json</code>, MDM or server-managed</td><td>Admin-controlled</td></tr>
+      <tr><td>Command line</td><td><code>--settings &lt;file-or-json&gt;</code></td><td>No</td></tr>
+      <tr><td>Project local</td><td><code>.claude/settings.local.json</code></td><td>No</td></tr>
+      <tr><td>Project shared</td><td><code>.claude/settings.json</code></td><td>Yes</td></tr>
+      <tr><td>User</td><td><code>~/.claude/settings.json</code></td><td>No</td></tr>
+    </tbody>
+  </table>
+  <p>Precedence, highest first: managed, command line, project local, project shared, user. Arrays such as <code>permissions.allow</code> merge across scopes. Files are strict JSON (no comments, no trailing commas); add <code>"$schema": "https://json.schemastore.org/claude-code-settings.json"</code> for editor help. Check what loaded with <code>/status</code>. <code>~/.claude.json</code> holds account state, trust decisions and local or user MCP servers.</p>
+
+  <h2>Permission rule syntax</h2>
+  <table>
+    <thead><tr><th>Rule</th><th>Matches</th></tr></thead>
+    <tbody>
+      <tr><td><code>Bash</code></td><td>Every use of the tool (as a deny rule, removes it)</td></tr>
+      <tr><td><code>Bash(npm run build)</code></td><td>That exact command</td></tr>
+      <tr><td><code>Bash(npm run test *)</code></td><td>Prefix match (space before <code>*</code>); also bare <code>npm run test</code></td></tr>
+      <tr><td><code>Bash(git log * main)</code></td><td>Wildcard in the middle</td></tr>
+      <tr><td><code>Read(./.env)</code>, <code>Read(./secrets/**)</code></td><td>Paths relative to the current directory</td></tr>
+      <tr><td><code>Edit(src/**)</code></td><td>Edits under <code>src/</code> (Edit rules also cover Write)</td></tr>
+      <tr><td><code>Read(//abs/path)</code>, <code>Read(~/path)</code>, <code>Read(/path)</code></td><td>Filesystem root / home / the settings file's project root</td></tr>
+      <tr><td><code>WebFetch(domain:example.com)</code></td><td>Fetches from that domain</td></tr>
+      <tr><td><code>mcp__github__*</code>, <code>mcp__*</code></td><td>One server's tools / all MCP tools</td></tr>
+    </tbody>
+  </table>
+  <p>Order: deny, then ask, then allow; a narrower allow cannot carve a hole in a broader deny. Use <code>Read(...)</code> rules for Glob and Grep. Compound Bash commands are split on <code>&amp;&amp;</code>, <code>||</code>, <code>;</code> and pipes, and each part is matched.</p>
+  <pre data-label=".claude/settings.json"><code class="language-json">{
+  "permissions": {
+    "allow": ["Bash(npm run lint)", "Bash(npm run test *)", "Edit(src/**)"],
+    "ask": ["Bash(git push *)"],
+    "deny": ["Read(./.env)", "Read(./.env.*)"]
+  }
+}</code></pre>
+
+  <h2>Subagent frontmatter</h2>
+  <p>Files in <code>.claude/agents/</code> (project) or <code>~/.claude/agents/</code> (user). The body is the system prompt. Invoke by description match, by name ("use the code-reviewer subagent"), with <code>@"code-reviewer (agent)"</code>, or for a whole session with <code>claude --agent code-reviewer</code>.</p>
+  <pre data-label=".claude/agents/code-reviewer.md"><code class="language-markdown">---
+name: code-reviewer
+description: Reviews code for quality and best practices
+tools: Read, Glob, Grep
+model: sonnet
+---
+
+You are a code reviewer. Give specific, actionable feedback.</code></pre>
+  <table>
+    <thead><tr><th>Field</th><th>Values</th></tr></thead>
+    <tbody>
+      <tr><td><code>name</code>, <code>description</code></td><td>Required. The description decides when Claude delegates.</td></tr>
+      <tr><td><code>tools</code> / <code>disallowedTools</code></td><td>Comma list or YAML list; omit <code>tools</code> to inherit all</td></tr>
+      <tr><td><code>model</code></td><td><code>sonnet</code>, <code>opus</code>, <code>haiku</code>, <code>fable</code>, a full ID, or <code>inherit</code></td></tr>
+      <tr><td><code>permissionMode</code></td><td><code>default</code>, <code>acceptEdits</code>, <code>auto</code>, <code>dontAsk</code>, <code>bypassPermissions</code>, <code>plan</code></td></tr>
+      <tr><td><code>effort</code></td><td><code>low</code> to <code>max</code></td></tr>
+      <tr><td><code>maxTurns</code>, <code>skills</code>, <code>mcpServers</code>, <code>hooks</code>, <code>memory</code></td><td>Turn cap, preloaded skills, servers, hooks, memory scope</td></tr>
+      <tr><td><code>isolation: worktree</code></td><td>Run in a temporary git worktree</td></tr>
+      <tr><td><code>background</code>, <code>color</code>, <code>omitClaudeMd</code></td><td>Stay in background, UI color, skip CLAUDE.md</td></tr>
+    </tbody>
+  </table>
+
+  <h2>SKILL.md frontmatter</h2>
+  <p>A skill is a folder with <code>SKILL.md</code> in <code>.claude/skills/&lt;name&gt;/</code> (project) or <code>~/.claude/skills/&lt;name&gt;/</code> (personal). Run it with <code>/name args</code>. Descriptions stay in context; the body loads only when the skill runs. Keep SKILL.md under 500 lines and move reference material to supporting files.</p>
+  <pre data-label=".claude/skills/deploy/SKILL.md"><code class="language-markdown">---
+name: deploy
+description: Deploy the application to production
+disable-model-invocation: true
+allowed-tools: Bash(npm run build *) Bash(git push *)
+---
+
+Deploy $ARGUMENTS to production:
+1. Run the test suite
+2. Build the application
+3. Push to the deployment target</code></pre>
+  <table>
+    <thead><tr><th>Field</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>name</code></td><td>Command name (defaults to the folder name)</td></tr>
+      <tr><td><code>description</code>, <code>when_to_use</code></td><td>What it does and when; use case first (1,536 characters combined)</td></tr>
+      <tr><td><code>argument-hint</code>, <code>arguments</code></td><td>Autocomplete hint; named args for <code>$name</code></td></tr>
+      <tr><td><code>disable-model-invocation: true</code></td><td>Only you can run it</td></tr>
+      <tr><td><code>user-invocable: false</code></td><td>Hidden from <code>/</code>; only Claude runs it</td></tr>
+      <tr><td><code>allowed-tools</code> / <code>disallowed-tools</code></td><td>Tools usable without a prompt / removed while active</td></tr>
+      <tr><td><code>model</code>, <code>effort</code></td><td>Model and effort for the turn</td></tr>
+      <tr><td><code>context: fork</code>, <code>agent</code></td><td>Run in a forked subagent of the given type</td></tr>
+      <tr><td><code>paths</code></td><td>Globs that activate the skill</td></tr>
+    </tbody>
+  </table>
+  <p>Substitutions: <code>$ARGUMENTS</code>, <code>$0</code> / <code>$ARGUMENTS[0]</code>, <code>${CLAUDE_SKILL_DIR}</code>, <code>${CLAUDE_PROJECT_DIR}</code>. A line like <code>!`git diff HEAD`</code> runs before Claude sees the skill and is replaced by its output.</p>
+
+  <h2>Hook events and exit codes</h2>
+  <table>
+    <thead><tr><th>Event</th><th>Fires</th><th>Can block?</th><th>Matcher</th></tr></thead>
+    <tbody>
+      <tr><td><code>SessionStart</code></td><td>Session starts or resumes</td><td>No</td><td><code>startup</code>, <code>resume</code>, <code>clear</code>, <code>compact</code></td></tr>
+      <tr><td><code>UserPromptSubmit</code></td><td>Before a prompt is processed</td><td>Yes</td><td>None</td></tr>
+      <tr><td><code>PreToolUse</code></td><td>Before a tool call</td><td>Yes</td><td>Tool name</td></tr>
+      <tr><td><code>PermissionRequest</code></td><td>A call needs a permission decision</td><td>Yes</td><td>Tool name</td></tr>
+      <tr><td><code>PostToolUse</code></td><td>After a tool call succeeds</td><td>No (stderr goes to Claude)</td><td>Tool name</td></tr>
+      <tr><td><code>Notification</code></td><td>Claude Code sends a notification</td><td>No</td><td>Notification type</td></tr>
+      <tr><td><code>SubagentStop</code></td><td>A subagent finishes</td><td>Yes</td><td>Agent type</td></tr>
+      <tr><td><code>Stop</code></td><td>Claude finishes responding</td><td>Yes (keeps it going)</td><td>None</td></tr>
+      <tr><td><code>PreCompact</code></td><td>Before compaction</td><td>Yes</td><td><code>manual</code>, <code>auto</code></td></tr>
+      <tr><td><code>SessionEnd</code></td><td>Session ends</td><td>No</td><td>End reason</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Exit code</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>0</code></td><td>Success. A JSON object on stdout is applied. Plain stdout becomes context only for UserPromptSubmit and SessionStart (and a few others).</td></tr>
+      <tr><td><code>2</code></td><td>Blocking error on events that can block; stderr is the reason given to Claude</td></tr>
+      <tr><td>Other</td><td>Non-blocking error; the action proceeds unless the hook sets <code>"onFailure": "block"</code></td></tr>
+    </tbody>
+  </table>
+  <pre data-label="hooks in a settings file"><code class="language-json">{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh" }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+  <p>Matchers: <code>"*"</code> or empty matches all; <code>Edit|Write</code> is a list of exact names; anything else is a regex such as <code>mcp__memory__.*</code>. The hook gets JSON on stdin with <code>tool_name</code> and <code>tool_input</code> for tool events. A PreToolUse <code>"permissionDecision": "deny"</code> blocks even in bypass mode. Hook failures do not block by default.</p>
+
+  <h2>MCP commands and scopes</h2>
+  <pre data-label="MCP"><code class="language-bash">claude mcp add --transport http sentry https://mcp.sentry.dev/mcp     # remote HTTP
+claude mcp add playwright -- npx -y @playwright/mcp@latest             # local stdio: options, name, --, command
+claude mcp add --scope project playwright -- npx -y @playwright/mcp@latest   # commit in .mcp.json
+claude mcp add --env API_KEY=xyz --transport stdio myserver -- npx -y some-server
+claude mcp list | claude mcp get &lt;name&gt; | claude mcp remove &lt;name&gt;
+claude mcp login &lt;name&gt;                    # OAuth from the shell; or /mcp in a session</code></pre>
+  <table>
+    <thead><tr><th>Scope</th><th>Loads in</th><th>Stored in</th></tr></thead>
+    <tbody>
+      <tr><td><code>local</code> (default)</td><td>This project, only you</td><td><code>~/.claude.json</code> under the project path</td></tr>
+      <tr><td><code>project</code></td><td>This project, everyone (approval prompt)</td><td><code>.mcp.json</code> at the repo root</td></tr>
+      <tr><td><code>user</code></td><td>All your projects</td><td><code>~/.claude.json</code>, top-level <code>mcpServers</code></td></tr>
+    </tbody>
+  </table>
+  <pre data-label=".mcp.json"><code class="language-json">{
+  "mcpServers": {
+    "playwright": { "type": "stdio", "command": "npx", "args": ["-y", "@playwright/mcp@latest"] },
+    "api": { "type": "http", "url": "${API_BASE_URL:-https://api.example.com}/mcp" }
+  }
+}</code></pre>
+  <p>Each server's tool names cost context in every session. SSE transport is deprecated; use <code>http</code>. Use read-only credentials for database servers.</p>
+
+  <h2>Headless one-liners</h2>
+  <pre data-label="claude -p"><code class="language-bash">git log --oneline -20 | claude -p "summarize these commits"
+cat build-error.txt | claude -p "explain the root cause of this build error" &gt; output.txt
+claude -p "Summarize this project" --output-format json | jq -r '.result'
+claude -p "run the tests" --permission-mode dontAsk --allowedTools "Bash(npm test)" "Read"
+gh pr diff "$1" | claude -p --append-system-prompt "You are a security engineer. Review for vulnerabilities." --output-format json
+claude -p "List exported functions in auth.py" --output-format json \
+  --json-schema '{"type":"object","properties":{"functions":{"type":"array","items":{"type":"string"}}},"required":["functions"]}' \
+  | jq '.structured_output'
+claude --bare -p "..." --max-turns 5        # CI: no auto-discovered hooks, MCP or CLAUDE.md; needs ANTHROPIC_API_KEY</code></pre>
+  <p>Without <code>--bare</code>, <code>claude -p</code> runs project hooks and connects project MCP servers with no trust prompt. Print-mode runs that would need approval are denied unless a rule allows them.</p>
+
+  <h2>Worktrees</h2>
+  <pre data-label="Claude Code worktrees"><code class="language-bash">claude --worktree feature-auth     # .claude/worktrees/feature-auth, branch worktree-feature-auth
+claude -w                          # generated name
+claude --worktree "#1234"          # branch from PR #1234</code></pre>
+  <pre data-label="plain git"><code class="language-bash">git worktree add ../app-auth -b feat/auth            # new branch from HEAD
+git worktree add ../app-billing -b feat/billing origin/main
+git worktree list
+git worktree remove ../app-auth                      # refuses if dirty; -f to force
+git worktree prune                                   # clean entries for deleted folders</code></pre>
+  <ul>
+    <li>Add <code>.claude/worktrees/</code> to <code>.gitignore</code>. List gitignored files to copy (such as <code>.env</code>) in <code>.worktreeinclude</code>.</li>
+    <li><code>worktree.baseRef</code>: <code>"fresh"</code> (default, from the remote default branch) or <code>"head"</code> (your current HEAD).</li>
+    <li>Each worktree needs its own install, database and dev server port. A branch can be checked out in only one worktree.</li>
+    <li>On exit, a clean worktree is removed; one with work prompts keep or remove. Gitignored files do not count as work.</li>
+    <li>Subagents: <code>isolation: worktree</code> in frontmatter.</li>
+  </ul>
+
+  <h2>OpenSpec (2.x)</h2>
+  <pre data-label="setup"><code class="language-bash">curl -fsSL https://openspec.dev/cli/install.sh | sh     # or: npm install -g @fission-ai/openspec@latest (Node 22.20+)
+openspec init --scope project --tools claude           # skills committed in the repo
+openspec update                                        # refresh skills after upgrading (overwrites edits to them)</code></pre>
+  <table>
+    <thead><tr><th>Skill (in Claude Code)</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/openspec</code></td><td>Router: status questions or several steps in order</td></tr>
+      <tr><td><code>/openspec-explore</code></td><td>Think through options; writes no code</td></tr>
+      <tr><td><code>/openspec-propose &lt;name&gt;</code></td><td>Proposal, spec deltas, optional design and tasks; stops before code</td></tr>
+      <tr><td><code>/openspec-apply-change &lt;name&gt;</code></td><td>Implement tasks and tick them in tasks.md</td></tr>
+      <tr><td><code>/openspec-update-change &lt;name&gt;</code></td><td>Revise planning artifacts</td></tr>
+      <tr><td><code>/openspec-sync-specs &lt;name&gt;</code></td><td>Merge deltas into <code>openspec/specs/</code></td></tr>
+      <tr><td><code>/openspec-archive-change &lt;name&gt;</code></td><td>Sync specs and move the change to <code>changes/archive/YYYY-MM-DD-&lt;name&gt;/</code></td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>CLI</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>openspec list</code> (<code>--specs</code>, <code>--archived</code>)</td><td>Active changes, specs or archive</td></tr>
+      <tr><td><code>openspec show &lt;name&gt;</code></td><td>Print a change or spec</td></tr>
+      <tr><td><code>openspec validate &lt;name&gt; --strict</code></td><td>Structural checks (<code>--all</code> for everything)</td></tr>
+      <tr><td><code>openspec status --change &lt;name&gt;</code></td><td>Which artifacts are complete</td></tr>
+      <tr><td><code>openspec view</code></td><td>One-screen dashboard</td></tr>
+    </tbody>
+  </table>
+  <pre data-label="openspec/changes/&lt;change&gt;/specs/&lt;capability&gt;/spec.md"><code class="language-markdown">## Purpose
+(new capabilities only, 50+ characters)
+
+## ADDED Requirements
+
+### Requirement: Theme selection
+The app SHALL let users switch between light and dark themes.
+
+#### Scenario: User toggles dark mode
+- **WHEN** the user clicks the theme toggle
+- **THEN** the app switches to dark mode and persists the choice</code></pre>
+  <p>Other delta sections: <code>## MODIFIED Requirements</code> (paste the whole requirement block), <code>## REMOVED Requirements</code> (with <code>**Reason**</code> and <code>**Migration**</code>), <code>## RENAMED Requirements</code> (<code>FROM:</code>/<code>TO:</code>). Scenarios need exactly four hashes. The old <code>/opsx:*</code> and <code>/openspec:proposal</code> commands are gone in 2.x.</p>
+
+  <h2>Prompt checklist</h2>
+  <ul class="check">
+    <li><b>Goal and done.</b> What should be true when Claude stops, in one or two sentences.</li>
+    <li><b>Where.</b> Name files with <code>@path</code>; paste the error or screenshot rather than describing it.</li>
+    <li><b>Symptom and reproduction.</b> For bugs: what happens, what should happen, the command that shows it.</li>
+    <li><b>Constraints.</b> Patterns to follow, things not to touch, "no new dependencies".</li>
+    <li><b>A check to run.</b> The test, build or browser step that returns pass or fail, and ask for the output as evidence.</li>
+    <li><b>Scope and stop point.</b> One task group, then stop for review.</li>
+    <li><b>Plan first when the approach is open.</b> Plan mode, or "brainstorm options, do not edit".</li>
+    <li><b>One task per context.</b> <code>/clear</code> between unrelated tasks; after two failed corrections, rewind or clear and write a better prompt.</li>
+  </ul>
+</section>

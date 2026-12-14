@@ -1,0 +1,1634 @@
+{
+  "lessons": {
+    "m1-4": [
+      {
+        "label": "Quickstart",
+        "url": "https://code.claude.com/docs/en/quickstart",
+        "kind": "docs",
+        "note": "Install, sign in and make a first change"
+      },
+      {
+        "label": "Install Git",
+        "url": "https://git-scm.com/install/",
+        "kind": "install",
+        "note": "Git installers for macOS, Windows and Linux"
+      },
+      {
+        "label": "Download Node.js",
+        "url": "https://nodejs.org/en/download",
+        "kind": "install",
+        "note": "Official Node.js installers and package managers"
+      },
+      {
+        "label": "GitHub CLI (gh)",
+        "url": "https://cli.github.com/",
+        "kind": "install",
+        "note": "Install gh for issues and pull requests"
+      }
+    ],
+    "m2-1": [
+      {
+        "label": "Install Claude Code",
+        "url": "https://code.claude.com/docs/en/setup",
+        "kind": "install",
+        "note": "Official installation guide for every OS"
+      },
+      {
+        "label": "Sign in and accounts",
+        "url": "https://code.claude.com/docs/en/authentication",
+        "kind": "docs",
+        "note": "Login options and which account to use"
+      },
+      {
+        "label": "Fix install problems",
+        "url": "https://code.claude.com/docs/en/troubleshoot-install",
+        "kind": "docs",
+        "note": "When the install or PATH goes wrong"
+      },
+      {
+        "label": "Quickstart",
+        "url": "https://code.claude.com/docs/en/quickstart",
+        "kind": "docs",
+        "note": "Install, sign in and make a first change"
+      }
+    ],
+    "m2-2": [
+      {
+        "label": "How Claude Code works",
+        "url": "https://code.claude.com/docs/en/how-claude-code-works",
+        "kind": "docs",
+        "note": "The agent loop and built-in tools"
+      },
+      {
+        "label": "Tools reference",
+        "url": "https://code.claude.com/docs/en/tools-reference",
+        "kind": "docs",
+        "note": "What each built-in tool does"
+      }
+    ],
+    "m2-3": [
+      {
+        "label": "Interactive mode",
+        "url": "https://code.claude.com/docs/en/interactive-mode",
+        "kind": "docs",
+        "note": "Input, shortcuts and steering a session"
+      },
+      {
+        "label": "Manage sessions",
+        "url": "https://code.claude.com/docs/en/sessions",
+        "kind": "docs",
+        "note": "Continue, resume, name and export sessions"
+      }
+    ],
+    "m2-4": [
+      {
+        "label": "Permission modes",
+        "url": "https://code.claude.com/docs/en/permission-modes",
+        "kind": "docs",
+        "note": "All modes and how to switch them"
+      }
+    ],
+    "m2-5": [
+      {
+        "label": "Commands reference",
+        "url": "https://code.claude.com/docs/en/commands",
+        "kind": "docs",
+        "note": "Every built-in slash command"
+      }
+    ],
+    "m2-6": [
+      {
+        "label": "Model configuration",
+        "url": "https://code.claude.com/docs/en/model-config",
+        "kind": "docs",
+        "note": "Aliases, effort levels and switching models"
+      },
+      {
+        "label": "Fast mode",
+        "url": "https://code.claude.com/docs/en/fast-mode",
+        "kind": "docs",
+        "note": "When faster output is worth the cost"
+      }
+    ],
+    "m2-7": [
+      {
+        "label": "Interactive mode",
+        "url": "https://code.claude.com/docs/en/interactive-mode",
+        "kind": "docs",
+        "note": "Prefixes, shortcuts and input tricks"
+      },
+      {
+        "label": "Keybindings",
+        "url": "https://code.claude.com/docs/en/keybindings",
+        "kind": "docs",
+        "note": "Customize keyboard shortcuts"
+      },
+      {
+        "label": "Terminal setup",
+        "url": "https://code.claude.com/docs/en/terminal-config",
+        "kind": "docs",
+        "note": "Multiline input and terminal settings"
+      }
+    ],
+    "m2-8": [
+      {
+        "label": "Common workflows",
+        "url": "https://code.claude.com/docs/en/common-workflows",
+        "kind": "docs",
+        "note": "Step-by-step guides for everyday tasks"
+      },
+      {
+        "label": "Best practices",
+        "url": "https://code.claude.com/docs/en/best-practices",
+        "kind": "docs",
+        "note": "Official tips for getting reliable results"
+      }
+    ],
+    "m3-1": [
+      {
+        "label": "Context window explorer",
+        "url": "https://code.claude.com/docs/en/context-window",
+        "kind": "docs",
+        "note": "Interactive view of what fills context"
+      }
+    ],
+    "m3-2": [
+      {
+        "label": "Best practices",
+        "url": "https://code.claude.com/docs/en/best-practices",
+        "kind": "docs",
+        "note": "Official tips for getting reliable results"
+      },
+      {
+        "label": "gh issue view",
+        "url": "https://cli.github.com/manual/gh_issue_view",
+        "kind": "docs",
+        "note": "Let Claude read issues from the terminal"
+      }
+    ],
+    "m3-3": [
+      {
+        "label": "Context window explorer",
+        "url": "https://code.claude.com/docs/en/context-window",
+        "kind": "docs",
+        "note": "See what /compact and /clear change"
+      },
+      {
+        "label": "Commands reference",
+        "url": "https://code.claude.com/docs/en/commands",
+        "kind": "docs",
+        "note": "/context, /compact, /clear and /btw"
+      }
+    ],
+    "m3-4": [
+      {
+        "label": "Best practices",
+        "url": "https://code.claude.com/docs/en/best-practices",
+        "kind": "docs",
+        "note": "Official tips for getting reliable results"
+      },
+      {
+        "label": "Prompt library",
+        "url": "https://code.claude.com/docs/en/prompt-library",
+        "kind": "docs",
+        "note": "Copy-paste prompts tagged by task"
+      }
+    ],
+    "m4-3": [
+      {
+        "label": "Permission modes",
+        "url": "https://code.claude.com/docs/en/permission-modes",
+        "kind": "docs",
+        "note": "How plan mode works and how to enter"
+      }
+    ],
+    "m4-5": [
+      {
+        "label": "Best practices",
+        "url": "https://code.claude.com/docs/en/best-practices",
+        "kind": "docs",
+        "note": "Official tips for getting reliable results"
+      },
+      {
+        "label": "Review with /code-review",
+        "url": "https://code.claude.com/docs/en/code-review-local",
+        "kind": "docs",
+        "note": "Ask Claude for a second look locally"
+      }
+    ],
+    "m4-6": [
+      {
+        "label": "Checkpointing",
+        "url": "https://code.claude.com/docs/en/checkpointing",
+        "kind": "docs",
+        "note": "Rewind code, conversation or both"
+      }
+    ],
+    "m5-1": [
+      {
+        "label": "CLAUDE.md and memory",
+        "url": "https://code.claude.com/docs/en/memory",
+        "kind": "docs",
+        "note": "Where memory files live and how they load"
+      },
+      {
+        "label": "The .claude directory",
+        "url": "https://code.claude.com/docs/en/claude-directory",
+        "kind": "docs",
+        "note": "Every file Claude Code reads, explained"
+      }
+    ],
+    "m5-2": [
+      {
+        "label": "CLAUDE.md and memory",
+        "url": "https://code.claude.com/docs/en/memory",
+        "kind": "docs",
+        "note": "Where memory files live and how they load"
+      }
+    ],
+    "m5-3": [
+      {
+        "label": "CLAUDE.md and memory",
+        "url": "https://code.claude.com/docs/en/memory",
+        "kind": "docs",
+        "note": "Where memory files live and how they load"
+      },
+      {
+        "label": "Best practices",
+        "url": "https://code.claude.com/docs/en/best-practices",
+        "kind": "docs",
+        "note": "Official tips for getting reliable results"
+      }
+    ],
+    "m5-4": [
+      {
+        "label": "CLAUDE.md and memory",
+        "url": "https://code.claude.com/docs/en/memory",
+        "kind": "docs",
+        "note": "Where memory files live and how they load"
+      },
+      {
+        "label": "claude-md-management plugin",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-md-management",
+        "kind": "skill",
+        "note": "Official plugin to audit and update CLAUDE.md"
+      }
+    ],
+    "m6-1": [
+      {
+        "label": "Settings",
+        "url": "https://code.claude.com/docs/en/settings",
+        "kind": "docs",
+        "note": "Settings files, scopes and precedence"
+      },
+      {
+        "label": "Settings reference",
+        "url": "https://code.claude.com/docs/en/settings-reference",
+        "kind": "docs",
+        "note": "Every settings.json key"
+      }
+    ],
+    "m6-2": [
+      {
+        "label": "Permissions",
+        "url": "https://code.claude.com/docs/en/permissions",
+        "kind": "docs",
+        "note": "Allow, ask and deny rule syntax"
+      }
+    ],
+    "m6-3": [
+      {
+        "label": "Sandboxing",
+        "url": "https://code.claude.com/docs/en/sandboxing",
+        "kind": "docs",
+        "note": "How the Bash sandbox fences commands"
+      },
+      {
+        "label": "Sandbox setup",
+        "url": "https://code.claude.com/docs/en/sandbox-setup",
+        "kind": "install",
+        "note": "Per-OS steps to turn the sandbox on"
+      },
+      {
+        "label": "Dev containers",
+        "url": "https://code.claude.com/docs/en/devcontainer",
+        "kind": "docs",
+        "note": "Run riskier sessions in a container"
+      },
+      {
+        "label": "Security",
+        "url": "https://code.claude.com/docs/en/security",
+        "kind": "docs",
+        "note": "Prompt injection and safe-use guidance"
+      }
+    ],
+    "m7-1": [
+      {
+        "label": "Subagents docs",
+        "url": "https://code.claude.com/docs/en/sub-agents",
+        "kind": "docs",
+        "note": "Create and configure custom subagents"
+      }
+    ],
+    "m7-3": [
+      {
+        "label": "Subagents docs",
+        "url": "https://code.claude.com/docs/en/sub-agents",
+        "kind": "docs",
+        "note": "Create and configure custom subagents"
+      }
+    ],
+    "m7-4": [
+      {
+        "label": "Subagents docs",
+        "url": "https://code.claude.com/docs/en/sub-agents",
+        "kind": "docs",
+        "note": "Create and configure custom subagents"
+      },
+      {
+        "label": "pr-review-toolkit plugin",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pr-review-toolkit",
+        "kind": "skill",
+        "note": "Official set of ready-made review agents"
+      }
+    ],
+    "m8-1": [
+      {
+        "label": "Skills docs",
+        "url": "https://code.claude.com/docs/en/skills",
+        "kind": "docs",
+        "note": "Create, install and share skills"
+      },
+      {
+        "label": "Agent Skills standard",
+        "url": "https://agentskills.io/specification",
+        "kind": "docs",
+        "note": "The open SKILL.md format specification"
+      }
+    ],
+    "m8-2": [
+      {
+        "label": "Install plugins",
+        "url": "https://code.claude.com/docs/en/plugins/install",
+        "kind": "docs",
+        "note": "Browse marketplaces and install plugins"
+      },
+      {
+        "label": "Anthropic's marketplaces",
+        "url": "https://code.claude.com/docs/en/plugins/anthropic-marketplaces",
+        "kind": "docs",
+        "note": "Official and community marketplace names"
+      },
+      {
+        "label": "anthropics/skills",
+        "url": "https://github.com/anthropics/skills",
+        "kind": "skill",
+        "note": "Anthropic's example and document skills"
+      },
+      {
+        "label": "Skills docs",
+        "url": "https://code.claude.com/docs/en/skills",
+        "kind": "docs",
+        "note": "Create, install and share skills"
+      }
+    ],
+    "m8-3": [
+      {
+        "label": "Skills docs",
+        "url": "https://code.claude.com/docs/en/skills",
+        "kind": "docs",
+        "note": "Create, install and share skills"
+      },
+      {
+        "label": "Skill authoring best practices",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+        "kind": "docs",
+        "note": "Anthropic's guide to descriptions and structure"
+      }
+    ],
+    "m8-4": [
+      {
+        "label": "Matt Pocock's grill-me",
+        "url": "https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me",
+        "kind": "skill",
+        "note": "A real interview-me-before-building skill"
+      },
+      {
+        "label": "Vercel React best practices",
+        "url": "https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices",
+        "kind": "skill",
+        "note": "React and Next.js rules from Vercel"
+      },
+      {
+        "label": "Laravel Boost",
+        "url": "https://laravel.com/php/docs/boost",
+        "kind": "skill",
+        "note": "Official Laravel guidelines, skills and MCP"
+      },
+      {
+        "label": "security-guidance plugin",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
+        "kind": "skill",
+        "note": "Official security review for Claude's edits"
+      },
+      {
+        "label": "Postgres best practices skill",
+        "url": "https://github.com/supabase/agent-skills",
+        "kind": "skill",
+        "note": "Supabase's Postgres and migration guidance"
+      }
+    ],
+    "m8-5": [
+      {
+        "label": "Skills docs",
+        "url": "https://code.claude.com/docs/en/skills",
+        "kind": "docs",
+        "note": "Create, install and share skills"
+      },
+      {
+        "label": "skill-creator plugin",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator",
+        "kind": "skill",
+        "note": "Official skill for drafting and testing skills"
+      },
+      {
+        "label": "Skill template",
+        "url": "https://github.com/anthropics/skills/tree/main/template",
+        "kind": "repo",
+        "note": "Anthropic's starter SKILL.md"
+      }
+    ],
+    "m9-1": [
+      {
+        "label": "Hooks guide",
+        "url": "https://code.claude.com/docs/en/hooks-guide",
+        "kind": "docs",
+        "note": "Worked hook examples: format, notify, block"
+      },
+      {
+        "label": "Install jq",
+        "url": "https://jqlang.org/download/",
+        "kind": "install",
+        "note": "Command-line JSON tool hooks rely on"
+      }
+    ],
+    "m9-2": [
+      {
+        "label": "Hooks reference",
+        "url": "https://code.claude.com/docs/en/hooks",
+        "kind": "docs",
+        "note": "Every event, input field and exit code"
+      }
+    ],
+    "m9-3": [
+      {
+        "label": "Hooks guide",
+        "url": "https://code.claude.com/docs/en/hooks-guide",
+        "kind": "docs",
+        "note": "Worked hook examples: format, notify, block"
+      },
+      {
+        "label": "Install Prettier",
+        "url": "https://prettier.io/docs/install",
+        "kind": "install",
+        "note": "Formatter for the format-on-edit hook"
+      },
+      {
+        "label": "Laravel Pint",
+        "url": "https://laravel.com/php/docs/pint",
+        "kind": "tool",
+        "note": "PHP formatter for Laravel projects"
+      },
+      {
+        "label": "notify-send manual",
+        "url": "https://man.archlinux.org/man/notify-send.1",
+        "kind": "docs",
+        "note": "Linux desktop notifications from a hook"
+      }
+    ],
+    "m9-4": [
+      {
+        "label": "Hooks reference",
+        "url": "https://code.claude.com/docs/en/hooks",
+        "kind": "docs",
+        "note": "Every event, input field and exit code"
+      },
+      {
+        "label": "Hooks guide",
+        "url": "https://code.claude.com/docs/en/hooks-guide",
+        "kind": "docs",
+        "note": "Worked hook examples: format, notify, block"
+      }
+    ],
+    "m10-1": [
+      {
+        "label": "Connect to MCP servers",
+        "url": "https://code.claude.com/docs/en/mcp-quickstart",
+        "kind": "install",
+        "note": "Add a server and check it connects"
+      },
+      {
+        "label": "MCP in Claude Code",
+        "url": "https://code.claude.com/docs/en/mcp",
+        "kind": "docs",
+        "note": "Add, scope and authenticate MCP servers"
+      },
+      {
+        "label": "What is MCP?",
+        "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+        "kind": "docs",
+        "note": "The protocol's own introduction"
+      }
+    ],
+    "m10-2": [
+      {
+        "label": "MCP in Claude Code",
+        "url": "https://code.claude.com/docs/en/mcp",
+        "kind": "docs",
+        "note": "Add, scope and authenticate MCP servers"
+      },
+      {
+        "label": "Official MCP Registry",
+        "url": "https://registry.modelcontextprotocol.io/",
+        "kind": "mcp",
+        "note": "Browse published MCP servers"
+      },
+      {
+        "label": "Sentry MCP",
+        "url": "https://mcp.sentry.dev/",
+        "kind": "mcp",
+        "note": "Sentry's hosted server and setup"
+      },
+      {
+        "label": "DBHub",
+        "url": "https://github.com/bytebase/dbhub",
+        "kind": "mcp",
+        "note": "Database MCP server for Postgres and more"
+      }
+    ],
+    "m10-3": [
+      {
+        "label": "Playwright MCP",
+        "url": "https://github.com/microsoft/playwright-mcp",
+        "kind": "mcp",
+        "note": "Microsoft's browser server, with Claude Code setup"
+      },
+      {
+        "label": "Playwright MCP docs",
+        "url": "https://playwright.dev/docs/getting-started-mcp",
+        "kind": "docs",
+        "note": "Official getting-started page for the server"
+      },
+      {
+        "label": "Download Node.js",
+        "url": "https://nodejs.org/en/download",
+        "kind": "install",
+        "note": "Official Node.js installers and package managers"
+      }
+    ],
+    "m10-4": [
+      {
+        "label": "Plugins overview",
+        "url": "https://code.claude.com/docs/en/plugins/overview",
+        "kind": "docs",
+        "note": "What a plugin bundles and why"
+      },
+      {
+        "label": "Install plugins",
+        "url": "https://code.claude.com/docs/en/plugins/install",
+        "kind": "docs",
+        "note": "Marketplaces, scopes and the /plugin panel"
+      },
+      {
+        "label": "Create a plugin",
+        "url": "https://code.claude.com/docs/en/plugins/create",
+        "kind": "docs",
+        "note": "Package your team's setup as a plugin"
+      },
+      {
+        "label": "Official marketplace",
+        "url": "https://github.com/anthropics/claude-plugins-official",
+        "kind": "repo",
+        "note": "Anthropic's claude-plugins-official catalog"
+      }
+    ],
+    "m11-1": [
+      {
+        "label": "OpenSpec",
+        "url": "https://github.com/Fission-AI/OpenSpec",
+        "kind": "repo",
+        "note": "Source, README and install commands"
+      },
+      {
+        "label": "GitHub Spec Kit",
+        "url": "https://github.com/github/spec-kit",
+        "kind": "repo",
+        "note": "GitHub's spec-driven toolkit"
+      },
+      {
+        "label": "Kiro specs",
+        "url": "https://kiro.dev/docs/specs/",
+        "kind": "docs",
+        "note": "Kiro's requirements, design and tasks files"
+      }
+    ],
+    "m11-2": [
+      {
+        "label": "OpenSpec install docs",
+        "url": "https://openspec.dev/docs/installation",
+        "kind": "install",
+        "note": "Standalone, npm and Homebrew install options"
+      },
+      {
+        "label": "OpenSpec",
+        "url": "https://github.com/Fission-AI/OpenSpec",
+        "kind": "repo",
+        "note": "Source, README and install commands"
+      },
+      {
+        "label": "Homebrew formula",
+        "url": "https://formulae.brew.sh/formula/openspec",
+        "kind": "install",
+        "note": "brew install openspec on macOS and Linux"
+      }
+    ],
+    "m11-3": [
+      {
+        "label": "OpenSpec",
+        "url": "https://github.com/Fission-AI/OpenSpec",
+        "kind": "repo",
+        "note": "Source, README and install commands"
+      },
+      {
+        "label": "OpenSpec docs",
+        "url": "https://openspec.dev/docs/installation",
+        "kind": "docs",
+        "note": "Official docs, setup and workflow"
+      }
+    ],
+    "m11-4": [
+      {
+        "label": "OpenSpec",
+        "url": "https://github.com/Fission-AI/OpenSpec",
+        "kind": "repo",
+        "note": "Source, README and install commands"
+      }
+    ],
+    "m12-1": [
+      {
+        "label": "Headless mode",
+        "url": "https://code.claude.com/docs/en/headless",
+        "kind": "docs",
+        "note": "Run claude -p from scripts and CI"
+      },
+      {
+        "label": "CLI reference",
+        "url": "https://code.claude.com/docs/en/cli-reference",
+        "kind": "docs",
+        "note": "Every flag, including --bare and --json-schema"
+      },
+      {
+        "label": "Install jq",
+        "url": "https://jqlang.org/download/",
+        "kind": "install",
+        "note": "Command-line JSON tool hooks rely on"
+      }
+    ],
+    "m12-2": [
+      {
+        "label": "GitHub Actions docs",
+        "url": "https://code.claude.com/docs/en/github-actions",
+        "kind": "docs",
+        "note": "Set up @claude and review workflows"
+      },
+      {
+        "label": "claude-code-action",
+        "url": "https://github.com/anthropics/claude-code-action",
+        "kind": "repo",
+        "note": "The official GitHub Action and its guides"
+      },
+      {
+        "label": "Claude GitHub App",
+        "url": "https://github.com/apps/claude",
+        "kind": "install",
+        "note": "The app /install-github-app adds"
+      },
+      {
+        "label": "GitHub CLI (gh)",
+        "url": "https://cli.github.com/",
+        "kind": "install",
+        "note": "Install gh for issues and pull requests"
+      }
+    ],
+    "m12-3": [
+      {
+        "label": "GitHub Actions docs",
+        "url": "https://code.claude.com/docs/en/github-actions",
+        "kind": "docs",
+        "note": "Set up @claude and review workflows"
+      },
+      {
+        "label": "code-review plugin",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review",
+        "kind": "skill",
+        "note": "Official multi-agent PR review plugin"
+      },
+      {
+        "label": "Action solutions guide",
+        "url": "https://github.com/anthropics/claude-code-action/blob/main/docs/solutions.md",
+        "kind": "docs",
+        "note": "Ready-made review and triage workflows"
+      }
+    ],
+    "m13-2": [
+      {
+        "label": "Worktrees docs",
+        "url": "https://code.claude.com/docs/en/worktrees",
+        "kind": "docs",
+        "note": "Claude Code's --worktree flag and .worktreeinclude"
+      },
+      {
+        "label": "git worktree",
+        "url": "https://git-scm.com/docs/git-worktree",
+        "kind": "docs",
+        "note": "Official git reference for worktrees"
+      }
+    ],
+    "m13-3": [
+      {
+        "label": "Agent view",
+        "url": "https://code.claude.com/docs/en/agent-view",
+        "kind": "docs",
+        "note": "Run and watch background sessions"
+      },
+      {
+        "label": "Cloud sessions",
+        "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+        "kind": "docs",
+        "note": "--cloud, --teleport and claude.ai/code"
+      },
+      {
+        "label": "tmux getting started",
+        "url": "https://github.com/tmux/tmux/wiki/Getting-Started",
+        "kind": "tool",
+        "note": "One window per worktree"
+      },
+      {
+        "label": "Conductor",
+        "url": "https://www.conductor.build/docs/installation",
+        "kind": "install",
+        "note": "macOS-only app for parallel agents"
+      },
+      {
+        "label": "Claude Desktop on Linux",
+        "url": "https://code.claude.com/docs/en/desktop-linux",
+        "kind": "install",
+        "note": "Beta desktop app for Ubuntu and Debian"
+      }
+    ],
+    "m13-4": [
+      {
+        "label": "git rebase",
+        "url": "https://git-scm.com/docs/git-rebase",
+        "kind": "docs",
+        "note": "Rebase remaining branches after a merge"
+      },
+      {
+        "label": "gh pr merge",
+        "url": "https://cli.github.com/manual/gh_pr_merge",
+        "kind": "docs",
+        "note": "Merge pull requests from the terminal"
+      }
+    ],
+    "m14-1": [
+      {
+        "label": "Next.js docs",
+        "url": "https://nextjs.org/docs",
+        "kind": "docs",
+        "note": "App Router framework for the capstone"
+      },
+      {
+        "label": "Prisma with SQLite",
+        "url": "https://www.prisma.io/docs/v7/prisma-orm/quickstart/sqlite",
+        "kind": "docs",
+        "note": "Typed queries and migrations on one file"
+      },
+      {
+        "label": "Vitest guide",
+        "url": "https://vitest.dev/guide/",
+        "kind": "docs",
+        "note": "Unit test runner for the business rules"
+      },
+      {
+        "label": "Playwright",
+        "url": "https://playwright.dev/docs/intro",
+        "kind": "docs",
+        "note": "Browser tests for the user flows"
+      },
+      {
+        "label": "OpenSpec",
+        "url": "https://github.com/Fission-AI/OpenSpec",
+        "kind": "repo",
+        "note": "Source, README and install commands"
+      }
+    ],
+    "m14-2": [
+      {
+        "label": "create-next-app",
+        "url": "https://nextjs.org/docs/app/api-reference/cli/create-next-app",
+        "kind": "install",
+        "note": "Scaffold the Standup app"
+      },
+      {
+        "label": "Playwright MCP",
+        "url": "https://github.com/microsoft/playwright-mcp",
+        "kind": "mcp",
+        "note": "Microsoft's browser server, with Claude Code setup"
+      },
+      {
+        "label": "Install Prettier",
+        "url": "https://prettier.io/docs/install",
+        "kind": "install",
+        "note": "Formatter used by the format hook"
+      },
+      {
+        "label": "Install jq",
+        "url": "https://jqlang.org/download/",
+        "kind": "install",
+        "note": "Command-line JSON tool hooks rely on"
+      }
+    ],
+    "m14-3": [
+      {
+        "label": "OpenSpec install docs",
+        "url": "https://openspec.dev/docs/installation",
+        "kind": "install",
+        "note": "Standalone, npm and Homebrew install options"
+      },
+      {
+        "label": "Prisma with SQLite",
+        "url": "https://www.prisma.io/docs/v7/prisma-orm/quickstart/sqlite",
+        "kind": "install",
+        "note": "prisma init and the first migration"
+      },
+      {
+        "label": "Matt Pocock's grill-me",
+        "url": "https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me",
+        "kind": "skill",
+        "note": "Ready-made requirements interview skill"
+      }
+    ],
+    "m14-4": [
+      {
+        "label": "Vitest guide",
+        "url": "https://vitest.dev/guide/",
+        "kind": "docs",
+        "note": "Write and run the failing tests first"
+      },
+      {
+        "label": "Next.js forms",
+        "url": "https://nextjs.org/docs/app/guides/forms",
+        "kind": "docs",
+        "note": "Forms with Server Actions"
+      }
+    ],
+    "m14-5": [
+      {
+        "label": "Install Playwright Test",
+        "url": "https://playwright.dev/docs/intro",
+        "kind": "install",
+        "note": "Set up @playwright/test for e2e"
+      },
+      {
+        "label": "Playwright config",
+        "url": "https://playwright.dev/docs/test-configuration",
+        "kind": "docs",
+        "note": "baseURL, webServer and projects"
+      },
+      {
+        "label": "GitHub Actions docs",
+        "url": "https://code.claude.com/docs/en/github-actions",
+        "kind": "docs",
+        "note": "Set up @claude and review workflows"
+      },
+      {
+        "label": "code-review plugin",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review",
+        "kind": "skill",
+        "note": "Official multi-agent PR review plugin"
+      }
+    ],
+    "m14-6": [
+      {
+        "label": "prisma migrate deploy",
+        "url": "https://www.prisma.io/docs/cli/v7/migrate/deploy",
+        "kind": "docs",
+        "note": "Apply migrations as a deliberate step"
+      },
+      {
+        "label": "SQLite .backup",
+        "url": "https://www.sqlite.org/cli.html",
+        "kind": "docs",
+        "note": "Back up the database file"
+      },
+      {
+        "label": "Headless mode",
+        "url": "https://code.claude.com/docs/en/headless",
+        "kind": "docs",
+        "note": "Draft release notes with claude -p"
+      },
+      {
+        "label": "OpenSpec",
+        "url": "https://github.com/Fission-AI/OpenSpec",
+        "kind": "repo",
+        "note": "Source, README and install commands"
+      }
+    ],
+    "m16-1": [
+      {
+        "label": "Platforms",
+        "url": "https://code.claude.com/docs/en/platforms",
+        "kind": "docs",
+        "note": "Compare terminal, IDE, desktop and web"
+      },
+      {
+        "label": "VS Code extension",
+        "url": "https://code.claude.com/docs/en/vs-code",
+        "kind": "install",
+        "note": "Install Claude Code in VS Code or Cursor"
+      },
+      {
+        "label": "JetBrains IDEs",
+        "url": "https://code.claude.com/docs/en/jetbrains",
+        "kind": "install",
+        "note": "Use Claude Code in IntelliJ and friends"
+      },
+      {
+        "label": "Desktop app",
+        "url": "https://code.claude.com/docs/en/desktop-quickstart",
+        "kind": "install",
+        "note": "Install the desktop app's Code tab"
+      }
+    ],
+    "m16-2": [
+      {
+        "label": "Manage costs",
+        "url": "https://code.claude.com/docs/en/costs",
+        "kind": "docs",
+        "note": "Track and reduce token spend"
+      },
+      {
+        "label": "Monitoring usage",
+        "url": "https://code.claude.com/docs/en/monitoring-usage",
+        "kind": "docs",
+        "note": "Export usage metrics with OpenTelemetry"
+      }
+    ],
+    "m16-3": [
+      {
+        "label": "Admin setup",
+        "url": "https://code.claude.com/docs/en/admin-setup",
+        "kind": "docs",
+        "note": "Roll out Claude Code to an organization"
+      },
+      {
+        "label": "Managed settings",
+        "url": "https://code.claude.com/docs/en/managed-settings",
+        "kind": "docs",
+        "note": "Enforce settings across the team"
+      },
+      {
+        "label": "Settings",
+        "url": "https://code.claude.com/docs/en/settings",
+        "kind": "docs",
+        "note": "Shared project settings to commit"
+      }
+    ],
+    "m16-4": [
+      {
+        "label": "Troubleshooting",
+        "url": "https://code.claude.com/docs/en/troubleshooting",
+        "kind": "docs",
+        "note": "Fixes for common problems"
+      },
+      {
+        "label": "Debug your config",
+        "url": "https://code.claude.com/docs/en/debug-your-config",
+        "kind": "docs",
+        "note": "Find which setting is winning"
+      },
+      {
+        "label": "Changelog",
+        "url": "https://code.claude.com/docs/en/changelog",
+        "kind": "docs",
+        "note": "What changed in each release"
+      }
+    ],
+    "m16-5": [
+      {
+        "label": "Agent SDK overview",
+        "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+        "kind": "docs",
+        "note": "Build agents on Claude Code's engine"
+      },
+      {
+        "label": "Agent SDK quickstart",
+        "url": "https://code.claude.com/docs/en/agent-sdk/quickstart",
+        "kind": "install",
+        "note": "Install the SDK and run a first agent"
+      },
+      {
+        "label": "agent-sdk-dev plugin",
+        "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/agent-sdk-dev",
+        "kind": "skill",
+        "note": "Official plugin for SDK projects"
+      }
+    ]
+  },
+  "directory": [
+    {
+      "category": "Get started",
+      "items": [
+        {
+          "name": "Install Claude Code",
+          "desc": "Official install guide for macOS, Linux, WSL and Windows, with every install method.",
+          "url": "https://code.claude.com/docs/en/setup",
+          "kind": "install",
+          "cmd": "curl -fsSL https://claude.ai/install.sh | bash"
+        },
+        {
+          "name": "Claude Code docs",
+          "desc": "The official documentation home for Claude Code.",
+          "url": "https://code.claude.com/docs/en/overview",
+          "kind": "docs"
+        },
+        {
+          "name": "Quickstart",
+          "desc": "Install, sign in and make your first change in a real repo.",
+          "url": "https://code.claude.com/docs/en/quickstart",
+          "kind": "docs"
+        },
+        {
+          "name": "Best practices",
+          "desc": "Anthropic's own advice on prompts, verification and workflow.",
+          "url": "https://code.claude.com/docs/en/best-practices",
+          "kind": "docs"
+        },
+        {
+          "name": "Commands reference",
+          "desc": "Every built-in slash command in one table.",
+          "url": "https://code.claude.com/docs/en/commands",
+          "kind": "docs"
+        },
+        {
+          "name": "CLI reference",
+          "desc": "Every claude command and flag, including headless options.",
+          "url": "https://code.claude.com/docs/en/cli-reference",
+          "kind": "docs"
+        },
+        {
+          "name": "Changelog",
+          "desc": "Release notes for each Claude Code version.",
+          "url": "https://code.claude.com/docs/en/changelog",
+          "kind": "docs"
+        },
+        {
+          "name": "GitHub CLI",
+          "desc": "GitHub's official command-line tool, used throughout the course for issues and pull requests.",
+          "url": "https://cli.github.com/",
+          "kind": "install"
+        },
+        {
+          "name": "Git",
+          "desc": "Install Git for your operating system.",
+          "url": "https://git-scm.com/install/",
+          "kind": "install"
+        },
+        {
+          "name": "Node.js",
+          "desc": "Official Node.js downloads; needed for npx-based tools and the capstone.",
+          "url": "https://nodejs.org/en/download",
+          "kind": "install"
+        },
+        {
+          "name": "jq",
+          "desc": "Command-line JSON processor used by hook scripts.",
+          "url": "https://jqlang.org/download/",
+          "kind": "install"
+        }
+      ]
+    },
+    {
+      "category": "Skills you can install",
+      "items": [
+        {
+          "name": "Anthropic skills",
+          "desc": "Anthropic's public skills repo; after adding the marketplace, install document-skills or example-skills from it.",
+          "url": "https://github.com/anthropics/skills",
+          "kind": "skill",
+          "cmd": "/plugin marketplace add anthropics/skills"
+        },
+        {
+          "name": "skill-creator",
+          "desc": "Official plugin that helps you write, test and benchmark your own skills.",
+          "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator",
+          "kind": "skill",
+          "cmd": "/plugin install skill-creator@claude-plugins-official"
+        },
+        {
+          "name": "Matt Pocock's skills",
+          "desc": "Small, composable engineering skills, including grill-me and grill-with-docs for requirements interviews, tdd and code review.",
+          "url": "https://github.com/mattpocock/skills",
+          "kind": "skill",
+          "cmd": "claude plugin install mattpocock-skills@claude-plugins-official"
+        },
+        {
+          "name": "Vercel agent skills",
+          "desc": "Vercel's official skills, including react-best-practices for React and Next.js and web-design-guidelines.",
+          "url": "https://github.com/vercel-labs/agent-skills",
+          "kind": "skill",
+          "cmd": "npx skills add vercel-labs/agent-skills"
+        },
+        {
+          "name": "Laravel Boost",
+          "desc": "Laravel's official AI toolkit: agent guidelines, skills and an MCP server; run php artisan boost:install after the Composer step.",
+          "url": "https://laravel.com/php/docs/boost",
+          "kind": "skill",
+          "cmd": "composer require laravel/boost --dev"
+        },
+        {
+          "name": "Supabase Postgres best practices",
+          "desc": "Supabase's Postgres performance and schema skill, plus a general Supabase skill.",
+          "url": "https://github.com/supabase/agent-skills",
+          "kind": "skill",
+          "cmd": "npx skills add supabase/agent-skills --skill supabase-postgres-best-practices"
+        },
+        {
+          "name": "Prisma skills",
+          "desc": "Prisma's official skills for the Prisma CLI, Client API and version upgrades.",
+          "url": "https://github.com/prisma/skills",
+          "kind": "skill",
+          "cmd": "npx skills add prisma/skills"
+        },
+        {
+          "name": "Neon agent skills",
+          "desc": "Neon's official skills for serverless Postgres, branching and the Neon MCP server.",
+          "url": "https://github.com/neondatabase/agent-skills",
+          "kind": "skill",
+          "cmd": "npx skills add neondatabase/agent-skills"
+        },
+        {
+          "name": "Superpowers",
+          "desc": "Jesse Vincent's (obra) skills framework for brainstorming, TDD, debugging and subagent-driven development.",
+          "url": "https://github.com/obra/superpowers",
+          "kind": "skill",
+          "cmd": "/plugin install superpowers@claude-plugins-official"
+        },
+        {
+          "name": "skills CLI",
+          "desc": "Vercel's open installer behind npx skills add, for copying skills into a project.",
+          "url": "https://github.com/vercel-labs/skills",
+          "kind": "tool"
+        },
+        {
+          "name": "Agent Skills standard",
+          "desc": "The open SKILL.md format that Claude Code and other agents share.",
+          "url": "https://agentskills.io/specification",
+          "kind": "docs"
+        }
+      ]
+    },
+    {
+      "category": "Plugins and marketplaces",
+      "items": [
+        {
+          "name": "Official marketplace",
+          "desc": "claude-plugins-official, added to Claude Code automatically; Anthropic's own plugins and partner plugins.",
+          "url": "https://github.com/anthropics/claude-plugins-official",
+          "kind": "repo"
+        },
+        {
+          "name": "Claude Marketplace",
+          "desc": "Search every plugin on the web, with install counts and verified badges.",
+          "url": "https://claude.com/marketplace/plugins",
+          "kind": "docs"
+        },
+        {
+          "name": "Anthropic's marketplaces",
+          "desc": "Docs page naming the official and community marketplaces and how to add each.",
+          "url": "https://code.claude.com/docs/en/plugins/anthropic-marketplaces",
+          "kind": "docs"
+        },
+        {
+          "name": "Community marketplace",
+          "desc": "Third-party plugins submitted to Anthropic, published as claude-community.",
+          "url": "https://github.com/anthropics/claude-plugins-community",
+          "kind": "repo",
+          "cmd": "/plugin marketplace add anthropics/claude-plugins-community"
+        },
+        {
+          "name": "code-review",
+          "desc": "Official multi-agent pull request review with confidence scoring.",
+          "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-review",
+          "kind": "skill",
+          "cmd": "/plugin install code-review@claude-plugins-official"
+        },
+        {
+          "name": "pr-review-toolkit",
+          "desc": "Official review agents for tests, error handling, types and comments.",
+          "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/pr-review-toolkit",
+          "kind": "skill",
+          "cmd": "/plugin install pr-review-toolkit@claude-plugins-official"
+        },
+        {
+          "name": "security-guidance",
+          "desc": "Official security review of Claude's edits and commits.",
+          "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance",
+          "kind": "skill",
+          "cmd": "/plugin install security-guidance@claude-plugins-official"
+        },
+        {
+          "name": "claude-md-management",
+          "desc": "Official tools to audit CLAUDE.md and capture session learnings.",
+          "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-md-management",
+          "kind": "skill",
+          "cmd": "/plugin install claude-md-management@claude-plugins-official"
+        },
+        {
+          "name": "hookify",
+          "desc": "Official plugin that turns rules into hooks from simple markdown files.",
+          "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify",
+          "kind": "skill",
+          "cmd": "/plugin install hookify@claude-plugins-official"
+        },
+        {
+          "name": "commit-commands",
+          "desc": "Official commands for commit, push and pull request workflows.",
+          "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/commit-commands",
+          "kind": "skill",
+          "cmd": "/plugin install commit-commands@claude-plugins-official"
+        },
+        {
+          "name": "plugin-dev",
+          "desc": "Official toolkit for building and validating your own plugins.",
+          "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev",
+          "kind": "skill",
+          "cmd": "/plugin install plugin-dev@claude-plugins-official"
+        },
+        {
+          "name": "typescript-lsp",
+          "desc": "Official TypeScript and JavaScript language server plugin for code intelligence.",
+          "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/typescript-lsp",
+          "kind": "tool",
+          "cmd": "/plugin install typescript-lsp@claude-plugins-official"
+        },
+        {
+          "name": "Install plugins docs",
+          "desc": "How to browse, install, scope and update plugins.",
+          "url": "https://code.claude.com/docs/en/plugins/install",
+          "kind": "docs"
+        },
+        {
+          "name": "Create a plugin",
+          "desc": "Package skills, agents, hooks and MCP servers for your team.",
+          "url": "https://code.claude.com/docs/en/plugins/create",
+          "kind": "docs"
+        }
+      ]
+    },
+    {
+      "category": "MCP servers",
+      "items": [
+        {
+          "name": "Playwright MCP",
+          "desc": "Microsoft's browser automation server; lets Claude open, click and screenshot your app.",
+          "url": "https://github.com/microsoft/playwright-mcp",
+          "kind": "mcp",
+          "cmd": "claude mcp add playwright npx @playwright/mcp@latest"
+        },
+        {
+          "name": "GitHub MCP server",
+          "desc": "GitHub's official server for issues, pull requests and repos; often gh is enough.",
+          "url": "https://github.com/github/github-mcp-server",
+          "kind": "mcp",
+          "cmd": "claude mcp add-json github '{\"type\":\"http\",\"url\":\"https://api.githubcopilot.com/mcp\",\"headers\":{\"Authorization\":\"Bearer YOUR_GITHUB_PAT\"}}'"
+        },
+        {
+          "name": "Context7",
+          "desc": "Upstash's server that fetches current, version-specific library docs.",
+          "url": "https://github.com/upstash/context7",
+          "kind": "mcp",
+          "cmd": "npx ctx7 setup"
+        },
+        {
+          "name": "Sentry MCP",
+          "desc": "Sentry's hosted server for errors and stack traces; sign in with /mcp.",
+          "url": "https://mcp.sentry.dev/",
+          "kind": "mcp",
+          "cmd": "claude mcp add --transport http sentry https://mcp.sentry.dev/mcp"
+        },
+        {
+          "name": "DBHub",
+          "desc": "Bytebase's database server for Postgres, MySQL, SQLite and more; use a read-only user.",
+          "url": "https://github.com/bytebase/dbhub",
+          "kind": "mcp",
+          "cmd": "/plugin marketplace add bytebase/dbhub\n/plugin install dbhub@dbhub"
+        },
+        {
+          "name": "Prisma MCP",
+          "desc": "Prisma's hosted server for Prisma Postgres, migrations and SQL.",
+          "url": "https://www.prisma.io/docs/ai/tools/mcp-server",
+          "kind": "mcp",
+          "cmd": "claude mcp add --transport http prisma https://mcp.prisma.io/mcp"
+        },
+        {
+          "name": "Supabase MCP",
+          "desc": "Supabase's hosted server for your projects, with a read-only option.",
+          "url": "https://supabase.com/docs/guides/ai-tools/mcp",
+          "kind": "mcp"
+        },
+        {
+          "name": "Neon MCP",
+          "desc": "Neon's server for serverless Postgres projects and branches.",
+          "url": "https://neon.com/docs/ai/neon-mcp-server",
+          "kind": "mcp"
+        },
+        {
+          "name": "Notion MCP",
+          "desc": "Notion's hosted server for pages and databases.",
+          "url": "https://developers.notion.com/guides/mcp/overview",
+          "kind": "mcp"
+        },
+        {
+          "name": "Official MCP Registry",
+          "desc": "The community registry of published MCP servers.",
+          "url": "https://registry.modelcontextprotocol.io/",
+          "kind": "mcp"
+        },
+        {
+          "name": "MCP reference servers",
+          "desc": "Reference servers maintained by the MCP steering group.",
+          "url": "https://github.com/modelcontextprotocol/servers",
+          "kind": "repo"
+        },
+        {
+          "name": "MCP in Claude Code",
+          "desc": "Add servers, pick scopes and authenticate with /mcp.",
+          "url": "https://code.claude.com/docs/en/mcp",
+          "kind": "docs"
+        }
+      ]
+    },
+    {
+      "category": "Spec-driven development",
+      "items": [
+        {
+          "name": "OpenSpec",
+          "desc": "Lightweight, file-based specs your agent proposes, applies and archives; the course's SDD tool.",
+          "url": "https://github.com/Fission-AI/OpenSpec",
+          "kind": "tool",
+          "cmd": "curl -fsSL https://openspec.dev/cli/install.sh | sh"
+        },
+        {
+          "name": "OpenSpec docs",
+          "desc": "Install options, project setup and supported tools.",
+          "url": "https://openspec.dev/docs/installation",
+          "kind": "docs"
+        },
+        {
+          "name": "GitHub Spec Kit",
+          "desc": "GitHub's heavier SDD toolkit with constitution, specify, plan and tasks steps; needs Python and uv.",
+          "url": "https://github.com/github/spec-kit",
+          "kind": "tool",
+          "cmd": "uv tool install specify-cli"
+        },
+        {
+          "name": "Spec Kit with Claude Code",
+          "desc": "Spec Kit's page for the Claude Code integration.",
+          "url": "https://github.github.io/spec-kit/integrations/claude.html",
+          "kind": "docs"
+        },
+        {
+          "name": "Kiro specs",
+          "desc": "Kiro's requirements, design and tasks spec format.",
+          "url": "https://kiro.dev/docs/specs/",
+          "kind": "docs"
+        },
+        {
+          "name": "uv",
+          "desc": "Python tool installer Spec Kit needs.",
+          "url": "https://docs.astral.sh/uv/getting-started/installation/",
+          "kind": "install"
+        }
+      ]
+    },
+    {
+      "category": "Parallel work",
+      "items": [
+        {
+          "name": "Worktrees in Claude Code",
+          "desc": "claude -w, subagent isolation, .worktreeinclude and cleanup.",
+          "url": "https://code.claude.com/docs/en/worktrees",
+          "kind": "docs"
+        },
+        {
+          "name": "Agent view",
+          "desc": "Dispatch background sessions and see which need you.",
+          "url": "https://code.claude.com/docs/en/agent-view",
+          "kind": "docs"
+        },
+        {
+          "name": "Run agents in parallel",
+          "desc": "Compare subagents, agent view, agent teams and cloud projects.",
+          "url": "https://code.claude.com/docs/en/agents",
+          "kind": "docs"
+        },
+        {
+          "name": "Cloud sessions",
+          "desc": "Run tasks on Anthropic-managed VMs and teleport them back.",
+          "url": "https://code.claude.com/docs/en/claude-code-on-the-web",
+          "kind": "docs"
+        },
+        {
+          "name": "git worktree",
+          "desc": "The official git reference.",
+          "url": "https://git-scm.com/docs/git-worktree",
+          "kind": "docs"
+        },
+        {
+          "name": "tmux",
+          "desc": "Terminal multiplexer for one window per worktree.",
+          "url": "https://github.com/tmux/tmux/wiki",
+          "kind": "tool"
+        },
+        {
+          "name": "Conductor",
+          "desc": "Desktop app for parallel agents in worktrees; macOS only.",
+          "url": "https://www.conductor.build/docs/installation",
+          "kind": "tool"
+        },
+        {
+          "name": "Claude Desktop on Linux",
+          "desc": "Beta desktop app with parallel sessions for Ubuntu and Debian.",
+          "url": "https://code.claude.com/docs/en/desktop-linux",
+          "kind": "install"
+        }
+      ]
+    },
+    {
+      "category": "CI and GitHub",
+      "items": [
+        {
+          "name": "Claude Code GitHub Actions",
+          "desc": "Official guide to @claude mentions and automated workflows.",
+          "url": "https://code.claude.com/docs/en/github-actions",
+          "kind": "docs"
+        },
+        {
+          "name": "claude-code-action",
+          "desc": "The official GitHub Action; run /install-github-app in Claude Code to set it up.",
+          "url": "https://github.com/anthropics/claude-code-action",
+          "kind": "repo"
+        },
+        {
+          "name": "Action solutions guide",
+          "desc": "Ready-made workflows for PR review, triage and docs sync.",
+          "url": "https://github.com/anthropics/claude-code-action/blob/main/docs/solutions.md",
+          "kind": "docs"
+        },
+        {
+          "name": "Claude GitHub App",
+          "desc": "The GitHub App the action uses.",
+          "url": "https://github.com/apps/claude",
+          "kind": "install"
+        },
+        {
+          "name": "Headless mode",
+          "desc": "Run claude -p in scripts and CI.",
+          "url": "https://code.claude.com/docs/en/headless",
+          "kind": "docs"
+        },
+        {
+          "name": "GitLab CI/CD",
+          "desc": "Claude Code in GitLab pipelines (beta).",
+          "url": "https://code.claude.com/docs/en/gitlab-ci-cd",
+          "kind": "docs"
+        },
+        {
+          "name": "GitHub Actions docs",
+          "desc": "GitHub's own documentation for workflows and secrets.",
+          "url": "https://docs.github.com/en/actions",
+          "kind": "docs"
+        }
+      ]
+    },
+    {
+      "category": "Capstone stack",
+      "items": [
+        {
+          "name": "Next.js",
+          "desc": "React framework with the App Router; scaffold with create-next-app.",
+          "url": "https://nextjs.org/docs/app/api-reference/cli/create-next-app",
+          "kind": "tool",
+          "cmd": "npx create-next-app@latest"
+        },
+        {
+          "name": "Prisma with SQLite",
+          "desc": "Typed ORM and migrations on a single-file database.",
+          "url": "https://www.prisma.io/docs/v7/prisma-orm/quickstart/sqlite",
+          "kind": "tool"
+        },
+        {
+          "name": "Vitest",
+          "desc": "Fast unit test runner.",
+          "url": "https://vitest.dev/guide/",
+          "kind": "tool"
+        },
+        {
+          "name": "Playwright",
+          "desc": "Browser testing for the user flows.",
+          "url": "https://playwright.dev/docs/intro",
+          "kind": "tool",
+          "cmd": "npm init playwright@latest"
+        },
+        {
+          "name": "Prettier",
+          "desc": "Code formatter used by the format hook.",
+          "url": "https://prettier.io/docs/install",
+          "kind": "tool"
+        },
+        {
+          "name": "Laravel Pint",
+          "desc": "PHP formatter for Laravel projects.",
+          "url": "https://laravel.com/php/docs/pint",
+          "kind": "tool"
+        },
+        {
+          "name": "notify-send",
+          "desc": "Linux desktop notifications for the needs-you hook.",
+          "url": "https://man.archlinux.org/man/notify-send.1",
+          "kind": "tool"
+        },
+        {
+          "name": "SQLite CLI",
+          "desc": "Command-line shell, including .backup.",
+          "url": "https://www.sqlite.org/cli.html",
+          "kind": "docs"
+        }
+      ]
+    },
+    {
+      "category": "Learn more",
+      "items": [
+        {
+          "name": "Claude Code in Action",
+          "desc": "Anthropic's free course on steering, configuring and automating Claude Code.",
+          "url": "https://anthropic.skilljar.com/claude-code-in-action",
+          "kind": "course"
+        },
+        {
+          "name": "Claude Code 101",
+          "desc": "Anthropic's introductory course for daily use.",
+          "url": "https://anthropic.skilljar.com/claude-code-101",
+          "kind": "course"
+        },
+        {
+          "name": "Introduction to agent skills",
+          "desc": "Anthropic's course on building and sharing skills.",
+          "url": "https://anthropic.skilljar.com/introduction-to-agent-skills",
+          "kind": "course"
+        },
+        {
+          "name": "Introduction to MCP",
+          "desc": "Anthropic's course on building MCP servers and clients.",
+          "url": "https://anthropic.skilljar.com/introduction-to-model-context-protocol",
+          "kind": "course"
+        },
+        {
+          "name": "Skill authoring best practices",
+          "desc": "Anthropic's guide to writing skills that trigger and work.",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices",
+          "kind": "docs"
+        },
+        {
+          "name": "Equipping agents with Agent Skills",
+          "desc": "Anthropic's engineering post on how skills work.",
+          "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills",
+          "kind": "docs"
+        },
+        {
+          "name": "Model Context Protocol",
+          "desc": "The protocol's official introduction.",
+          "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+          "kind": "docs"
+        },
+        {
+          "name": "Agent SDK",
+          "desc": "Build your own agents on the engine behind Claude Code.",
+          "url": "https://code.claude.com/docs/en/agent-sdk/overview",
+          "kind": "docs"
+        }
+      ]
+    }
+  ]
+}

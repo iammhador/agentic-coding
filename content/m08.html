@@ -1,0 +1,628 @@
+<section id="m8-1">
+  <p class="lead">A skill is a folder of know-how, a <code>SKILL.md</code> file plus anything it needs, that Claude loads only when a task calls for it. Skills let you give Claude a lot of procedural knowledge without paying for it in every session, and they are now also how custom slash commands work.</p>
+
+  <h2>A skill is a folder with a SKILL.md</h2>
+  <p>At minimum, a skill is a directory containing a <code>SKILL.md</code> file: YAML frontmatter followed by Markdown instructions.</p>
+  <pre data-label=".claude/skills/summarize-changes/SKILL.md"><code class="language-markdown">---
+name: summarize-changes
+description: Summarizes uncommitted changes and flags anything risky. Use when the user asks what changed or wants a commit message.
+---
+
+## Current changes
+
+!`git diff HEAD`
+
+Summarize the changes above in two or three bullets, then list any risks.</code></pre>
+  <p>That's a complete, working skill. The <code>description</code> tells Claude when it applies. The body tells Claude what to do. The <code>!`git diff HEAD`</code> line runs before Claude sees the skill and is replaced by the command's output, so Claude starts with the actual diff in hand. You will take all of this apart in <a href="#m8-3">lesson 8.3</a>.</p>
+  <p>A skill can also carry supporting files: templates, reference docs, example code, scripts. Those sit next to <code>SKILL.md</code> and load only when the instructions point Claude at them.</p>
+
+  <h2>Progressive disclosure: pay for the description, not the body</h2>
+  <p>The design idea behind skills is progressive disclosure. Context is loaded in stages, and each stage only when needed:</p>
+  <ol class="steps">
+    <li><b>Always loaded: the description</b>Every skill's <code>description</code> sits in context every turn, so Claude knows the skill exists and when to use it.</li>
+    <li><b>Loaded on use: the body</b>When you invoke the skill, or Claude decides it matches the task, the full <code>SKILL.md</code> body is loaded.</li>
+    <li><b>Loaded on demand: supporting files</b>Reference docs and templates linked from the body are read only if the task needs them. Scripts can be run without their source ever entering context.</li>
+  </ol>
+  <figure class="fig">
+    <svg viewBox="0 0 680 168" role="img" aria-labelledby="fig-m8-1-t">
+      <title id="fig-m8-1-t">Three stages of a skill: the description is always loaded, the SKILL.md body loads when the skill is used, and supporting files load only on demand.</title>
+      <defs><marker id="arr-m8-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <text x="112.0" y="24" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">Always loaded</text>
+      <rect x="12" y="44" width="200" height="108" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="112.0" y="72" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Description</text>
+      <text x="112.0" y="102" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">in context</text>
+      <text x="112.0" y="124" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">every turn</text>
+      <line x1="214" y1="98" x2="238" y2="98" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m8-1)"/>
+      <text x="340.0" y="24" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">Loaded on use</text>
+      <rect x="240" y="44" width="200" height="108" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340.0" y="72" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">SKILL.md body</text>
+      <text x="340.0" y="102" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">when invoked or</text>
+      <text x="340.0" y="124" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">matched to the task</text>
+      <line x1="442" y1="98" x2="466" y2="98" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m8-1)"/>
+      <text x="568.0" y="24" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">Loaded on demand</text>
+      <rect x="468" y="44" width="200" height="108" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="568.0" y="72" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Supporting files</text>
+      <text x="568.0" y="102" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">read only if needed;</text>
+      <text x="568.0" y="124" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">scripts just run</text>
+    </svg>
+    <figcaption>Only the short description is paid for on every turn; the body and supporting files load only when a task needs them.</figcaption>
+  </figure>
+  <p>This is why skills scale where CLAUDE.md does not. A 300-line guide to your migration process costs 300 lines in every session if it lives in CLAUDE.md (<a href="#m5-3">lesson 5.3</a> argued for keeping that file short). As a skill, it costs a one-line description until the day someone writes a migration.</p>
+  <p>The flip side: Claude decides whether to use a skill from its description alone. A vague description means the skill never fires, or fires at the wrong time. Writing descriptions well is most of the craft, and lesson 8.3 spends time on it.</p>
+
+  <h2>Skills, CLAUDE.md, subagents and slash commands</h2>
+  <p>These features overlap, so it helps to be clear about what each one is for:</p>
+  <table>
+    <thead><tr><th>Feature</th><th>What loads, and when</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td>CLAUDE.md</td><td>The whole file, every session</td><td>Short facts and conventions that apply to almost every task</td></tr>
+      <tr><td>Skill</td><td>Description always; body when invoked by you or chosen by Claude</td><td>Procedures and deep knowledge needed for some tasks: "how we add an endpoint", "our release checklist"</td></tr>
+      <tr><td>Subagent</td><td>A separate context; only its result returns</td><td>Delegated work whose intermediate output you don't want in your context (module 7)</td></tr>
+      <tr><td>Custom slash command</td><td>Now the same as a skill</td><td>Legacy <code>.claude/commands/</code> files still work; use skills for new work</td></tr>
+      <tr><td>Hook</td><td>Runs as code at lifecycle events</td><td>Rules that must happen every time, without the model choosing (module 9)</td></tr>
+    </tbody>
+  </table>
+  <p>A few distinctions are worth spelling out.</p>
+  <p><b>Skills vs CLAUDE.md.</b> CLAUDE.md is for things Claude should always know. Skills are for things Claude should know <em>when relevant</em>. The current guidance in the docs is to put team procedures in skills and keep CLAUDE.md to short guidelines.</p>
+  <p><b>Skills vs subagents.</b> A skill adds instructions to the current conversation. A subagent runs a separate conversation. They combine well: a skill can run in a forked subagent with <code>context: fork</code>, and a subagent can preload skills through its <code>skills</code> field.</p>
+  <p><b>Skills vs slash commands.</b> Custom commands have been merged into skills. A file at <code>.claude/commands/deploy.md</code> and a skill at <code>.claude/skills/deploy/SKILL.md</code> both create <code>/deploy</code>. If both exist with the same name, the skill wins. The skill form is preferred because it is a folder, so it can hold supporting files. Every skill you can invoke shows up in the <code>/</code> menu, just like the built-in commands from <a href="#m2-5">lesson 2.5</a>.</p>
+  <p><b>Skills vs hooks.</b> A skill is guidance the model follows. Claude can decide it doesn't apply. If "run the formatter after every edit" must never be skipped, it belongs in a hook.</p>
+  <div class="note"><p>Claude Code ships with bundled skills, such as <code>/simplify</code>, <code>/verify</code>, <code>/loop</code> and <code>/batch</code>. They appear in the <code>/</code> menu next to your own. If you create a skill with the same name as a bundled skill or a built-in command, yours replaces it.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Type <code>/</code> in a session and scroll the menu. Identify a built-in command and a bundled skill.</li>
+    <li>Create <code>.claude/skills/summarize-changes/SKILL.md</code> in your practice repo with the example above.</li>
+    <li>Make a small uncommitted change, then ask in plain words: <code>what did I change?</code></li>
+    <li>Then run it explicitly: <code>/summarize-changes</code>.</li>
+    <li>Run <code>/context</code> and look for where skill descriptions are counted.</li>
+  </ol><p>What to notice: the skill worked both ways, from a natural question matched against the description and as an explicit command. Until it ran, it cost only its description.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>A skill is a directory with a <code>SKILL.md</code> (frontmatter plus instructions) and optional supporting files.</li>
+    <li>Only the description is in context until the skill is used; the body and files load on demand.</li>
+    <li>CLAUDE.md is for always-relevant facts; skills are for procedures needed some of the time.</li>
+    <li>Custom slash commands are merged into skills; a skill wins over a command with the same name.</li>
+    <li>Use hooks, not skills, for rules that must run every time.</li>
+  </ul>
+  <details class="quiz"><summary>Your CLAUDE.md has a 120-line section on how to write database migrations. Why might moving it into a skill improve sessions that have nothing to do with migrations?</summary><p>Those 120 lines are loaded into every session today. As a skill, only a short description is always loaded, and the full instructions load only when a migration task comes up. The context saved goes to the work at hand.</p></details>
+  <details class="quiz"><summary>You wrote a skill that says "always run the linter before finishing". Sometimes Claude skips it. Is the skill broken?</summary><p>Not necessarily. Skills are instructions the model applies with judgment, and it can decide one doesn't apply. A step that must happen every time should be enforced by a hook (module 9), which the harness runs regardless of what the model decides.</p></details>
+  </div>
+</section>
+
+<section id="m8-2">
+  <p class="lead">You can get skills by dropping a folder into the right directory, by installing a plugin, or by using the ones bundled with Claude Code. This lesson covers where skills live, how they get triggered, and how to check what is loaded and what it costs.</p>
+
+  <h2>Where skills live</h2>
+  <p>Claude Code discovers skills in several places:</p>
+  <table>
+    <thead><tr><th>Location</th><th>Path</th><th>Scope</th></tr></thead>
+    <tbody>
+      <tr><td>Enterprise</td><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code> in the managed settings directory</td><td>All users on the organization's machines</td></tr>
+      <tr><td>Personal</td><td><code>~/.claude/skills/&lt;name&gt;/SKILL.md</code></td><td>All your projects</td></tr>
+      <tr><td>Project</td><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code></td><td>This repo; commit it to share</td></tr>
+      <tr><td>Nested</td><td><code>&lt;subdir&gt;/.claude/skills/&lt;name&gt;/SKILL.md</code></td><td>Sessions in or below that subdirectory</td></tr>
+      <tr><td>Added directory</td><td><code>.claude/skills/</code> inside a folder passed with <code>--add-dir</code></td><td>That session</td></tr>
+      <tr><td>Plugin</td><td><code>&lt;plugin&gt;/skills/&lt;name&gt;/SKILL.md</code></td><td>Wherever the plugin is enabled</td></tr>
+    </tbody>
+  </table>
+  <p>When two skills share a name, <b>enterprise beats personal, and personal beats project</b>. That ordering surprises people: a personal skill called <code>deploy</code> in your home directory will shadow the team's project <code>deploy</code> skill. Plugin skills are namespaced (<code>/plugin-name:skill-name</code>), so they never collide with yours.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 228" role="img" aria-labelledby="fig-m8-2-t">
+      <title id="fig-m8-2-t">Skill precedence on a name clash: enterprise beats personal, personal beats project, so a personal deploy skill shadows the project one. Plugin skills are namespaced and never collide.</title>
+      <defs><marker id="arr-m8-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="64" y="20" width="316" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="80" y="34" font-size="14" text-anchor="start" dominant-baseline="middle" fill="var(--il-ink)">Enterprise</text>
+      <text x="80" y="51" font-size="12" text-anchor="start" dominant-baseline="middle" fill="var(--il-muted)">managed settings directory</text>
+      <rect x="64" y="80" width="316" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="80" y="94" font-size="14" text-anchor="start" dominant-baseline="middle" fill="var(--il-ink)">Personal</text>
+      <text x="80" y="111" font-size="12" text-anchor="start" dominant-baseline="middle" fill="var(--il-muted)">~/.claude/skills/</text>
+      <rect x="284" y="88" width="84" height="28" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="326" y="102" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">deploy</text>
+      <rect x="64" y="140" width="316" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="80" y="154" font-size="14" text-anchor="start" dominant-baseline="middle" fill="var(--il-ink)">Project</text>
+      <text x="80" y="171" font-size="12" text-anchor="start" dominant-baseline="middle" fill="var(--il-muted)">.claude/skills/</text>
+      <rect x="284" y="148" width="84" height="28" rx="10" fill="var(--il-surface)" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="326" y="162" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">deploy</text>
+      <text x="326" y="204" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">shadowed</text>
+      <line x1="36" y1="184" x2="36" y2="24" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m8-2)"/>
+      <text x="20" y="104" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)" transform="rotate(-90 20 104)">wins on a name clash</text>
+      <rect x="424" y="20" width="244" height="164" rx="10" fill="var(--il-bg)" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="546" y="58" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Plugin skills</text>
+      <text x="546" y="90" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">/plugin-name:skill-name</text>
+      <text x="546" y="124" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">namespaced, so they</text>
+      <text x="546" y="144" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">never collide</text>
+    </svg>
+    <figcaption>On a name clash, enterprise beats personal and personal beats project; plugin skills carry their own namespace.</figcaption>
+  </figure>
+  <p>Installing a skill by hand is just copying a folder:</p>
+  <pre data-label="install a skill folder"><code class="language-bash"># personal: available in every project
+mkdir -p ~/.claude/skills
+cp -r ./downloads/changelog-writer ~/.claude/skills/
+
+# project: shared with the team through git
+cp -r ./downloads/changelog-writer .claude/skills/
+git add .claude/skills/changelog-writer</code></pre>
+  <p>If a new skill doesn't show up in a running session, run <code>/reload-skills</code> to re-scan the skill directories.</p>
+
+  <h2>Installing skills through plugins</h2>
+  <p>Plugins bundle skills with other pieces (subagents, hooks, MCP servers) and install from marketplaces. Module 10 covers plugins in depth (<a href="#m10-4">lesson 10.4</a>); here is enough to install one. The official marketplace, <code>claude-plugins-official</code>, is added automatically the first time you start an interactive session.</p>
+  <pre data-label="in a Claude Code session"><code class="language-bash">/plugin                                          # browse: Discover, Installed, Marketplaces, Errors
+/plugin install commit-commands@claude-plugins-official
+/plugin marketplace add your-org/claude-plugins  # add a team marketplace from a GitHub repo</code></pre>
+  <p>From the shell, <code>claude plugin install &lt;plugin&gt;@&lt;marketplace&gt; --scope project</code> records the plugin in <code>.claude/settings.json</code> so collaborators get it too. Skills from a plugin run as <code>/plugin-name:skill-name</code>. Before installing, <code>claude plugin details &lt;name&gt;</code> shows the plugin's always-on token cost: the descriptions it adds to every session.</p>
+  <div class="warn"><p>Read a third-party skill before you install it. A <code>SKILL.md</code> can grant tools without permission prompts while it is active (<code>allowed-tools</code>), and its <code>!`command`</code> lines run before Claude even sees the skill. Those commands are checked against your permission rules, but you should still know what they are.</p></div>
+
+  <h2>How skills get triggered</h2>
+  <p>There are two ways a skill runs:</p>
+  <ul>
+    <li><b>Claude chooses it.</b> Claude sees every skill's description and loads the body when a task matches. You ask "what changed since yesterday?" and the <code>summarize-changes</code> skill fires.</li>
+    <li><b>You invoke it.</b> Type <code>/skill-name</code> at the start of a message, optionally followed by arguments: <code>/deploy staging</code>. Typing the command counts as permission for Claude to run the skill. You can chain several in one message, up to six: <code>/summarize-changes /draft-release-notes for v2.3</code>.</li>
+  </ul>
+  <p>Two frontmatter fields change who can trigger a skill:</p>
+  <table>
+    <thead><tr><th>Frontmatter</th><th>You can invoke</th><th>Claude can invoke</th><th>Description in context</th></tr></thead>
+    <tbody>
+      <tr><td>(default)</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td><code>disable-model-invocation: true</code></td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td><code>user-invocable: false</code></td><td>No</td><td>Yes</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  <p>Use <code>disable-model-invocation: true</code> for anything with side effects you want to start yourself: deploys, releases, sending messages. It also removes the description from context, so a manual-only skill costs nothing until you type it. Use <code>user-invocable: false</code> for background knowledge that makes no sense as a command, such as "conventions for React components in this repo".</p>
+  <p>Skills also work in headless runs: a <code>claude -p</code> prompt that starts with <code>/skill-name</code> runs that skill (module 12).</p>
+
+  <h2>Checking what's loaded and what it costs</h2>
+  <ul>
+    <li><b><code>/skills</code></b> lists your skills, with a filter. Press <code>t</code> to sort by token count. It omits bundled skills.</li>
+    <li><b><code>/context</code></b> shows how much of the context window skill descriptions take.</li>
+    <li><b><code>/skill-doctor</code></b> shows each skill's context cost and how often it has been used. A skill that costs context and never fires is a candidate for a better description or for deletion.</li>
+    <li><b><code>/</code> menu</b> shows everything you can invoke, including plugin skills with their namespace.</li>
+  </ul>
+  <p>Claude Code no longer loads a project or plugin skill, command or agent whose frontmatter is larger than 64 KB, which you will only hit by accident. If a skill is missing, check that the opening <code>---</code> is on line 1 of <code>SKILL.md</code>, that the file is in its own folder, and run <code>/reload-skills</code>.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Run <code>/skills</code> and press <code>t</code>. Note your most expensive skill.</li>
+    <li>Run <code>/plugin</code>, open the Discover tab and browse the official marketplace. Install one plugin that fits your workflow (for example <code>commit-commands@claude-plugins-official</code>).</li>
+    <li>Type <code>/</code> and find the plugin's skills under their namespace.</li>
+    <li>Add <code>disable-model-invocation: true</code> to the <code>summarize-changes</code> skill from lesson 8.1. Ask <code>what did I change?</code> again and check whether it still fires automatically. Then run it with <code>/summarize-changes</code>.</li>
+  </ol><p>What to notice: the same skill went from automatic to manual-only with one line, and its description disappeared from the context budget.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Personal skills live in <code>~/.claude/skills/</code>, project skills in <code>.claude/skills/</code>; personal beats project on a name collision.</li>
+    <li>Plugins install skills from marketplaces; their skills are namespaced as <code>/plugin-name:skill-name</code>.</li>
+    <li>Skills run when Claude matches the description or when you type <code>/skill-name</code>.</li>
+    <li><code>disable-model-invocation: true</code> makes a skill manual-only; <code>user-invocable: false</code> hides it from the menu.</li>
+    <li><code>/skills</code>, <code>/context</code> and <code>/skill-doctor</code> show what is loaded and what it costs.</li>
+  </ul>
+  <details class="quiz"><summary>The team's project skill <code>new-endpoint</code> behaves differently on your machine than on everyone else's. What is the first thing to check?</summary><p>Whether you have a personal skill with the same name in <code>~/.claude/skills/new-endpoint/</code>. Personal skills take precedence over project skills, so yours would silently replace the team's version.</p></details>
+  <details class="quiz"><summary>Why is <code>disable-model-invocation: true</code> a good default for a deploy skill, beyond safety?</summary><p>It also removes the skill's description from context, so a skill you only ever run by hand costs nothing in sessions where you don't use it. Safety and context cost point the same way.</p></details>
+  </div>
+</section>
+
+<section id="m8-3">
+  <p class="lead">A great skill triggers when it should, stays quiet when it shouldn't, and gives Claude exactly the instructions and files it needs without bloat. This lesson walks through the parts of a skill: frontmatter, description, body, supporting files and scripts.</p>
+
+  <h2>The folder and the frontmatter</h2>
+  <p>A skill that has grown up usually looks like this:</p>
+  <pre data-label="skill layout"><code class="language-bash">.claude/skills/db-migration/
+├── SKILL.md          # frontmatter + core instructions (keep under 500 lines)
+├── reference.md      # detailed rules, read only when needed
+├── examples.md       # good and bad migrations
+└── scripts/
+    └── check-locks.sh  # a script Claude runs instead of reading</code></pre>
+  <p>The opening <code>---</code> must be on line 1 of <code>SKILL.md</code>. Every frontmatter field is optional, but you should always write a <code>description</code>. Booleans accept yes/no, on/off, true/false and 1/0. Note that skill fields use kebab-case (<code>allowed-tools</code>), unlike subagent fields (<code>disallowedTools</code>).</p>
+  <table>
+    <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>name</code></td><td>The command name. Defaults to the directory name.</td></tr>
+      <tr><td><code>description</code></td><td>What the skill does and when to use it. Claude chooses skills from this.</td></tr>
+      <tr><td><code>when_to_use</code></td><td>Extra trigger text, appended to the description in the listing</td></tr>
+      <tr><td><code>argument-hint</code></td><td>Autocomplete hint, such as <code>[issue-number]</code></td></tr>
+      <tr><td><code>arguments</code></td><td>Named arguments for <code>$name</code> substitution</td></tr>
+      <tr><td><code>disable-model-invocation</code></td><td><code>true</code>: only you can invoke it (default <code>false</code>)</td></tr>
+      <tr><td><code>user-invocable</code></td><td><code>false</code>: hidden from the <code>/</code> menu, only Claude invokes it (default <code>true</code>)</td></tr>
+      <tr><td><code>allowed-tools</code></td><td>Tools usable without a permission prompt while the skill is active</td></tr>
+      <tr><td><code>disallowed-tools</code></td><td>Tools removed while the skill is active</td></tr>
+      <tr><td><code>model</code>, <code>effort</code></td><td>Model and effort for the turn (<code>inherit</code> keeps the current model)</td></tr>
+      <tr><td><code>context</code>, <code>agent</code></td><td><code>context: fork</code> runs the skill in a forked subagent; <code>agent</code> picks the subagent type</td></tr>
+      <tr><td><code>background</code></td><td>With <code>context: fork</code>; <code>false</code> waits for the result (default <code>true</code>)</td></tr>
+      <tr><td><code>paths</code></td><td>Glob patterns that activate the skill, such as <code>database/migrations/**</code></td></tr>
+      <tr><td><code>hooks</code></td><td>Hooks keyed by event, active with the skill</td></tr>
+      <tr><td><code>shell</code></td><td><code>bash</code> or <code>powershell</code>, for <code>!`cmd`</code> injection</td></tr>
+      <tr><td><code>metadata</code>, <code>license</code>, <code>compatibility</code></td><td>Accepted for the Agent Skills spec; not acted on by Claude Code</td></tr>
+    </tbody>
+  </table>
+  <p>If you plan to use the same skill outside Claude Code (uploaded to claude.ai or through the Skills API), only <code>name</code>, <code>description</code>, <code>license</code>, <code>compatibility</code>, <code>metadata</code> and <code>allowed-tools</code> are allowed there; other keys cause a hard error.</p>
+
+  <h2>The description decides whether the skill fires</h2>
+  <p>Until the skill runs, its description is all Claude knows about it. Three rules:</p>
+  <ul>
+    <li><b>Put the main use case first.</b> Say what the skill does in the first clause.</li>
+    <li><b>State the trigger.</b> "Use when..." followed by the situations and the words people actually say.</li>
+    <li><b>Stay inside the limit.</b> <code>description</code> plus <code>when_to_use</code> is truncated at 1,536 characters in the listing. Anything past that is invisible.</li>
+  </ul>
+  <div class="cmp"><div><p><code>description: Database helper</code></p><p>Too vague to match any request, and it says nothing about when to use it.</p></div><div class="good"><p><code>description: Checks database migrations for data loss, locking and rollback safety. Use when creating, editing or reviewing a migration (Laravel database/migrations, Prisma migrations), or when the user mentions schema changes, adding a column or renaming a table.</code></p></div></div>
+  <div class="cmp"><div><p><code>description: This skill contains our comprehensive guidelines and best practices for building great APIs in a consistent way.</code></p><p>All adjectives. "Great" and "comprehensive" give Claude nothing to match.</p></div><div class="good"><p><code>description: Scaffolds a new REST endpoint with validation, auth and tests from our templates. Use when the user asks to add an endpoint, route, API, or handler.</code></p></div></div>
+  <p>Also think about what should <em>not</em> trigger it. A description that says "Use for any database work" will load your migration checklist when someone asks for a read-only query. Narrow verbs ("creating, editing or reviewing a migration") keep it precise.</p>
+
+  <h2>The body: instructions, arguments and live context</h2>
+  <p>Write the body as instructions to a capable colleague: imperative, ordered, specific. Say what to do, in what order, and what "done" looks like.</p>
+  <h3>Arguments</h3>
+  <p>Text after <code>/skill-name</code> is available as <code>$ARGUMENTS</code>, or by position as <code>$0</code>, <code>$1</code> (0-based). Declare <code>arguments</code> in the frontmatter to use names instead. If no placeholder receives the input, Claude Code appends it as <code>ARGUMENTS: &lt;input&gt;</code>. Other substitutions include <code>${CLAUDE_SKILL_DIR}</code> (the folder containing <code>SKILL.md</code>) and <code>${CLAUDE_PROJECT_DIR}</code>.</p>
+  <h3>Dynamic context injection</h3>
+  <p>A line of the form <code>!`command`</code> runs before Claude sees the skill, and its output replaces the line. For multi-line commands, use a fenced block opened with <code>```!</code>. A non-zero exit aborts the skill, so append <code>|| true</code> to commands that may legitimately fail. Injected commands are checked against your permission rules, and <code>"disableSkillShellExecution": true</code> in settings turns injection off entirely.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 180" role="img" aria-labelledby="fig-m8-3-t">
+      <title id="fig-m8-3-t">Dynamic context injection: the injected git diff command in SKILL.md runs first, its output replaces the line, and Claude reads the skill with the real diff. A non-zero exit aborts the skill.</title>
+      <defs><marker id="arr-m8-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="24" width="146" height="84" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="85.0" y="46" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">SKILL.md</text>
+      <rect x="22" y="64" width="126" height="30" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="85.0" y="79" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">!`git diff HEAD`</text>
+      <rect x="182" y="24" width="146" height="84" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="255.0" y="56" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Command runs</text>
+      <text x="255.0" y="80" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">before Claude sees it</text>
+      <rect x="352" y="24" width="146" height="84" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="425.0" y="56" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Output replaces</text>
+      <text x="425.0" y="80" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">that line</text>
+      <rect x="522" y="24" width="146" height="84" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="595.0" y="56" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Claude reads it</text>
+      <text x="595.0" y="80" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">with the diff in hand</text>
+      <line x1="160" y1="66.0" x2="180" y2="66.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m8-3)"/>
+      <line x1="330" y1="66.0" x2="350" y2="66.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m8-3)"/>
+      <line x1="500" y1="66.0" x2="520" y2="66.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m8-3)"/>
+      <line x1="255.0" y1="108" x2="255.0" y2="140" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <circle cx="189.0" cy="156" r="5" fill="var(--il-accent)"/>
+      <text x="201.0" y="156" font-size="13" text-anchor="start" dominant-baseline="middle" fill="var(--il-ink)">Non-zero exit aborts the skill</text>
+    </svg>
+    <figcaption>An injected command runs before Claude sees the skill, so Claude starts from the command's real output.</figcaption>
+  </figure>
+  <p>Combine injection with <code>context: fork</code> and you get the read-only review flow promised in <a href="#m7-4">lesson 7.4</a>. The skill collects the diff itself, and the review runs in your <code>code-reviewer</code> subagent, which never needs Bash:</p>
+  <pre data-label=".claude/skills/review-changes/SKILL.md"><code class="language-markdown">---
+name: review-changes
+description: Reviews uncommitted changes with the code-reviewer subagent. Use when the user asks for a review of their changes before committing.
+context: fork
+agent: code-reviewer
+---
+
+Review the following uncommitted changes using your checklist and output format.
+
+!`git diff HEAD`</code></pre>
+  <p>If <code>git diff</code> isn't covered by your allow rules, expect a permission check the first time.</p>
+
+  <h2>Supporting files keep SKILL.md lean</h2>
+  <p>The body loads in full whenever the skill runs, and after compaction each skill keeps only up to 5,000 tokens (25,000 across all skills). Keep <code>SKILL.md</code> under 500 lines, and move anything that is needed only sometimes into separate files that the body links to:</p>
+  <pre data-label="SKILL.md excerpt"><code class="language-markdown">## Before writing the migration
+1. Read the latest three files in database/migrations/ to match style.
+2. For column renames or type changes, read reference.md, section "Zero-downtime changes".
+3. Run `bash ${CLAUDE_SKILL_DIR}/scripts/check-locks.sh &lt;table&gt;` and include its output in your summary.</code></pre>
+  <p>Scripts are the most context-efficient form of knowledge. Claude runs <code>check-locks.sh</code> and reads its output; the script's logic never enters the context. If a step is mechanical and deterministic (validate a file, count rows, check a lock), write a script for it rather than a paragraph.</p>
+  <div class="tip"><p>Cut anything Claude already knows. "Write clean, readable code" and "follow best practices" cost tokens and change nothing. Spend the words on what is specific to your codebase: names, paths, commands, pitfalls you have actually hit.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick a skill you already have (or <code>summarize-changes</code> from lesson 8.1) and rewrite its description using the three rules: use case first, explicit "Use when...", under the limit.</li>
+    <li>Write three prompts that should trigger it and two that should not. Try each in a fresh session (<code>/clear</code> between them).</li>
+    <li>Create the <code>review-changes</code> skill above (it needs the <code>code-reviewer</code> agent from lesson 7.4). Make a change and run <code>/review-changes</code>.</li>
+    <li>Move one rarely needed section of any skill into a <code>reference.md</code> and link it from the body.</li>
+  </ol><p>What to notice: small wording changes in the description changed which prompts triggered the skill, and the forked review ran without the reviewer ever needing shell access.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>All frontmatter is optional, but the description is what Claude uses to decide; write it as "what it does, use when...".</li>
+    <li>Description plus <code>when_to_use</code> is truncated at 1,536 characters.</li>
+    <li><code>$ARGUMENTS</code>, named <code>arguments</code> and <code>${CLAUDE_SKILL_DIR}</code> make skills reusable; <code>!`cmd`</code> injects live context.</li>
+    <li><code>context: fork</code> with <code>agent</code> runs a skill inside a subagent.</li>
+    <li>Keep <code>SKILL.md</code> under 500 lines; push detail into linked files and mechanical steps into scripts.</li>
+  </ul>
+  <details class="quiz"><summary>A skill with <code>!`git describe --tags --abbrev=0`</code> works in one repo and fails to run at all in another. Why, and what is the fix?</summary><p>In a repo with no tags, <code>git describe</code> exits non-zero, and a non-zero exit from an injected command aborts the skill. Append <code>|| true</code> and tell Claude in the body what to do when the output is empty.</p></details>
+  <details class="quiz"><summary>Why prefer a script in <code>scripts/</code> over three paragraphs describing the same check?</summary><p>Claude runs the script and sees only its output, so the logic costs no context, and the check behaves the same way every time. Paragraphs have to be loaded and then interpreted, and interpretation can vary.</p></details>
+  </div>
+</section>
+
+<section id="m8-4">
+  <p class="lead">Some skills pay for themselves in the first week. This lesson sketches five patterns you can build for your own team: a requirements interview, framework conventions, a security checklist, a migration safety check and release notes. Each sketch is a starting point to adapt, not a finished product.</p>
+
+  <h2>Skills that shape how work starts</h2>
+  <h3>An "interview me before building" skill</h3>
+  <p>The most expensive agent mistakes come from building the wrong thing well. This skill makes Claude ask before it writes code. It is manual-only, because you decide when a feature is fuzzy enough to need it.</p>
+  <pre data-label=".claude/skills/interview/SKILL.md"><code class="language-markdown">---
+name: interview
+description: Interviews the user about a feature before any code is written, then writes a short spec. Use when the user runs /interview.
+disable-model-invocation: true
+argument-hint: [feature idea]
+---
+
+The user wants to build: $ARGUMENTS
+
+Do not write or edit code during this skill.
+
+1. Read the code areas this feature touches so your questions are specific.
+2. Ask questions one or two at a time. Cover: who uses it and why, the
+   happy path, edge cases and errors, data and permissions, what is out of
+   scope, and how we will know it works (tests, acceptance criteria).
+3. Push back on vague answers. Offer concrete options when the user is unsure.
+4. When you have enough, write docs/specs/&lt;feature-slug&gt;.md with: goal,
+   user stories, acceptance criteria, out of scope, open questions.
+5. Ask the user to confirm the spec before anyone builds from it.</code></pre>
+  <p>This pairs naturally with plan mode (<a href="#m4-3">lesson 4.3</a>): interview first, then plan from the spec. Module 11 takes the idea further with full spec-driven development.</p>
+
+  <h3>Framework conventions skills</h3>
+  <p>Framework knowledge Claude already has is not worth a skill. Your team's choices within the framework are. Use <code>user-invocable: false</code> (it is background knowledge, not a command) and <code>paths</code> so it activates when Claude works with matching files.</p>
+  <pre data-label=".claude/skills/react-conventions/SKILL.md"><code class="language-markdown">---
+name: react-conventions
+description: Our conventions for React components, hooks and data fetching in this Next.js app. Use when creating or editing components, hooks or pages.
+user-invocable: false
+paths:
+  - "src/components/**"
+  - "src/app/**"
+  - "src/hooks/**"
+---
+
+- Server Components by default; add "use client" only for state, effects or browser APIs.
+- Data fetching goes through src/lib/api/*; never call fetch directly in a component.
+- Forms use react-hook-form with a zod schema from src/schemas/.
+- Styling: Tailwind utility classes; no new CSS files.
+- Every new component gets a co-located *.test.tsx using Testing Library.
+- See examples.md for a reference component and test.</code></pre>
+  <pre data-label=".claude/skills/laravel-conventions/SKILL.md"><code class="language-markdown">---
+name: laravel-conventions
+description: Our Laravel conventions for controllers, validation, services and tests. Use when creating or editing controllers, models, form requests, jobs or feature tests.
+user-invocable: false
+paths:
+  - "app/**"
+  - "routes/**"
+  - "tests/**"
+---
+
+- Controllers stay thin: validate with a Form Request, call a service in app/Services, return an API Resource.
+- Authorization goes in Policies; call $this-&gt;authorize() in every controller action that touches a model.
+- Long-running work is a queued Job, never inline in a request.
+- Feature tests use RefreshDatabase and factories; one test per behavior.
+- Run ./vendor/bin/pint and php artisan test before saying you are done.</code></pre>
+  <p>Keep these short. Each line should be a decision your team made that Claude could not infer from the framework docs, and each should be checkable: someone reading the diff can tell whether it was followed. If a line is true for every Laravel or React project, delete it. If a rule only matters for one directory, it may belong in a path-scoped rule file instead (<a href="#m5-3">lesson 5.3</a>); a skill earns its place when the guidance is long enough that you don't want it loaded for unrelated work.</p>
+
+  <h2>Skills that catch problems</h2>
+  <h3>A security checklist skill</h3>
+  <p>Claude Code has a built-in <code>/security-review</code>, so don't name your skill that; yours would replace it. A team checklist complements it with the risks specific to your app. Removing edit tools keeps the review a review.</p>
+  <pre data-label=".claude/skills/security-checklist/SKILL.md"><code class="language-markdown">---
+name: security-checklist
+description: Checks code for security issues specific to our app. Use when writing or reviewing code that handles authentication, authorization, payments, file uploads, webhooks or user-supplied input.
+disallowed-tools:
+  - Edit
+  - Write
+---
+
+Check the code in scope against each item. Report findings as
+file:line, risk, fix. Report "no issues" per section when clean.
+
+1. AuthN/AuthZ: every route has auth middleware; every resource access checks ownership or a policy.
+2. Input: validated at the boundary (zod / Form Request); no raw SQL with interpolated input.
+3. Webhooks: signature verified before parsing the body; replay protection.
+4. Uploads: type and size limits; stored outside the web root; served with safe headers.
+5. Secrets: none in code, logs, error responses or client bundles.
+6. Tenancy: every query is scoped to the current team/tenant.</code></pre>
+
+  <h3>A database migration safety skill</h3>
+  <p>Migrations are where a small agent mistake becomes an outage or lost data. This skill activates on migration files and makes Claude check the risky patterns. Pair it with the <code>ask</code> rules for migration commands from <a href="#m6-2">lesson 6.2</a>, so Claude never runs one without you.</p>
+  <pre data-label=".claude/skills/db-migration/SKILL.md"><code class="language-markdown">---
+name: db-migration
+description: Checks database migrations for data loss, locking and rollback safety. Use when creating, editing or reviewing a migration (Laravel database/migrations, Prisma migrations), or when the user mentions schema changes.
+paths:
+  - "database/migrations/**"
+  - "prisma/**"
+---
+
+Before finishing any migration, confirm each point and state it in your summary:
+
+1. Reversible: there is a working down() / rollback path, or you explain why not.
+2. No silent data loss: dropping or narrowing a column needs an explicit user OK.
+3. Large tables: adding a NOT NULL column or index is done in safe steps
+   (nullable column, backfill, then constraint). See reference.md.
+4. Renames are split across deploys (add new, dual-write, remove old).
+5. Never run migrations against anything but the local database.
+   Do not run migrate commands at all unless the user asks.</code></pre>
+
+  <h2>A skill that writes for you: release notes</h2>
+  <p>Release notes are a good fit for dynamic context injection: the skill pulls the commit log itself, so Claude starts from facts. Two naming details matter. <code>/release-notes</code> is still an alias for the built-in <code>/changelog</code>, so a skill with that name would replace it; <code>draft-release-notes</code> avoids the clash. And <code>git describe</code> fails in a repo with no tags, so it gets <code>|| true</code>.</p>
+  <pre data-label=".claude/skills/draft-release-notes/SKILL.md"><code class="language-markdown">---
+name: draft-release-notes
+description: Drafts user-facing release notes from commits since the last tag. Use when the user runs /draft-release-notes.
+disable-model-invocation: true
+argument-hint: [version]
+---
+
+Latest tag:
+!`git describe --tags --abbrev=0 || true`
+
+Recent commits:
+!`git log --oneline -60`
+
+Draft release notes for version $ARGUMENTS covering only the commits after
+the latest tag above (all of them if there is no tag).
+
+- Group under: New, Improved, Fixed. Skip refactors, tests and CI changes.
+- Write for users, not developers: describe the effect, not the code.
+- One line per item. Link PR numbers if the commit message has them.
+- Save to docs/releases/$ARGUMENTS.md and show the result.</code></pre>
+  <p>Don't build all five at once. Each new model-invocable skill adds a description to every session and another candidate Claude has to choose between. Add one, use it for a week, check <code>/skill-doctor</code> to see whether it actually fires, and only then add the next. A small set of skills that trigger reliably beats a large set that compete for the same prompts.</p>
+  <div class="tip"><p>Start each of these from a real incident or annoyance in your team. "Claude added a NOT NULL column to a 40-million-row table" turns into a far better checklist line than anything generic.</p></div>
+
+
+  <h2>Ready-made versions you can install</h2>
+  <p>Writing your own skill teaches you how skills work and encodes what only your team knows. For the generic part, well-maintained public skills already exist. Install one, read its <code>SKILL.md</code>, and keep it only if it matches how you work. Then add your team's rules on top in your own skill or CLAUDE.md.</p>
+  <table>
+    <thead><tr><th>Pattern in this lesson</th><th>A real skill to try</th><th>Install</th></tr></thead>
+    <tbody>
+      <tr><td>Interview me before building</td><td><a href="https://github.com/mattpocock/skills">Matt Pocock's skills</a> (<code>grill-me</code>, <code>grill-with-docs</code>)</td><td><code>claude plugin install mattpocock-skills@claude-plugins-official</code></td></tr>
+      <tr><td>React conventions</td><td><a href="https://github.com/vercel-labs/agent-skills">Vercel's agent skills</a> (<code>react-best-practices</code>)</td><td><code>npx skills add vercel-labs/agent-skills</code></td></tr>
+      <tr><td>Laravel conventions</td><td><a href="https://laravel.com/php/docs/boost">Laravel Boost</a>: official guidelines, skills and an MCP server</td><td><code>composer require laravel/boost --dev</code>, then <code>php artisan boost:install</code></td></tr>
+      <tr><td>Security checklist</td><td><a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/security-guidance">security-guidance</a> plugin from Anthropic</td><td><code>/plugin install security-guidance@claude-plugins-official</code></td></tr>
+      <tr><td>Migration and database safety</td><td><a href="https://github.com/supabase/agent-skills">Supabase Postgres best practices</a>, <a href="https://github.com/prisma/skills">Prisma skills</a>, <a href="https://github.com/neondatabase/agent-skills">Neon agent skills</a></td><td><code>npx skills add prisma/skills</code> (see each repo for its command)</td></tr>
+    </tbody>
+  </table>
+  <div class="warn"><p>A skill is instructions Claude follows with your permissions, and it can include scripts. Treat a third-party skill like any dependency: read it before installing, prefer official and well-known sources, and pin or review updates. The <a href="#resources">Tools and links</a> page lists more, with direct install links.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick the two patterns above that fit your practice repo best. For most teams, one conventions skill and one of interview, security or migrations.</li>
+    <li>Create them under <code>.claude/skills/</code> and rewrite the bullet points to match your codebase. Delete any line that isn't true for your project.</li>
+    <li>For the conventions skill: ask Claude to create a small component, controller or route and check whether it followed your rules without being told.</li>
+    <li>For the manual skill: run it with <code>/name</code> and an argument.</li>
+    <li>Run <code>/skills</code> and check the token cost of what you added.</li>
+  </ol><p>What to notice: the conventions skill changed Claude's output without you mentioning it, because its description and <code>paths</code> matched the work. That is the payoff of skills you never have to remember to call.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>An interview skill moves requirements questions before any code is written.</li>
+    <li>Conventions skills encode your team's choices; use <code>user-invocable: false</code> and <code>paths</code> for background knowledge.</li>
+    <li>Checklist skills (security, migrations) work best with edit tools removed and permission rules backing them up.</li>
+    <li>Dynamic context injection makes writing skills start from real data, such as the commit log.</li>
+    <li>Don't reuse names of built-in commands or bundled skills unless you mean to replace them.</li>
+  </ul>
+  <details class="quiz"><summary>Why is the release notes skill manual-only while the migration skill is not?</summary><p>Release notes are something you decide to produce at a specific moment, and the skill writes a file. Migration safety should apply whenever a migration is written, whether or not anyone remembers to ask, so it is model-invocable and scoped with <code>paths</code>.</p></details>
+  <details class="quiz"><summary>What does putting "Never run migrations against anything but the local database" in a skill guarantee?</summary><p>Nothing on its own. It is an instruction the model will usually follow. The guarantee comes from permission rules (<code>ask</code> or <code>deny</code> for migration commands), the auto mode classifier, hooks and, most of all, not giving the session production credentials.</p></details>
+  </div>
+</section>
+
+<section id="m8-5">
+  <p class="lead">In this lesson you build a complete skill for your own stack: a "new API endpoint" skill with templates, test that it triggers on the right prompts, tune its description, and ship it to your team through the repo.</p>
+
+  <h2>Decide what the skill must encode</h2>
+  <p>Adding an endpoint is a good first skill: teams do it often, and every codebase has opinions about it that Claude can't guess. Before writing anything, list what a new teammate gets wrong in their first endpoint. For a typical Express and TypeScript API, the list might be:</p>
+  <ul>
+    <li>Routes live in <code>src/routes/</code>, one file per resource, registered in <code>src/routes/index.ts</code>.</li>
+    <li>Validation uses a zod schema; failures return 422 with a fixed error shape.</li>
+    <li>Every route uses <code>requireAuth</code>; ownership checks happen in the service, not the route.</li>
+    <li>Business logic lives in <code>src/services/</code>; routes stay thin.</li>
+    <li>Every endpoint gets a supertest file covering 401, 422 and the happy path.</li>
+  </ul>
+  <p>That list is the skill. Everything else (how to write TypeScript, what REST is) Claude already knows. If you work in Laravel, the same exercise gives you: Form Request, Policy, controller method, API Resource, route in <code>routes/api.php</code>, feature test. The structure below works the same way.</p>
+
+  <h2>Build the skill folder</h2>
+  <pre data-label="layout"><code class="language-bash">.claude/skills/new-endpoint/
+├── SKILL.md
+└── templates/
+    ├── route.ts
+    └── route.test.ts</code></pre>
+  <pre data-label=".claude/skills/new-endpoint/SKILL.md"><code class="language-markdown">---
+name: new-endpoint
+description: Scaffolds a new REST API endpoint with zod validation, auth, a service function and supertest tests, following our templates. Use when the user asks to add or create an endpoint, route, API or handler.
+argument-hint: [resource] [method]
+arguments: [resource, method]
+allowed-tools: Bash(npm run test *) Bash(npm run typecheck)
+---
+
+Create an endpoint for resource "$resource" with HTTP method "$method".
+If either is blank, take it from the user's request; if still unclear, ask.
+
+1. Read `${CLAUDE_SKILL_DIR}/templates/route.ts` and
+   `${CLAUDE_SKILL_DIR}/templates/route.test.ts`. Follow their structure exactly.
+2. Read one existing file in src/routes/ and its service to match naming.
+3. Create or extend:
+   - src/routes/&lt;resource&gt;.ts (route, zod schema, requireAuth)
+   - src/services/&lt;resource&gt;.service.ts (logic and ownership checks)
+   - src/routes/&lt;resource&gt;.test.ts (401, 422, happy path, plus any edge case)
+4. Register the router in src/routes/index.ts if it is new.
+5. Run `npm run typecheck` and `npm run test -- &lt;resource&gt;`. Fix failures.
+6. Finish with: files changed, the request/response shape, and test results.
+
+Rules: never put database calls in the route file. Validation errors are
+422 with { error: "validation_failed", details }. Never skip the 401 test.</code></pre>
+  <pre data-label=".claude/skills/new-endpoint/templates/route.ts"><code class="language-typescript">import { Router } from "express";
+import { z } from "zod";
+import { requireAuth } from "../middleware/auth";
+import * as service from "../services/__resource__.service";
+
+const router = Router();
+
+const createSchema = z.object({
+  // fields for __resource__
+});
+
+router.post("/", requireAuth, async (req, res, next) =&gt; {
+  const parsed = createSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res
+      .status(422)
+      .json({ error: "validation_failed", details: parsed.error.flatten() });
+  }
+  try {
+    const item = await service.create(req.user.id, parsed.data);
+    return res.status(201).json({ data: item });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+export default router;</code></pre>
+  <pre data-label=".claude/skills/new-endpoint/templates/route.test.ts"><code class="language-typescript">import request from "supertest";
+import { describe, it, expect } from "vitest";
+import { app } from "../app";
+import { authHeaderFor, createUser } from "../test/helpers";
+
+describe("POST /api/__resources__", () =&gt; {
+  it("returns 401 without a session", async () =&gt; {
+    const res = await request(app).post("/api/__resources__").send({});
+    expect(res.status).toBe(401);
+  });
+
+  it("returns 422 for invalid input", async () =&gt; {
+    const user = await createUser();
+    const res = await request(app)
+      .post("/api/__resources__")
+      .set(authHeaderFor(user))
+      .send({});
+    expect(res.status).toBe(422);
+    expect(res.body.error).toBe("validation_failed");
+  });
+
+  it("creates the resource", async () =&gt; {
+    // arrange valid input, assert 201 and the response shape
+  });
+});</code></pre>
+  <p>Adapt the templates to your real helpers and paths; a template that references files you don't have teaches Claude the wrong thing. Notice the design choices. The templates sit in supporting files, so they load only when the skill runs. <code>${CLAUDE_SKILL_DIR}</code> makes the paths work wherever the skill is installed. <code>allowed-tools</code> lets Claude run the typecheck and the endpoint's tests without prompting, and nothing broader.</p>
+
+  <h2>Test that it triggers, then tune the description</h2>
+  <p>A skill that never fires is dead weight; one that fires on everything is worse. Test both directions in fresh sessions (<code>/clear</code> between prompts) so earlier turns don't influence the choice:</p>
+  <table>
+    <thead><tr><th>Prompt</th><th>Should it trigger?</th></tr></thead>
+    <tbody>
+      <tr><td>"Add an endpoint to create invoices"</td><td>Yes</td></tr>
+      <tr><td>"We need a POST route for comments"</td><td>Yes</td></tr>
+      <tr><td>"Expose the team list over the API"</td><td>Yes (harder: no "endpoint" or "route")</td></tr>
+      <tr><td>"Fix the 500 error in the invoices endpoint"</td><td>No: that is a bug fix, not scaffolding</td></tr>
+      <tr><td>"Rename the README section on setup"</td><td>No</td></tr>
+    </tbody>
+  </table>
+  <p>To see whether the skill ran, watch the transcript (<code>Ctrl+O</code> shows tool detail), or simply ask afterwards, <code>did you use any skills for that?</code> Over a few days, <code>/skill-doctor</code> shows how often each skill is actually used. Also test the explicit form: <code>/new-endpoint invoices POST</code>.</p>
+  <p>When results are off, change the description, not the body: the body isn't loaded until after the decision is made. Typical fixes:</p>
+  <div class="cmp"><div><p>Misses "expose the team list over the API": the description only says "endpoint".</p></div><div class="good"><p>Add the words people use: "Use when the user asks to add or create an endpoint, route, API or handler, or to expose data over the API."</p></div></div>
+  <div class="cmp"><div><p>Fires on "fix the 500 error in the invoices endpoint" and starts scaffolding.</p></div><div class="good"><p>Narrow the verbs: "Scaffolds a <em>new</em> endpoint... Not for fixing or changing existing endpoints."</p></div></div>
+  <p>Use <code>when_to_use</code> if the trigger text gets long, and remember the 1,536-character combined limit. Rerun the whole prompt table after each change; fixing one miss can create another.</p>
+  <div class="tip"><p>Once the skill triggers reliably, check its output, not just its triggering. Run it three times on different resources. If Claude keeps deviating from the template in the same way, the template or rules are unclear; fix those, not the description.</p></div>
+
+  <h2>Share it through the repo</h2>
+  <p>A project skill is shared the same way as code:</p>
+  <ol class="steps">
+    <li><b>Commit it</b><code>git add .claude/skills/new-endpoint</code> and open a pull request. Reviewers should read <code>SKILL.md</code> and the templates like any other code, because they change what every teammate's Claude produces.</li>
+    <li><b>Teammates pull</b>The skill is available in their next session. In a session that was already open, <code>/reload-skills</code> picks it up.</li>
+    <li><b>Watch for shadowing</b>If a teammate has a personal skill named <code>new-endpoint</code> in <code>~/.claude/skills/</code>, theirs wins over the project's. Ask people to rename personal experiments.</li>
+    <li><b>Maintain it</b>When the codebase changes (new auth middleware, a different test helper), update the templates in the same pull request. A stale skill confidently produces stale code.</li>
+  </ol>
+  <p>If several repos need the same skill, a plugin with a team marketplace is the better vehicle; <a href="#m10-4">lesson 10.4</a> shows how. And a mention in CLAUDE.md is unnecessary: the description already tells Claude when to use the skill.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Write your list of "things a new teammate gets wrong in their first endpoint" for your practice repo (Express, Next.js route handlers, Laravel or another stack).</li>
+    <li>Create <code>.claude/skills/new-endpoint/</code> with a <code>SKILL.md</code> and at least one template based on a real, good endpoint from your codebase.</li>
+    <li>Run the five-prompt trigger table in fresh sessions. Record which prompts trigger it.</li>
+    <li>Adjust the description to fix one miss or false trigger, and rerun the table.</li>
+    <li>Run <code>/new-endpoint &lt;resource&gt; &lt;method&gt;</code>, review the generated files against your list, then commit the skill on a branch.</li>
+  </ol><p>What to notice: the description controlled when the skill ran, the templates controlled what it produced, and you tuned the two separately.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Start from what a new teammate gets wrong; that list is the skill's content.</li>
+    <li>Put templates in supporting files and reference them with <code>${CLAUDE_SKILL_DIR}</code>.</li>
+    <li>Scope <code>allowed-tools</code> to the exact verification commands the skill needs.</li>
+    <li>Test triggering with prompts that should and shouldn't match, in fresh sessions; fix misses in the description.</li>
+    <li>Share project skills by committing <code>.claude/skills/</code>; review and maintain them like code.</li>
+  </ul>
+  <details class="quiz"><summary>Your skill triggers correctly but the generated tests never include the 401 case. Should you change the description?</summary><p>No. The description only controls whether the skill is chosen, and that part works. The problem is in what the skill tells Claude to do: make the 401 test explicit in the template and the rules, then test the output again.</p></details>
+  <details class="quiz"><summary>Why test trigger prompts in fresh sessions instead of one after another in the same session?</summary><p>Earlier turns influence later ones. Once the skill has run, or the conversation is already about endpoints, Claude is more likely to pick it again. Fresh sessions show how the description performs on its own, which is how teammates will meet it.</p></details>
+  </div>
+</section>

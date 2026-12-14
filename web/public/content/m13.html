@@ -1,0 +1,404 @@
+<section id="m13-1">
+  <p class="lead">Once you trust Claude to work for ten or twenty minutes without help, you'll notice that most of that time you're just waiting. This lesson covers when running several agents at once pays off, which work splits cleanly and which doesn't, and why your own attention, not the machine, sets the limit.</p>
+
+  <h2>Waiting on an agent is idle time</h2>
+  <p>Watch yourself during a typical task. You write a prompt, Claude explores, edits, runs the tests, fixes a failure and runs them again. For much of that time you have nothing to decide. Some people watch the transcript scroll by, and some switch to email. Either way, your most expensive resource, an engineer who knows the codebase, is waiting on an agent.</p>
+  <p>Parallel development fills that time with other agent work. While one session builds the CSV export, a second fixes the invoice rounding bug and a third investigates why the nightly job is slow. You move between them at decision points: approving a plan, answering a question, reviewing a diff. The agents do the typing and you do the deciding, in rotation.</p>
+  <p>The catch is that several agents in one working directory will collide. They edit the same files, run conflicting migrations and stop each other's dev servers. The rest of this module is about isolation (<a href="#m13-2">worktrees</a>), orchestration (<a href="#m13-3">running sessions</a>) and integration (<a href="#m13-4">merging the results</a>). First, decide what's worth splitting up.</p>
+
+  <h2>What splits cleanly and what doesn't</h2>
+  <p>Good parallel tasks are independent: you could merge them in any order without either one needing to know about the other.</p>
+  <table>
+    <thead><tr><th>Parallelizes well</th><th>Parallelizes badly</th></tr></thead>
+    <tbody>
+      <tr><td>Features in different areas (billing page and admin audit log)</td><td>Two features that both edit the same central file (a router, a big service class)</td></tr>
+      <tr><td>Unrelated bug fixes, each with its own failing test</td><td>Changes that each add a database migration to the same tables</td></tr>
+      <tr><td>Explorations and spikes: "try approach A" and "try approach B" in separate branches</td><td>A refactor of shared code alongside features that use that code</td></tr>
+      <tr><td>Read-only work: code review, investigating a bug, writing a report</td><td>Dependency upgrades next to anything else (lockfile conflicts)</td></tr>
+      <tr><td>Test backfill for different modules</td><td>Step B that needs step A's design decisions</td></tr>
+    </tbody>
+  </table>
+  <p>A useful check: list the files each task is likely to touch. If two lists overlap heavily, run those tasks one after another. A little overlap, like two lines in a routes file, is fine, because that conflict takes thirty seconds to resolve at merge time. Two branches that both restructure the same service class are a different matter.</p>
+  <p>Shared state outside the code matters as much as shared files. Two branches running migrations against the same local database will break each other even if they never touch the same source file. <a href="#m13-2">Lesson 13.2</a> covers how to separate databases and ports.</p>
+
+  <h2>Your attention is the real bottleneck</h2>
+  <p>Your laptop can run a dozen sessions, and Claude Code lets many subagents run at once. Neither of those is the limit. The limit is how many streams of work you can keep in your head well enough to make good decisions about them.</p>
+  <p>Each session needs you at a few points: a clear task at the start, answers when it gets stuck, and a real review at the end. If you run more sessions than you can review properly, you'll start approving diffs you didn't read, and the time you saved comes back later as bugs. Some rules of thumb:</p>
+  <ul>
+    <li><b>Start with two, grow to three or four.</b> One substantial task plus one small or read-only one is a good first setup.</li>
+    <li><b>Front-load the thinking.</b> A session with a precise brief needs far less of your attention than one you're figuring out as it goes. A reviewed spec from <a href="#m11-3">lesson 11.3</a> is about the best brief there is: you can hand <code>/openspec-apply-change</code> to a session and walk away.</li>
+    <li><b>Mix the kinds of work.</b> One feature that needs design judgment, one well-specified fix, one exploration. Three features that all need design judgment will keep you busy every minute.</li>
+    <li><b>Batch your check-ins.</b> Visit each session at its decision points rather than reacting to every update. Agent view (<a href="#m13-3">lesson 13.3</a>) shows you which sessions are blocked on you.</li>
+  </ul>
+  <div class="warn"><p>Each parallel session uses your plan's quota on its own. Three sessions use roughly three times the tokens, so you'll hit usage limits sooner. Check <code>/usage</code> when you start running sessions in parallel.</p></div>
+
+  <h2>What parallel work does not fix</h2>
+  <p>Parallelism multiplies output, including bad output. If your single-session workflow produces code you have to rework, three sessions produce three times the rework. Get the loop from <a href="#m4-2">module 4</a> working first: explore, plan, build, verify, with tests Claude can run. A good <a href="#m5-1">CLAUDE.md</a> and solid <a href="#m6-2">permission rules</a> matter more here than anywhere, because you won't be watching every step.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Open your backlog or issue tracker and pick the next six to eight tasks.</li>
+    <li>For each one, ask Claude in plan mode: <code>List the files and database tables you'd expect to change for this task: &lt;paste task&gt;. Don't edit anything.</code></li>
+    <li>Group the tasks into "can run together" and "must run in sequence" based on overlapping files, tables and dependencies.</li>
+    <li>Pick the two or three you'd run in parallel tomorrow morning and write a one-paragraph brief for each.</li>
+  </ol><p>What to notice: how many tasks you could run in parallel once you checked, and how long the briefs took. That writing time is the attention cost of parallel work, paid up front.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Time spent watching an agent work is time you could spend directing another one.</li>
+    <li>Parallelize independent work: separate features, unrelated fixes, explorations, read-only review.</li>
+    <li>Don't parallelize tasks that share files, migrations, lockfiles or design decisions.</li>
+    <li>Your review capacity is the limit. Start with two sessions and write precise briefs.</li>
+    <li>Each session uses quota separately, and parallelism multiplies bad output as readily as good output.</li>
+  </ul>
+  <details class="quiz"><summary>Two tasks touch completely different source files, but both add a column to the <code>orders</code> table. Should they run in parallel?</summary><p>Probably not, or only with care. They share a database table and both create migrations, so they can conflict in migration ordering and in local database state even though the source files don't overlap. Run them in sequence, or give each worktree its own database and expect to fix the migration order at merge time.</p></details>
+  <details class="quiz"><summary>Why is "run five sessions" usually worse than "run three" even if your machine and plan can handle five?</summary><p>Because each session needs your judgment at the start, when it gets stuck, and in review. Past the number you can review properly, you start skimming diffs, which turns saved time into defects. The constraint is attention, not compute.</p></details>
+  </div>
+</section>
+
+<section id="m13-2">
+  <p class="lead">Git worktrees give each agent its own checkout of the same repository, so parallel sessions don't overwrite each other's files. This lesson covers the plain git commands, Claude Code's built-in <code>--worktree</code> support, and the setup problems that catch everyone the first time.</p>
+
+  <h2>One repository, several working directories</h2>
+  <p>A worktree is an extra working directory attached to your existing repo. Each one has its own checked-out branch, its own files on disk and its own index, but they all share a single <code>.git</code>: the same history, branches, remotes and config. It's lighter than cloning the repo again, and a commit made in one worktree is immediately visible from the others.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 282" role="img" aria-labelledby="fig-m13-2-t">
+      <title id="fig-m13-2-t">Git worktrees: three working directories, each with its own branch and files, all attached to one shared .git</title>
+      <defs><marker id="arr-m13-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="20" width="200" height="92" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="112" y="46.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Main checkout</text>
+      <text x="112" y="66.0" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">your current branch</text>
+      <text x="112" y="86.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">own files and index</text>
+      <rect x="240" y="20" width="200" height="92" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340" y="46.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">../acme-auth</text>
+      <text x="340" y="66.0" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">branch feat/auth</text>
+      <text x="340" y="86.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">own files and index</text>
+      <rect x="468" y="20" width="200" height="92" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="568" y="46.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">../acme-billing</text>
+      <text x="568" y="66.0" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">branch feat/billing</text>
+      <text x="568" y="86.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">own files and index</text>
+      <line x1="112" y1="114" x2="220" y2="168" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <line x1="340" y1="114" x2="340" y2="168" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <line x1="568" y1="114" x2="460" y2="168" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <rect x="120" y="170" width="440" height="64" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="340" y="192.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">One shared .git</text>
+      <text x="340" y="212.0" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">history, branches, remotes, config</text>
+      <text x="340" y="260" font-size="13" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Each branch: one worktree at a time</text>
+    </svg>
+    <figcaption>Each worktree is a separate folder with its own branch and files, but they all share one .git, so a commit made in one is visible from the others.</figcaption>
+  </figure>
+  <p>The repo needs at least one commit. From your main checkout:</p>
+  <pre data-label="Create worktrees"><code class="language-bash"># new branch from your current HEAD
+git worktree add ../acme-auth -b feat/auth
+
+# new branch from a specific base
+git worktree add ../acme-billing -b feat/billing origin/main
+
+# check out an existing branch
+git worktree add ../acme-fix fix-issue-456
+
+git worktree list</code></pre>
+  <p>Each path now holds a full checkout. <code>cd ../acme-auth &amp;&amp; claude</code> starts a session that sees only that branch's files. Putting worktrees next to the repo (<code>../acme-*</code>) keeps them out of your project tree and out of editor search results.</p>
+  <p>One rule surprises people: <b>a branch can be checked out in only one worktree at a time.</b> Git refuses a second checkout of <code>feat/auth</code> unless you force it. That's a useful guard, because it means each agent always gets its own branch.</p>
+
+  <h3>Cleaning up</h3>
+  <pre data-label="Remove and prune"><code class="language-bash">git worktree remove ../acme-auth    # refuses if there are uncommitted changes
+git branch -d feat/auth             # after the branch is merged
+
+# if you deleted a worktree folder by hand instead:
+git worktree prune -n               # dry run: list stale entries
+git worktree prune</code></pre>
+  <p><code>remove</code> refuses to delete a worktree with uncommitted changes. <code>-f</code> overrides that, so use it only after you've checked there's nothing worth keeping. A locked worktree (Claude Code locks the ones it creates for agents) needs <code>git worktree unlock &lt;path&gt;</code> first.</p>
+  <div class="note"><p>Because <code>.git</code> is shared, some actions affect every worktree: deleting a branch, running <code>git gc</code>, changing a hook or config. Stashes are shared too. Treat the repository as shared even though each working directory is separate.</p></div>
+
+  <h2>Claude Code's built-in worktrees</h2>
+  <p>You can do all of this with plain git, but Claude Code can create the worktree for you:</p>
+  <pre data-label="Built-in worktrees"><code class="language-bash">claude --worktree csv-export     # or: claude -w csv-export
+claude -w                        # Claude picks a name, e.g. bright-running-fox
+claude --worktree "#1234"        # start from pull request #1234</code></pre>
+  <p><code>claude -w csv-export</code> creates <code>.claude/worktrees/csv-export/</code> at the repo root on a new branch named <code>worktree-csv-export</code>, and starts the session inside it. Add <code>.claude/worktrees/</code> to your <code>.gitignore</code> once, so the worktrees don't show up as untracked files in your main checkout.</p>
+  <p>Two details matter:</p>
+  <ul>
+    <li><b>Where it branches from.</b> By default (<code>worktree.baseRef</code> set to <code>"fresh"</code>), the new branch starts from the remote's default branch, not from whatever you have checked out. Set it to <code>"head"</code> in <a href="#m6-1">settings</a> to branch from your current HEAD, including unpushed commits.</li>
+    <li><b>What happens on exit.</b> If the worktree is clean, Claude removes it. If it contains work, Claude asks whether to keep it or remove it. Abandoned worktrees with no work are also cleaned up automatically after <code>cleanupPeriodDays</code>.</li>
+  </ul>
+  <p>Inside an isolated session, Claude Code blocks Edit and Write calls aimed at the main checkout, as well as git commands redirected there. That keeps a confused agent from editing the wrong copy. It isn't a security boundary, though: a shell command such as <code>cp</code> or a script can still write anywhere your user can. For real containment, use <a href="#m6-3">sandboxing</a>.</p>
+  <p>You can also start in your normal checkout and say "work in a worktree" partway through. Claude moves the session into one with its <code>EnterWorktree</code> tool.</p>
+
+  <h2>.worktreeinclude: bring the files git doesn't track</h2>
+  <p>A new worktree contains tracked files only. Your <code>.env</code>, local certificates and other gitignored config are missing, so the app won't boot. Claude Code reads a <code>.worktreeinclude</code> file at the repo root, written in gitignore syntax, and copies matching gitignored files into each new worktree:</p>
+  <pre data-label=".worktreeinclude"><code class="language-bash">.env
+.env.local
+config/secrets.json</code></pre>
+  <p>Only files that are gitignored <em>and</em> match a pattern are copied. Commit <code>.worktreeinclude</code> so the whole team gets the same behaviour. Other tools read the same file too: Conductor uses this format.</p>
+  <div class="warn"><p>When Claude decides whether a worktree is clean on exit, it ignores gitignored files. If you edited <code>.env</code> inside a worktree, that edit isn't counted as work, and it disappears when the worktree is removed. Make secret and config changes in the main checkout, never only in a worktree.</p></div>
+
+  <h2>The pitfalls, and how to handle each</h2>
+  <table>
+    <thead><tr><th>Problem</th><th>Why it happens</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Dependencies missing</td><td><code>node_modules/</code>, <code>vendor/</code> and virtualenvs are gitignored and per-directory</td><td>Install in each worktree: <code>npm ci</code>, <code>pnpm install</code>, <code>composer install</code>, <code>uv sync</code>. Don't copy dependency folders</td></tr>
+      <tr><td>App won't start</td><td><code>.env</code> is gitignored</td><td><code>.worktreeinclude</code>, or <code>cp ../acme/.env .env</code> in a setup script</td></tr>
+      <tr><td>"Port already in use"</td><td>Every worktree's dev server wants :3000 or :8000</td><td>A port per worktree: <code>PORT=3001 npm run dev</code>, <code>php artisan serve --port=8001</code></td></tr>
+      <tr><td>Migrations break the other branch</td><td>All worktrees point at one local database</td><td>One database per worktree (<code>DATABASE_URL=…/acme_auth</code>), SQLite files per worktree, or <code>docker compose -p acme-auth up</code></td></tr>
+      <tr><td>Lockfile conflicts at merge</td><td>Two branches each changed <code>package-lock.json</code> or <code>composer.lock</code></td><td>Keep dependency changes in one branch. When lockfiles conflict, regenerate them rather than merging by hand</td></tr>
+    </tbody>
+  </table>
+  <p>Installing in every worktree costs disk space and a minute or two. pnpm's shared store makes repeat installs cheaper. Most teams end up with a short setup script that every new worktree runs:</p>
+  <pre data-label="script/worktree-setup.sh (Laravel example)"><code class="language-bash">#!/usr/bin/env bash
+set -euo pipefail
+name=$(basename "$PWD")
+composer install --quiet
+npm ci --silent
+# .env was copied by .worktreeinclude; give this worktree its own DB
+sed -i "s/^DB_DATABASE=.*/DB_DATABASE=acme_${name//-/_}/" .env
+php artisan migrate --seed</code></pre>
+  <p>Mention the script in your <a href="#m5-3">CLAUDE.md</a> ("in a new worktree, run <code>script/worktree-setup.sh</code> first") and Claude will run it at the start of each isolated session. One more shared-state detail: "don't ask again" permission approvals you grant inside a worktree are saved to the main checkout's <code>.claude/settings.local.json</code> and apply to every worktree.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, run <code>git worktree add ../practice-wt -b try/worktree</code>, then <code>git worktree list</code>.</li>
+    <li><code>cd ../practice-wt</code> and try to start the app. Note everything that's missing.</li>
+    <li>Back in the main checkout, add <code>.claude/worktrees/</code> to <code>.gitignore</code> and create a <code>.worktreeinclude</code> listing your env files.</li>
+    <li>Run <code>claude -w try-builtin</code>, install dependencies, start the dev server on a different port, and confirm both checkouts run side by side.</li>
+    <li>Exit the session, then remove the manual worktree with <code>git worktree remove ../practice-wt</code> and <code>git branch -D try/worktree</code>.</li>
+  </ol><p>What to notice: the list from step 2. That list is your setup script.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Worktrees are separate working directories sharing one <code>.git</code>, and each branch can be checked out in only one of them.</li>
+    <li><code>git worktree add</code>, <code>list</code>, <code>remove</code> and <code>prune</code> cover the whole lifecycle.</li>
+    <li><code>claude -w &lt;name&gt;</code> creates <code>.claude/worktrees/&lt;name&gt;/</code> on branch <code>worktree-&lt;name&gt;</code>, branching from the remote default branch by default.</li>
+    <li><code>.worktreeinclude</code> copies gitignored files like <code>.env</code>. Never keep secret edits only in a worktree.</li>
+    <li>Give each worktree its own dependencies, port and database.</li>
+  </ul>
+  <details class="quiz"><summary>You start <code>claude -w hotfix</code> expecting it to include your three unpushed local commits, but they're missing. Why?</summary><p>By default, <code>worktree.baseRef</code> is <code>"fresh"</code>, so the worktree branches from the remote's default branch, not your current HEAD. Push the commits first, or set <code>worktree.baseRef</code> to <code>"head"</code>.</p></details>
+  <details class="quiz"><summary>Two worktrees run tests fine on their own, but when both run at once, one fails with missing tables. What's the likely cause?</summary><p>They share a local database, and one branch's migrations or test setup (refreshing or rolling back the schema) is changing the database under the other. Give each worktree its own database or schema, or its own Docker Compose project.</p></details>
+  </div>
+</section>
+
+<section id="m13-3">
+  <p class="lead">With isolation sorted, this lesson covers the ways to actually run several Claude sessions at once: terminal tabs and tmux, Claude Code's background sessions and agent view, cloud sessions, worktree-isolated subagents, and desktop tools. It ends with a concrete morning routine for three tasks in parallel.</p>
+
+  <h2>Option 1: one terminal per worktree</h2>
+  <p>The simplest setup works on any OS and with any agent: a terminal tab or tmux window per worktree, each running its own <code>claude</code>. If you already use tmux, a session with one window per task is easy to script:</p>
+  <pre data-label="Three agents in tmux"><code class="language-bash">git worktree add ../acme-export -b feat/csv-export origin/main
+git worktree add ../acme-rounding -b fix/invoice-rounding origin/main
+
+tmux new-session -d -s agents -n export   -c ../acme-export   'claude -n csv-export'
+tmux new-window      -t agents -n rounding -c ../acme-rounding 'claude -n invoice-rounding'
+tmux new-window      -t agents -n main     -c .                'claude -n review'
+tmux attach -t agents</code></pre>
+  <p>This tmux layout is just one way to do it, and you can arrange windows however you like. Using <code>claude -w</code> instead of <code>git worktree add</code> works just as well. Naming each session with <code>-n</code> makes them easy to find later in <code>/resume</code>, where <code>Ctrl+W</code> lists sessions across all worktrees. One tmux detail: <code>Ctrl+B</code> (send a command to the background) needs two presses inside tmux, because tmux uses it as its own prefix by default.</p>
+  <p>The downside is that you have to check each window yourself to see who needs you.</p>
+
+  <h2>Option 2: background sessions and agent view</h2>
+  <p>Claude Code can run sessions in the background and show all of them on one screen. This is a research preview, so expect details to change.</p>
+  <pre data-label="Background sessions"><code class="language-bash">claude --bg --name invoice-rounding "Fix the rounding bug in issue #482. Write a failing test first."
+claude agents                        # one screen: dispatch, watch, attach
+claude attach invoice-rounding       # jump into it
+claude logs invoice-rounding         # read output without attaching
+claude stop invoice-rounding         # stop it
+claude rm invoice-rounding           # delete it when you're done</code></pre>
+  <p>What makes this work for parallel development is that each background session moves into its own worktree under <code>.claude/worktrees/</code> before it edits anything, so you get isolation without setting it up yourself. In agent view, each session shows a state: <code>working</code>, <code>blocked</code>, <code>done</code>, <code>failed</code> or <code>stopped</code>. <code>blocked</code> is the one to watch, because it means a session is waiting for you. Use the arrow keys to move between sessions, Enter to attach, Space to peek, Ctrl+T to pin and <code>?</code> for the rest.</p>
+  <p>You can also move a session you're already in to the background with <code>/bg</code> (or the left arrow on an empty prompt), and start a new one in its place.</p>
+  <p>When a background session finishes and the repo has a remote, it commits and pushes its branch, and it may open a draft pull request. It never pushes to <code>main</code> or <code>master</code>, never force-pushes and never merges. Merging stays your job. Idle sessions you're not attached to stop after about an hour unless pinned. <code>--bg</code> can't be combined with <code>-p</code>; for unattended scripted runs see <a href="#m12-1">lesson 12.1</a>.</p>
+
+  <h2>Option 3: cloud sessions</h2>
+  <p>Cloud sessions run on Anthropic-managed VMs, so they keep going after you close your laptop and don't use your machine's CPU, ports or database. They need a Pro, Max, Ultra, Team or Enterprise seat with Claude Code, plus GitHub access through the GitHub App or <code>/web-setup</code>.</p>
+  <pre data-label="Cloud sessions"><code class="language-bash">claude --cloud "Investigate why the nightly report job takes 40 minutes. Write findings to docs/perf-nightly.md; don't change job code."
+claude --teleport                    # later: pick a cloud session and pull it into this checkout</code></pre>
+  <p>You can also start and check on them from claude.ai/code or the mobile app. Run <code>--teleport</code> (or <code>/teleport</code> in a session) from a checkout of the same repo, not a fork. Keep in mind that the cloud VM doesn't have your local setup. Plugins installed at user or local scope aren't available there, and your local hooks don't run. Anything the session needs should be committed to the repo.</p>
+  <p>Cloud sessions are a good fit for long investigations, tasks you want to keep running overnight, and work you start from your phone.</p>
+
+  <h2>Other options: subagents and desktop apps</h2>
+  <h3>Subagents in their own worktrees</h3>
+  <p>Inside a single session, Claude can delegate to <a href="#m7-1">subagents</a>, which run in the background by default. To give each one its own checkout, add <code>isolation: worktree</code> to the agent's frontmatter (<a href="#m7-3">lesson 7.3</a>), or just ask Claude to "use worktrees for your agents". A clean subagent worktree is removed when the subagent finishes. This works best for fanning out mechanical work that one session coordinates, such as "add tests for these four modules". It's less suited to independent features you want to review as separate pull requests.</p>
+
+  <h3>Desktop apps, and a note for Linux users</h3>
+  <p><b>Conductor</b> (conductor.build) is a desktop app for running Claude Code, Codex, Cursor and other agents in parallel workspaces. Each workspace is a git worktree with its own branch, terminal and diff view, and the app has setup scripts, a per-workspace port range (<code>CONDUCTOR_PORT</code>) and a create-PR, merge, archive flow. It reads the same <code>.worktreeinclude</code> file as Claude Code. Its docs describe workspace isolation as development isolation, not a security boundary. Conductor was built by Melty Labs and is now part of Meta. Its announcement originally said Conductor Cloud would shut down, but that line has since been replaced with a statement that development continues. Its FAQ says the app is free for now. <b>It is macOS-only:</b> its install docs say it is not yet available for Windows or Linux.</p>
+  <p>The <b>Claude desktop app</b> can also run parallel sessions in their own worktrees. Its Linux version is in beta.</p>
+  <div class="tip"><p>On Linux, you don't need any of these. <code>claude -w</code>, background sessions with <code>claude agents</code>, cloud sessions and tmux cover everything this module teaches, and they're the options this course assumes.</p></div>
+
+  <h2>A morning routine: three tasks in parallel</h2>
+  <p>Here is a realistic start to the day on a Laravel app, using what you planned in the <a href="#m13-1">lesson 13.1</a> exercise: a feature with a reviewed spec, a well-understood bug and an open-ended investigation.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 252" role="img" aria-labelledby="fig-m13-3-t">
+      <title id="fig-m13-3-t">Morning timeline: a background bug fix from 8:45, a cloud investigation from 8:50, and the csv-export feature in the foreground from 8:55, with check-ins at 9:30, late morning and before lunch</title>
+      <defs><marker id="arr-m13-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <text x="200" y="22" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">8:45</text>
+      <line x1="200" y1="34" x2="200" y2="194" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="270" y="22" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">8:50</text>
+      <line x1="270" y1="34" x2="270" y2="194" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="340" y="22" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">8:55</text>
+      <line x1="340" y1="34" x2="340" y2="194" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="440" y="22" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">9:30</text>
+      <line x1="440" y1="34" x2="440" y2="194" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="530" y="22" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Late morning</text>
+      <line x1="530" y1="34" x2="530" y2="194" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="628" y="22" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Before lunch</text>
+      <line x1="628" y1="34" x2="628" y2="194" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="12" y="54" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="start" dominant-baseline="middle">invoice-rounding</text>
+      <text x="12" y="72" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">background (--bg)</text>
+      <rect x="200" y="48" width="240" height="30" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="320.0" y="63" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">fix #482, test first</text>
+      <text x="12" y="106" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="start" dominant-baseline="middle">investigation</text>
+      <text x="12" y="124" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">cloud (--cloud)</text>
+      <rect x="270" y="100" width="260" height="30" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="400.0" y="115" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">profile nightly job</text>
+      <text x="12" y="158" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="start" dominant-baseline="middle">csv-export</text>
+      <text x="12" y="176" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">foreground (-w)</text>
+      <rect x="340" y="152" width="260" height="30" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="470.0" y="167" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">apply add-csv-export</text>
+      <text x="12" y="212" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="start" dominant-baseline="middle">You</text>
+      <text x="12" y="230" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">at decision points</text>
+      <text x="200" y="214" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">dispatch</text>
+      <text x="270" y="214" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">dispatch</text>
+      <text x="340" y="214" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">start</text>
+      <text x="440" y="214" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">check in</text>
+      <text x="530" y="214" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">pull it in</text>
+      <text x="628" y="214" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">review</text>
+      <text x="628" y="230" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">and merge</text>
+    </svg>
+    <figcaption>Dispatch the self-contained tasks first, keep the foreground for the task that needs judgment, and visit the others only at set check-in points.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>8:45, dispatch the bug fix to the background</b><code>claude --bg --name invoice-rounding "Fix issue #482: invoice totals round per line instead of per invoice. Write a failing Pest test first, then fix. Run the full test suite before finishing."</code> It moves into its own worktree and starts working.</li>
+    <li><b>8:50, send the investigation to the cloud</b><code>claude --cloud "Profile the nightly ReportBuilder job and write findings with evidence to docs/perf-nightly.md. No code changes."</code> It needs nothing from your machine.</li>
+    <li><b>8:55, start the feature in the foreground</b><code>claude -w csv-export</code>, run <code>script/worktree-setup.sh</code>, then <code>/openspec-apply-change add-csv-export</code>. This is the task that gets your attention. Answer its questions and watch the first few tasks.</li>
+    <li><b>9:30, check in</b>Open <code>claude agents</code>. If <code>invoice-rounding</code> is <code>blocked</code>, attach, answer, detach. If it's <code>done</code>, read its diff now, while the feature session works on its next tasks.</li>
+    <li><b>Late morning, pull in the investigation</b>Check the cloud session from claude.ai/code. If the findings are worth acting on, <code>claude --teleport</code> brings the session into a local checkout so you can continue there.</li>
+    <li><b>Before lunch, review and merge</b>Move on to <a href="#m13-4">lesson 13.4</a>: one pull request per branch, reviewed in a sensible order.</li>
+  </ol>
+  <p>Notice the shape: you dispatched the two tasks that needed little supervision first, and gave the foreground slot to the one that needs judgment. You check in at set points rather than constantly. That's how three sessions stay manageable instead of turning into constant interruptions.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Take the two or three tasks you briefed in the lesson 13.1 exercise.</li>
+    <li>Dispatch the most self-contained one with <code>claude --bg --name &lt;name&gt; "&lt;brief&gt;"</code>.</li>
+    <li>Start the main one in the foreground with <code>claude -w &lt;name&gt;</code>.</li>
+    <li>If you have a cloud-capable plan, send a read-only investigation with <code>claude --cloud "&lt;brief&gt;"</code>. Otherwise start a third task in a tmux window.</li>
+    <li>After 20 minutes, open <code>claude agents</code>, check each session's state, and attach to anything <code>blocked</code>.</li>
+  </ol><p>What to notice: which session interrupted you most, and whether its brief was the vaguest one.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Terminal tabs or tmux with one worktree each works everywhere, but you have to check each window yourself.</li>
+    <li><code>claude --bg</code> and <code>claude agents</code> run isolated background sessions and show which ones are <code>blocked</code> on you. They push branches but never merge.</li>
+    <li><code>claude --cloud</code> runs on managed VMs, and <code>claude --teleport</code> brings a session back to your terminal.</li>
+    <li><code>isolation: worktree</code> gives subagents their own checkout for work one session coordinates.</li>
+    <li>Conductor is macOS-only. On Linux, use the built-in options.</li>
+  </ul>
+  <details class="quiz"><summary>Why dispatch the well-specified bug fix to the background and keep the feature in the foreground, rather than the other way around?</summary><p>The bug fix has a clear brief and a test that defines done, so it rarely needs you. The feature involves judgment and questions, so it gets your live attention. Putting low-supervision work in the background leaves your attention for the task that actually needs it.</p></details>
+  <details class="quiz"><summary>A cloud session fails because a formatter hook you rely on never ran. Why, and what's the fix?</summary><p>Cloud sessions run on a managed VM and ignore your local hooks, and user- or local-scope plugins aren't available there either. Anything a cloud session depends on, such as formatting config, project settings or scripts, needs to be committed to the repo, or run as a step in CI.</p></details>
+  </div>
+</section>
+
+<section id="m13-4">
+  <p class="lead">Running three agents is the easy part. The real work is turning three branches into clean, reviewed commits on <code>main</code>. This lesson covers one pull request per worktree, choosing a merge order, rebasing, resolving conflicts with Claude's help, independent review and cleaning up afterwards.</p>
+
+  <h2>One worktree, one branch, one pull request</h2>
+  <p>Keep the mapping strict: each worktree produces one branch, and each branch becomes one pull request. Small, single-purpose pull requests are easier to review, easier to revert and easier to reorder. If an agent wanders into a second concern ("I also tidied the logging setup"), split it out or revert it before opening the pull request.</p>
+  <p>Background sessions already push their branch and may open a draft pull request. For worktrees you drove yourself, ask Claude in that session:</p>
+  <pre data-label="In the worktree session"><code class="language-bash">Commit any remaining work, push this branch, and open a pull request with gh. Title it from the change; in the body, summarize behaviour changes, list tests added, and note anything a reviewer should look at closely.</code></pre>
+  <p>If the work came from an OpenSpec change, the delta spec is the best summary a reviewer can get. Link it from the pull request body (<a href="#m11-4">lesson 11.4</a>). For automated review on every pull request, see <a href="#m12-3">lesson 12.3</a>.</p>
+
+  <h2>Review and merge in a deliberate order</h2>
+  <p>Branches that started from the same <code>main</code> don't know about each other. Every merge moves <code>main</code>, and the remaining branches have to catch up. Pick the order so that catching up is cheap:</p>
+  <ol class="steps">
+    <li><b>Foundations first</b>A branch that adds a migration, shared type or utility that others might build on goes first, so later branches rebase onto it rather than reinvent it.</li>
+    <li><b>Then small and low-risk</b>The bug fix with a focused diff merges quickly and gets out of the way.</li>
+    <li><b>Large and risky last</b>The big feature rebases once onto everything else, and gets the most review time while the others are already done.</li>
+  </ol>
+  <figure class="fig">
+    <svg viewBox="0 0 680 252" role="img" aria-labelledby="fig-m13-4-t">
+      <title id="fig-m13-4-t">Merge order for parallel branches: foundations first, then small low-risk fixes, then large risky features, rebasing the remaining branches after each merge</title>
+      <defs><marker id="arr-m13-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="40" y="36" width="176" height="70" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="128" y="61.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">1  Foundations</text>
+      <text x="128" y="81.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">migration, shared type</text>
+      <line x1="128" y1="108" x2="128" y2="186" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m13-4)"/>
+      <rect x="252" y="36" width="176" height="70" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340" y="61.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">2  Small, low-risk</text>
+      <text x="340" y="81.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">focused bug fix</text>
+      <line x1="340" y1="108" x2="340" y2="186" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m13-4)"/>
+      <rect x="464" y="36" width="176" height="70" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="552" y="61.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">3  Large, risky</text>
+      <text x="552" y="81.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">big feature, last</text>
+      <line x1="552" y1="108" x2="552" y2="186" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m13-4)"/>
+      <text x="24" y="176" font-size="13" font-weight="600" fill="var(--il-ink)" text-anchor="start" dominant-baseline="middle">main</text>
+      <line x1="24" y1="196" x2="656" y2="196" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m13-4)"/>
+      <circle cx="128" cy="196" r="6" fill="var(--il-primary)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <circle cx="340" cy="196" r="6" fill="var(--il-primary)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <circle cx="552" cy="196" r="6" fill="var(--il-primary)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="234" y="222" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">rebase the rest</text>
+      <text x="446" y="222" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">rebase the rest</text>
+    </svg>
+    <figcaption>Merge foundations first and the large, risky branch last. After each merge, rebase the branches that are still waiting.</figcaption>
+  </figure>
+  <p>Review each pull request as carefully as you would a colleague's. The fact that you briefed the agent doesn't mean you know what it wrote. Read the diff, run the tests, and for anything user-facing, run the app from that worktree on its own port.</p>
+
+  <h2>Rebase each remaining branch after a merge</h2>
+  <p>After one pull request merges, bring each remaining branch up to date before its review continues:</p>
+  <pre data-label="In the remaining worktree"><code class="language-bash">git fetch origin
+git rebase origin/main
+# run the tests, then:
+git push --force-with-lease</code></pre>
+  <p><code>--force-with-lease</code> refuses to overwrite the remote branch if someone, or a background session, pushed to it since your last fetch. Use it instead of a plain <code>--force</code>. Rebasing keeps each pull request a clean set of commits on top of current <code>main</code>. If your team prefers merge commits, <code>git merge origin/main</code> works too. Just be consistent.</p>
+
+  <h3>Resolving conflicts with Claude's help</h3>
+  <p>When the rebase stops on a conflict, Claude is good at resolving it, as long as you give it the <em>intent</em> of both sides, not just the conflict markers:</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/code/acme-export · claude</span></div><div class="body"><span class="u">The rebase onto origin/main stopped with conflicts. main just gained the invoice
+rounding fix (per-invoice rounding in InvoiceTotals). This branch adds CSV export,
+which reads totals. Resolve the conflicts so export uses the new rounding.
+Explain each resolution, run the test suite, and don't continue the rebase until
+I've confirmed.</span>
+<span class="t">● Bash</span> git status
+<span class="d">  both modified: app/Services/InvoiceTotals.php</span>
+<span class="t">● Bash</span> git log origin/main -3 --oneline -- app/Services/InvoiceTotals.php
+<span class="t">● Read</span> app/Services/InvoiceTotals.php
+<span class="t">● Edit</span> app/Services/InvoiceTotals.php
+<span class="t">● Bash</span> php artisan test
+<span class="g">  Tests: 214 passed</span>
+<span class="d">Resolved 1 file. Kept main's per-invoice rounding; moved this branch's
+exportRow() to call totalFor() instead of summing line totals itself.</span></div></div>
+  <p>Read the explanation and the resolved diff before you run <code>git rebase --continue</code>. Some conflicts need a different fix:</p>
+  <ul>
+    <li><b>Lockfiles:</b> don't hand-merge <code>package-lock.json</code> or <code>composer.lock</code>. Take <code>main</code>'s version, then reinstall the packages your branch added so the tool regenerates the lockfile.</li>
+    <li><b>Migrations:</b> two branches each adding a migration may conflict on ordering or schema state. Keep <code>main</code>'s migrations as they are, and recreate or rename your branch's migration so it comes after them. Then run the migrations from a fresh database.</li>
+    <li><b>OpenSpec changes:</b> separate <code>openspec/changes/&lt;name&gt;/</code> folders rarely conflict. If both branches modified the same requirement, follow the rebase advice in <a href="#m11-4">lesson 11.4</a>.</li>
+  </ul>
+
+  <h2>Get a second opinion from a reviewer subagent</h2>
+  <p>The session that wrote the code tends to like its own work. An independent reviewer with fresh context catches more. If you built the code-reviewer subagent in <a href="#m7-4">lesson 7.4</a>, point it at each branch before you review it yourself:</p>
+  <pre data-label="Reviewing a branch"><code class="language-bash"># inside the worktree session
+@"code-reviewer (agent)" review this branch's diff against origin/main. Focus on correctness and missing tests.
+
+# or as a background session, while you review something else
+claude --agent code-reviewer --bg "Review the diff of branch feat/csv-export against origin/main and list concrete issues."</code></pre>
+  <p>Use its findings to guide your own review, not to replace it. Send the valid issues back to the session that wrote the code. It still has the context to fix them quickly.</p>
+  <div class="tip"><p>Review in the order you plan to merge. By the time you reach the big feature, <code>main</code> already contains everything else, so you review it in its final context rather than reviewing it twice.</p></div>
+
+  <h2>Clean up after every merge</h2>
+  <p>Worktrees and branches pile up quickly when you run three a day. Clean up as each pull request merges:</p>
+  <pre data-label="After a merge"><code class="language-bash">git worktree list                         # what's still around
+git worktree remove ../acme-export        # manual worktree
+git branch -d feat/csv-export             # local branch (refuses if unmerged)
+git push origin --delete feat/csv-export  # remote branch, if not auto-deleted
+claude rm invoice-rounding                # finished background session
+git worktree prune                        # stale entries from deleted folders</code></pre>
+  <p>Worktrees made with <code>claude -w</code> are removed when you exit a clean session, or after a prompt if they hold work. If an agent's worktree is locked, run <code>git worktree unlock &lt;path&gt;</code> before removing it. Before removing any worktree, check that nothing you need lives only there. Gitignored files like a tweaked <code>.env</code> don't count as work and won't be rescued. Drop the per-worktree database too, or you'll find a dozen <code>acme_*</code> databases next month.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Use two branches from the lesson 13.3 exercise, or create two small ones in separate worktrees that both edit one shared file (a routes file or config list).</li>
+    <li>Open a pull request for each. Merge the smaller one first.</li>
+    <li>In the other worktree, run <code>git fetch origin &amp;&amp; git rebase origin/main</code>. When it conflicts, give Claude the intent of both sides and ask it to resolve, explain and run the tests.</li>
+    <li>Run your reviewer subagent on the rebased branch, fix anything valid, push with <code>--force-with-lease</code> and merge.</li>
+    <li>Clean up: remove both worktrees, delete the branches, run <code>git worktree prune</code>, and check <code>git worktree list</code> shows only your main checkout.</li>
+  </ol><p>What to notice: how much better the conflict resolution was when you explained what each side was trying to do.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Map each worktree to exactly one branch and one focused pull request.</li>
+    <li>Merge foundations first, then small fixes, then large features, and rebase the rest after each merge.</li>
+    <li>Give Claude the intent of both sides when resolving conflicts. Regenerate lockfiles and reorder migrations instead of hand-merging them.</li>
+    <li>Have a fresh reviewer subagent check each branch before your own review.</li>
+    <li>Remove worktrees, branches, background sessions and per-worktree databases as each pull request merges.</li>
+  </ul>
+  <details class="quiz"><summary>Why push with <code>--force-with-lease</code> instead of <code>--force</code> after rebasing a branch a background session created?</summary><p>The background session may have pushed more commits since you last fetched. <code>--force-with-lease</code> refuses to overwrite remote commits you haven't seen, while <code>--force</code> would silently discard them.</p></details>
+  <details class="quiz"><summary>Three branches are ready: a large feature, a one-file bug fix, and a branch that adds a shared helper the feature could use. What order do you merge them in, and why?</summary><p>The shared helper first, so the feature can rebase onto it and use it instead of duplicating it. Then the bug fix, which is small and quick. The feature goes last: it rebases once onto everything, and you review it in its final context.</p></details>
+  </div>
+</section>

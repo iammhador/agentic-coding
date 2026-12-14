@@ -1,0 +1,143 @@
+{
+ "m15": {
+  "summary": "This module is a set of repeatable recipes for everyday professional work with Claude Code: getting to know an unfamiliar codebase, fixing a bug from an issue report, adding tests to untested code, refactoring at scale, upgrading dependencies, and writing PR descriptions, changelogs and docs. Each playbook follows the same shape (when to use it, the prompts, the order of steps, how to verify, what goes wrong) because the agent is fastest when the process around it keeps every claim checkable and every step easy to undo.",
+  "outcomes": [
+   "Map an unfamiliar codebase in plan mode with a guided tour, check its claims against the cited files, and save the results to CLAUDE.md or a notes file as appropriate.",
+   "Take a bug from a GitHub issue to a merged fix: read it with gh, reproduce it with a failing test, state the root cause before editing, and open a PR that links the issue.",
+   "Add characterization tests to legacy code, choose targets by risk and cost, and reject tests that only mirror the implementation.",
+   "Plan a large refactor as small, separately committed slices, choose between a codemod and agent edits, and review a big diff commit by commit.",
+   "Upgrade a framework one major version at a time from the official guide, with lockfile discipline, a full set of checks and a written rollback plan."
+  ],
+  "terms": [
+   {
+    "term": "Guided tour",
+    "def": "A trace of one real flow through the code (for example, from an HTTP route to the database and any queued jobs), told step by step with file references. Asking Claude to mark inferred steps separates what it read from what it assumed."
+   },
+   {
+    "term": "Symptom patch",
+    "def": "A change that makes a reported failure go away without fixing what caused it: clamping a value, special-casing the reported input, swallowing an exception, or adding a retry. It passes the new test and leaves the bug in place."
+   },
+   {
+    "term": "Characterization test",
+    "def": "A test that records what code does today, odd behavior included, rather than what it should do. Its job is to turn any behavior change into a failing test, which makes it the safety net to put in place before refactoring legacy code."
+   },
+   {
+    "term": "Mirror test",
+    "def": "A test that restates the implementation instead of checking its outcome, for example by mocking every collaborator and asserting the calls, or computing the expected value with the same formula. It breaks on every refactor and catches few bugs."
+   },
+   {
+    "term": "Mutation check",
+    "def": "Deliberately breaking the code under test (flipping a comparison, deleting a line) and confirming a test fails. Tools such as Stryker, Infection and mutmut automate it; doing it by hand once is a quick way to judge new tests."
+   },
+   {
+    "term": "Codemod",
+    "def": "A script that rewrites source code through its syntax tree, such as a jscodeshift, ts-morph, Rector or LibCST transform. Use one for a uniform mechanical change across many files; it is deterministic and can be re-run after a rebase."
+   },
+   {
+    "term": "Expand and contract",
+    "def": "A refactoring sequence that adds the new path first, migrates callers in batches with the build green after each, and deletes the old path only once nothing uses it."
+   },
+   {
+    "term": "Lockfile",
+    "def": "The file that records exactly which dependency versions are installed (package-lock.json, composer.lock, uv.lock). Commit it with the manifest, install from it in CI (npm ci, composer install), and never delete it to get past a resolution error."
+   }
+  ],
+  "pitfalls": [
+   {
+    "mistake": "Copying Claude's confident architecture tour straight into CLAUDE.md or team docs.",
+    "fix": "Ask for file references and inferred markers, check the claims against the cited files, and keep CLAUDE.md to commands, conventions and gotchas. Put the map in a separate notes file."
+   },
+   {
+    "mistake": "Asking Claude to fix an issue before anyone has reproduced it.",
+    "fix": "Have it write a test that fails for the reported reason first, explain the root cause as a line and a mechanism, and only then fix it without changing the test."
+   },
+   {
+    "mistake": "Giving Claude a coverage percentage as the goal when adding tests.",
+    "fix": "Use coverage to find untested branches that matter, require each test to name a bug it would catch, and break the code by hand to confirm the tests fail."
+   },
+   {
+    "mistake": "Starting parallel worktree sessions for a refactor before the shared groundwork is pushed.",
+    "fix": "Worktrees branch from the remote default branch by default. Push the groundwork commit first, or set worktree.baseRef to \"head\", and keep files every batch touches in the serial part of the plan."
+   },
+   {
+    "mistake": "Letting Claude delete the lockfile or add --force or --legacy-peer-deps to get an upgrade to install.",
+    "fix": "Write in CLAUDE.md that resolution failures must stop and be shown to you, consider an ask rule for install commands, and check the size of the lockfile diff after every upgrade."
+   }
+  ],
+  "docs": [
+   {
+    "title": "Common workflows",
+    "url": "https://code.claude.com/docs/en/common-workflows"
+   },
+   {
+    "title": "Best practices for Claude Code",
+    "url": "https://code.claude.com/docs/en/best-practices"
+   },
+   {
+    "title": "Run parallel sessions with worktrees",
+    "url": "https://code.claude.com/docs/en/worktrees"
+   },
+   {
+    "title": "Run Claude Code programmatically",
+    "url": "https://code.claude.com/docs/en/headless"
+   }
+  ],
+  "quiz": [
+   {
+    "q": "You ask for a guided tour of the checkout flow in a codebase you've just joined. The answer is clear, cites files, and marks one step as inferred. What should you do before writing it into the team's docs?",
+    "options": [
+     "Paste it into CLAUDE.md so every future session has the architecture",
+     "Ask Claude to remove the inferred step so the tour reads cleanly",
+     "Open a few cited files and run the related tests to check the claims, and list the inferred step as an open question",
+     "Re-run the same prompt and keep whichever answer is longer"
+    ],
+    "answer": 2,
+    "explain": "Fluent explanations can describe a typical app rather than this one. Checking a few claims against the files tells you how far to trust the rest, and the inferred step marks exactly where to look next. The map belongs in a notes file, not CLAUDE.md."
+   },
+   {
+    "q": "Claude's fix for a 'negative invoice total' issue adds Math.max(0, total) and the new test passes. What is the best next step?",
+    "options": [
+     "Ask which line produces the negative value and why, and fix that cause without changing the test",
+     "Accept it, since the failing test now passes",
+     "Add a second clamp in the controller as defense in depth",
+     "Delete the test, because the clamp makes it redundant"
+    ],
+    "answer": 0,
+    "explain": "A clamp is a symptom patch: it hides the wrong value without explaining it, so the cause can surface somewhere else. Asking for a line and a mechanism before editing is what separates a fix from a guess."
+   },
+   {
+    "q": "You're adding characterization tests to a legacy pricing module and Claude notices that a discount is rounded the wrong way. What should the test do?",
+    "options": [
+     "Assert the correct rounding and fix the code in the same commit",
+     "Skip that case until product decides",
+     "Mock the rounding function so the test passes either way",
+     "Assert the current, wrong result, mark it, and record it as an open question"
+    ],
+    "answer": 3,
+    "explain": "Characterization tests record today's behavior so any change shows up as a failure. Fixing the bug inside the safety net hides a behavior change; it should be a separate, deliberate commit with its own test."
+   },
+   {
+    "q": "A refactor touches 400 call sites, and almost every one needs the same import change and argument rename. Which approach is most reliable?",
+    "options": [
+     "Ask one long session to edit all 400 sites by hand",
+     "Have Claude write a codemod, try it on one directory, review that diff, then run it everywhere and let the agent fix what the type checker flags",
+     "Split the 400 sites across ten parallel worktrees with agent edits",
+     "Use find-and-replace across the repo and commit it"
+    ],
+    "answer": 1,
+    "explain": "A codemod is deterministic, you review one script instead of hundreds of edits, and it can be re-run after a rebase. The agent's judgment is best spent on the leftovers the codemod can't handle."
+   },
+   {
+    "q": "You need to move a Laravel app from version 10 to 12. Which plan best limits risk?",
+    "options": [
+     "Bump straight to 12, delete composer.lock, and fix whatever breaks",
+     "Ask Claude what changed in Laravel 12 from memory, then upgrade",
+     "Upgrade to 11 with its guide, run every check and commit, then repeat for 12, with a written rollback plan",
+     "Upgrade Laravel and refactor the services in the same PR to save a review cycle"
+    ],
+    "answer": 2,
+    "explain": "One major per step makes failures attributable and gives you a revert point. Each upgrade guide assumes the previous version, the model's memory may predate the release, and deleting the lockfile hides resolution problems."
+   }
+  ]
+ }
+}

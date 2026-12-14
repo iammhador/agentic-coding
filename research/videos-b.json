@@ -1,0 +1,224 @@
+{
+  "m8": [
+    {
+      "title": "Claude Agent Skills Explained",
+      "by": "Anthropic",
+      "url": "https://www.youtube.com/watch?v=fOxC44g8vig",
+      "year": "2025",
+      "length": "3 min",
+      "why": "A three-minute official overview of what Agent Skills are and how they differ from CLAUDE.md and MCP servers."
+    },
+    {
+      "title": "Don't Build Agents, Build Skills Instead – Barry Zhang & Mahesh Murag, Anthropic",
+      "by": "AI Engineer",
+      "url": "https://www.youtube.com/watch?v=CEvIs9y1uog",
+      "year": "2025",
+      "length": "16 min",
+      "why": "The Anthropic engineers behind Skills explain why packaging know-how as skill folders works better than building new agents."
+    },
+    {
+      "title": "Building Great Agent Skills: The Missing Manual",
+      "by": "AI Engineer",
+      "url": "https://www.youtube.com/watch?v=UNzCG3lw6O0",
+      "year": "2026",
+      "length": "21 min",
+      "why": "A practical checklist for writing good skills, covering triggers, structure and how to keep a growing skill set maintainable."
+    }
+  ],
+  "m9": [
+    {
+      "title": "Hooks in Claude Code",
+      "by": "Claude",
+      "url": "https://www.youtube.com/watch?v=IkaPHiMDazM",
+      "year": "2026",
+      "length": "3 min",
+      "why": "Anthropic's short official intro to hooks: auto-formatting after edits, blocking dangerous commands and sharing hooks with a team."
+    },
+    {
+      "title": "Claude Code - Getting Started with Hooks ",
+      "by": "Greg Baugues",
+      "url": "https://www.youtube.com/watch?v=8T0kFSseB58",
+      "year": "2025",
+      "length": "12 min",
+      "why": "A beginner-friendly build of a hook-driven soundboard that makes each hook event easy to see and remember."
+    },
+    {
+      "title": "I’m HOOKED on Claude Code Hooks: Advanced Agentic Coding",
+      "by": "IndyDevDan",
+      "url": "https://www.youtube.com/watch?v=J5B9UGTuNoM",
+      "year": "2025",
+      "length": "31 min",
+      "why": "An advanced walkthrough that uses hooks as guardrails, including blocking a destructive rm -rf, plus logging and notifications."
+    }
+  ],
+  "m10": [
+    {
+      "title": "The Model Context Protocol (MCP)",
+      "by": "Anthropic",
+      "url": "https://www.youtube.com/watch?v=CQywdSdi5iA",
+      "year": "2025",
+      "length": "20 min",
+      "why": "MCP's creators at Anthropic explain what the protocol is, its core pieces and why it was open-sourced."
+    },
+    {
+      "title": "MCP in Claude Code",
+      "by": "Claude",
+      "url": "https://www.youtube.com/watch?v=kkBFmwkDzdo",
+      "year": "2026",
+      "length": "4 min",
+      "why": "Official short guide to adding MCP servers in Claude Code, scoping them for a team and managing their context cost."
+    },
+    {
+      "title": "Let AI Explore Your Site & Write Tests with Playwright MCP!",
+      "by": "Playwright",
+      "url": "https://www.youtube.com/watch?v=IixdI2bTR1g",
+      "year": "2025",
+      "length": "5 min",
+      "why": "The Playwright team demos Playwright MCP letting an agent explore a live site and write end-to-end tests (shown in VS Code, same server Claude Code uses)."
+    },
+    {
+      "title": "Claude Code Plugins Tutorial: Install & Build Your Own",
+      "by": "Leon van Zyl",
+      "url": "https://www.youtube.com/watch?v=-KusSduAP1A",
+      "year": "2025",
+      "length": "18 min",
+      "why": "A hands-on tutorial on installing Claude Code plugins from a marketplace and building your own plugin."
+    }
+  ],
+  "m11": [
+    {
+      "title": "The ONLY guide you'll need for GitHub Spec Kit",
+      "by": "Den",
+      "url": "https://www.youtube.com/watch?v=a9eR1xsfvHg",
+      "year": "2025",
+      "length": "40 min",
+      "why": "A full Spec Kit walkthrough covering the constitution, the spec, the plan, the task breakdown and the implementation."
+    },
+    {
+      "title": "Beginner's Guide to Spec-Driven Development (SDD) With OpenSpec",
+      "by": "Philipp Lackner",
+      "url": "https://www.youtube.com/watch?v=9MImID9o8MQ",
+      "year": "2026",
+      "length": "43 min",
+      "why": "A beginner's guide to the OpenSpec workflow, applied to real website, backend and mobile app projects."
+    },
+    {
+      "title": "Spec-Driven Development: Agentic Coding at FAANG Scale and Quality — Al Harris, Amazon Kiro",
+      "by": "AI Engineer",
+      "url": "https://www.youtube.com/watch?v=HY_JyxAZsiE",
+      "year": "2026",
+      "length": "64 min",
+      "why": "The Kiro team explains its requirements, design and tasks approach to specs and how they make agent output reliable at scale."
+    },
+    {
+      "title": "The New Code — Sean Grove, OpenAI",
+      "by": "AI Engineer",
+      "url": "https://www.youtube.com/watch?v=8rABwKRsec4",
+      "year": "2025",
+      "length": "22 min",
+      "why": "A widely cited talk arguing that written specifications, not prompts or code, are becoming the main thing developers produce."
+    }
+  ],
+  "m12": [
+    {
+      "title": "Building headless automation with Claude Code | Code w/ Claude",
+      "by": "Anthropic",
+      "url": "https://www.youtube.com/watch?v=dRsjO-88nBs",
+      "year": "2025",
+      "length": "21 min",
+      "why": "An Anthropic engineer shows how to run Claude Code headlessly from scripts and CI, the basis of the GitHub Action."
+    },
+    {
+      "title": "Claude Code GitHub Action: Automated PR Reviews Setup",
+      "by": "The Gray Cat",
+      "url": "https://www.youtube.com/watch?v=R1MvBwoyHxw",
+      "year": "2025",
+      "length": "7 min",
+      "why": "A step-by-step setup of the official Claude Code GitHub Action for automated PR reviews, including troubleshooting and security tips."
+    },
+    {
+      "title": "Claude Code Review, explained",
+      "by": "Claude",
+      "url": "https://www.youtube.com/watch?v=ghg9q7ptPtg",
+      "year": "2026",
+      "length": "7 min",
+      "why": "Anthropic's Code Review team explains how they taught an agent to give trustworthy review findings, with lessons for your own setup."
+    },
+    {
+      "title": "How to Build an AI Code Review Agent - Daksh Gupta, Greptile",
+      "by": "AI Engineer",
+      "url": "https://www.youtube.com/watch?v=4UtrRVtUN_g",
+      "year": "2026",
+      "length": "18 min",
+      "why": "Greptile's co-founder covers what goes wrong when you build your own AI PR reviewer (missed bugs, cost, nitpicks) and how to fix it."
+    }
+  ],
+  "m13": [
+    {
+      "title": "I'm using claude --worktree for everything now",
+      "by": "Matt Pocock",
+      "url": "https://www.youtube.com/watch?v=yv8VZpov8bk",
+      "year": "2026",
+      "length": "8 min",
+      "why": "Matt Pocock shows his everyday use of Claude Code's built-in --worktree flag to keep parallel sessions isolated."
+    },
+    {
+      "title": "Git Worktrees Explained — Run Multiple AI Agents in Parallel (Claude Code Tutorial)",
+      "by": "bri",
+      "url": "https://www.youtube.com/watch?v=n35KalqEwJc",
+      "year": "2026",
+      "length": "20 min",
+      "why": "A clear explanation of git worktrees with a demo of several Claude Code sessions working on separate branches at once."
+    },
+    {
+      "title": "Run multiple Claude Codes easily",
+      "by": "Matt Palmer",
+      "url": "https://www.youtube.com/watch?v=UDlV5G0V0cM",
+      "year": "2026",
+      "length": "6 min",
+      "why": "A short tour of Conductor: isolated workspaces, parallel branches and merging PRs from several Claude Code agents."
+    },
+    {
+      "title": "Conductor CEO Charlie Holtz Walks Us Through His AI Coding Setup",
+      "by": "Y Combinator",
+      "url": "https://www.youtube.com/watch?v=fQmlML9Lay4",
+      "year": "2026",
+      "length": "17 min",
+      "why": "Conductor's CEO walks through his own setup for running and managing many coding agents day to day."
+    }
+  ],
+  "m14": [
+    {
+      "title": "Building a Real App with Claude Code (Start to Finish)",
+      "by": "Tech With Tim",
+      "url": "https://www.youtube.com/watch?v=misjUj4Q_ho",
+      "year": "2026",
+      "length": "23 min",
+      "why": "An experienced engineer builds a full YouTube clone with Claude Code from start to finish, showing planning and steering along the way."
+    },
+    {
+      "title": "Claude Code + GitHub WORKFLOW for Complex Apps",
+      "by": "Greg Baugues",
+      "url": "https://www.youtube.com/watch?v=FjHtZnjNEBU",
+      "year": "2025",
+      "length": "19 min",
+      "why": "A complete issue-to-PR workflow for complex apps: GitHub issues, slash-command planning, testing, the GitHub Action and worktrees."
+    },
+    {
+      "title": "Full Walkthrough: Workflow for AI Coding — Matt Pocock",
+      "by": "AI Engineer",
+      "url": "https://www.youtube.com/watch?v=-QFHIoCo-Ko",
+      "year": "2026",
+      "length": "96 min",
+      "why": "A long hands-on workshop that goes from a vague brief to a PRD, thin vertical slices and an agent shipping features with TDD."
+    },
+    {
+      "title": "Live coding session with Boris Cherny and Jarred Sumner",
+      "by": "Claude",
+      "url": "https://www.youtube.com/watch?v=DlTCu_pNDHE",
+      "year": "2026",
+      "length": "32 min",
+      "why": "The head of Claude Code and Bun's creator livestream how they really use Claude Code on their own projects."
+    }
+  ]
+}

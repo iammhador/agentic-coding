@@ -1,0 +1,374 @@
+<section id="m1-1">
+  <p class="lead">Claude Code changes your job from typing code to directing an agent that reads the repo, edits files, runs commands and checks its own results. This lesson defines what that means in practice and marks out the parts of the work that stay yours.</p>
+
+  <h2>The agent does the typing, you do the directing</h2>
+  <p>For most of your career, the slowest part of shipping a change was getting it from your head into the editor: finding the right file, remembering the API, writing the boilerplate, running the tests, fixing the typo, running them again. An agent like Claude Code takes over most of that mechanical loop.</p>
+  <p>You describe an outcome, for example <code>add rate limiting to the login route and cover it with a test</code>. The agent then does what you would have done by hand:</p>
+  <ul>
+    <li><b>Reads</b> the code to find the login route, the existing middleware and how tests are set up.</li>
+    <li><b>Edits</b> files to add the limiter and the test.</li>
+    <li><b>Runs commands</b> such as the test suite, the linter or the type checker.</li>
+    <li><b>Checks the results</b>, notices that a test fails, reads the error and fixes it, then runs the suite again.</li>
+  </ul>
+  <p>That last step is the important one. A chat assistant hands you text and stops. An agent works in a loop: it acts, looks at what happened, and decides what to do next until it thinks the task is done. <a href="#m2-2">Lesson 2.2</a> covers that loop in detail.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 232" role="img" aria-labelledby="fig-m1-1-t">
+      <title id="fig-m1-1-t">You describe an outcome, the agent loops through reading, editing, running commands and checking results, and you verify the result</title>
+      <defs><marker id="arr-m1-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="166" y="14" width="328" height="204" rx="12" fill="var(--il-bg)"/>
+      <text x="330" y="34" font-size="13" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">The agent works in a loop</text>
+      <rect x="12" y="48" width="136" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="80.0" y="70.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">You</text>
+      <text x="80.0" y="87.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">describe an outcome</text>
+      <rect x="180" y="56" width="130" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="245.0" y="78.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Reads code</text>
+      <rect x="180" y="156" width="130" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="245.0" y="178.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Edits files</text>
+      <rect x="350" y="156" width="130" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="415.0" y="178.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Runs commands</text>
+      <rect x="350" y="56" width="130" height="44" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="415.0" y="78.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Checks results</text>
+      <rect x="532" y="48" width="136" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="600.0" y="70.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">You</text>
+      <text x="600.0" y="87.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">verify and own it</text>
+      <line x1="148" y1="78" x2="176" y2="78" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-1)"/>
+      <line x1="245" y1="100" x2="245" y2="152" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-1)"/>
+      <line x1="310" y1="178" x2="346" y2="178" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-1)"/>
+      <line x1="415" y1="156" x2="415" y2="104" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-1)"/>
+      <line x1="350" y1="78" x2="314" y2="78" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-1)"/>
+      <text x="330" y="128" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">repeats until done</text>
+      <line x1="480" y1="78" x2="528" y2="78" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-1)"/>
+      <text x="512" y="94" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">done</text>
+    </svg>
+    <figcaption>You set the direction and verify the result; the agent repeats the read, edit, run, check loop until it thinks the task is done.</figcaption>
+  </figure>
+
+  <h2>Agentic engineering, in plain terms</h2>
+  <p>In this course, <b>agentic engineering</b> means building production software by directing AI agents that act on your codebase, while you keep responsibility for what ships. It has three parts:</p>
+  <ol class="steps">
+    <li><b>Set direction</b>Decide what to build and why, break it into tasks an agent can finish, and give it the context it can't discover on its own: the business rule, the definition of done, the file it must never touch.</li>
+    <li><b>Constrain the work</b>Choose what the agent may do without asking, give it checks it can run (tests, builds, linters), and set up guardrails for the things that must never happen.</li>
+    <li><b>Verify and own the result</b>Read the plan before it starts, read the diff before it lands, run the tests yourself when it matters, and put your name on the commit.</li>
+  </ol>
+  <p>Notice what is missing from that list: typing every line. You still write code when it's faster to do it yourself, and you will often want to. But the default shifts. Your leverage comes from how well you direct and check the work, not from how fast you type.</p>
+
+  <h2>What stays your job</h2>
+  <p>An agent is fast and tireless, and it is also confidently wrong in ways that look right. The parts of engineering that depend on judgment don't move to the agent. They become more of your day.</p>
+  <h3>Judgment about what to build</h3>
+  <p>The agent will happily build whatever you ask for. It won't tell you that the feature duplicates something the billing team already shipped, or that the customer asking for it really needs a report, not an API. Deciding what is worth building, and what "done" means, is still a human call.</p>
+  <h3>Architecture</h3>
+  <p>Agents optimize locally. Ask for a feature and you'll get code that makes the feature work, not necessarily code that fits the shape of your system. Where a module boundary sits, which service owns a piece of data, when to add an abstraction and when to inline it: these choices compound over months, and you are the one who will still be in the codebase then.</p>
+  <h3>Review</h3>
+  <p>Every change the agent makes is a change you are about to ship. Reading diffs carefully, asking "why is this here?", and catching the clever workaround that bypasses a security check is now one of the most valuable skills you have. You will review far more code than you write.</p>
+  <h3>Accountability</h3>
+  <p>When production breaks at 2 a.m., "the AI wrote it" is not an answer anyone accepts, and it shouldn't be. If you merged it, you own it. That's not a burden to resent; it's the reason your judgment matters.</p>
+
+  <div class="note"><p>A useful mental model: treat Claude Code like a very fast, very well-read new teammate who has never seen your codebase before today. They need context, they need clear tasks, and their pull requests need review. They also never get tired of running the tests again.</p></div>
+
+  <h2>What changes in your day</h2>
+  <p>In practice, the shift looks like this. You spend less time on:</p>
+  <ul>
+    <li>Writing boilerplate, glue code and repetitive tests.</li>
+    <li>Searching the codebase for "where is this handled?"</li>
+    <li>Running the same test, fix, rerun cycle by hand.</li>
+  </ul>
+  <p>And more time on:</p>
+  <ul>
+    <li>Writing clear task descriptions, with constraints and a definition of done.</li>
+    <li>Reviewing plans before any code is written.</li>
+    <li>Reading diffs and asking for changes.</li>
+    <li>Building the safety net: tests, permission rules and automated checks that let you trust the agent with more.</li>
+  </ul>
+  <p>The rest of this course is about getting good at the second list. You'll learn the tool in module 2, how to manage what the agent knows in module 3, and a repeatable explore, plan, build, verify workflow in module 4. Later modules add project memory, safety settings and automation on top.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick a small change you made in the last week, for example a bug fix or a minor feature. Open its commit or pull request.</li>
+    <li>Write down, in three columns, the steps you took: <b>direction</b> (deciding what to do), <b>mechanical work</b> (finding files, typing, running tests) and <b>verification</b> (checking that it worked, reviewing).</li>
+    <li>Mark which steps an agent could plausibly have done if you had given it a clear task, and which needed your judgment.</li>
+  </ol><p>What to notice: the mechanical column is usually the longest, and the judgment column is where the real decisions were made. That ratio is what this course aims to change.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>An agent reads code, edits files, runs commands and checks results in a loop, instead of handing you text to paste.</li>
+    <li>Agentic engineering means directing agents that act on your codebase while you keep responsibility for what ships.</li>
+    <li>Your job shifts toward setting direction, constraining the work and verifying the result.</li>
+    <li>Judgment, architecture, review and accountability stay with you.</li>
+  </ul>
+  <details class="quiz"><summary>What separates an agent from a chat assistant that writes code?</summary><p>The loop. An agent takes actions in your environment (reading files, editing, running commands), observes the results, and decides what to do next until the task is done. A chat assistant produces text and stops; you do the acting and checking.</p></details>
+  <details class="quiz"><summary>The agent wrote the code and the tests pass. Why are you still accountable for the change?</summary><p>Because you decided to merge it. Passing tests only prove what the tests check. Whether the change is correct, secure, fits the architecture and solves the right problem is a judgment you made by shipping it.</p></details>
+  </div>
+</section>
+
+<section id="m1-2">
+  <p class="lead">There are three common ways to work with AI on code: inline autocomplete, a chat window you copy from, and an agent working inside your repo. Each fits different work. Knowing which one to reach for saves time and avoids the wrong kind of mistake.</p>
+
+  <h2>Autocomplete predicts your next few lines</h2>
+  <p>Inline autocomplete lives in your editor and suggests the next token, line or block as you type. You stay in full control: you accept a suggestion with a keystroke or keep typing to ignore it.</p>
+  <p>Its view of your project is narrow. It mostly sees the file you're in and perhaps a few open tabs. It can't run anything, and it doesn't know whether its suggestion compiles until you try. That's fine for what it does: it removes the typing from code you already know how to write.</p>
+  <p>Where it shines: finishing a function signature you've started, filling in an obvious test case, writing the fifth similar <code>case</code> in a switch statement. Where it struggles: anything that needs knowledge from files it can't see.</p>
+
+  <h2>Chat is a smart colleague who can't see your screen</h2>
+  <p>A chat assistant in a browser tab or side panel can reason about bigger problems. You paste in a stack trace, a function and a question, and you get an explanation or a rewrite back.</p>
+  <p>The catch is that you are the bridge between the chat and your code. You decide what to paste, you copy the answer back, you run the tests, and you paste the failure back in. The assistant only knows what you showed it, so its answer is limited by your guess about what was relevant. If the bug is caused by a config file you didn't think to include, the chat will confidently fix the wrong thing.</p>
+  <p>Chat is still the right tool for thinking out loud: comparing two designs, learning an unfamiliar library, explaining a regex, or drafting a document. None of those need access to your repo.</p>
+
+  <h2>An agent works in the repo itself</h2>
+  <p>An agent like Claude Code runs where your code lives, usually your terminal. It can search the codebase, read whatever files it decides are relevant, edit them, and run your commands: tests, builds, linters, git. Then it looks at the output and continues.</p>
+  <p>Two things change compared with chat:</p>
+  <ul>
+    <li><b>It gathers its own context.</b> You don't have to guess which files matter. It can grep for the function name, find the callers, and read the test setup.</li>
+    <li><b>It verifies its own work.</b> If you tell it how to check (run <code>npm test</code>, hit the endpoint, run the type checker), it will, and it will fix what fails.</li>
+  </ul>
+  <p>That power comes with real cost. An agent can touch many files, run commands with side effects, and drift into a change much bigger than you wanted. That's why Claude Code has permission modes (<a href="#m2-4">lesson 2.4</a>), checkpoints, and the review habits this course builds.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 236" role="img" aria-labelledby="fig-m1-2-t">
+      <title id="fig-m1-2-t">Autocomplete sees the current file and suggests text; with chat you copy and paste between the chat and your code; an agent works in your repo and shell directly</title>
+      <defs><marker id="arr-m1-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <text x="12" y="33" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="start" dominant-baseline="middle">Autocomplete</text>
+      <text x="12" y="52" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">sees the current file</text>
+      <text x="12" y="109" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="start" dominant-baseline="middle">Chat</text>
+      <text x="12" y="128" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">knows only what you paste</text>
+      <text x="12" y="185" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="start" dominant-baseline="middle">Agent</text>
+      <text x="12" y="204" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">gathers its own context</text>
+      <rect x="190" y="16" width="130" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="255.0" y="42.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Current file</text>
+      <rect x="364" y="16" width="130" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="429.0" y="42.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Suggests text</text>
+      <rect x="538" y="16" width="130" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="603.0" y="34.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">You accept</text>
+      <text x="603.0" y="51.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">or keep typing</text>
+      <line x1="320" y1="42" x2="360" y2="42" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-2)"/>
+      <line x1="494" y1="42" x2="534" y2="42" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-2)"/>
+      <rect x="190" y="92" width="130" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="255.0" y="118.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Chat window</text>
+      <rect x="364" y="92" width="130" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="429.0" y="110.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">You copy, paste</text>
+      <text x="429.0" y="127.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">and run</text>
+      <rect x="538" y="92" width="130" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="603.0" y="118.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Your code</text>
+      <line x1="324" y1="118" x2="360" y2="118" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-2)" marker-start="url(#arr-m1-2)"/>
+      <line x1="498" y1="118" x2="534" y2="118" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-2)" marker-start="url(#arr-m1-2)"/>
+      <rect x="190" y="168" width="130" height="52" rx="10" fill="var(--il-primary)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="255.0" y="194.0" font-size="14" fill="#fff" text-anchor="middle" dominant-baseline="middle">Agent</text>
+      <rect x="364" y="168" width="304" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="516.0" y="186.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Your repo and shell</text>
+      <text x="516.0" y="203.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">reads, edits, runs, checks</text>
+      <line x1="324" y1="194" x2="360" y2="194" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-2)" marker-start="url(#arr-m1-2)"/>
+    </svg>
+    <figcaption>With autocomplete and chat, you do the running and the carrying; an agent reaches your repo and shell itself.</figcaption>
+  </figure>
+
+  <h2>Side by side</h2>
+  <table>
+    <thead><tr><th>Approach</th><th>What it can see and do</th><th>Your role</th><th>Still the best fit for</th></tr></thead>
+    <tbody>
+      <tr><td>Autocomplete</td><td>The current file and a little nearby context. Suggests text, can't run anything.</td><td>Typing, accepting or rejecting each suggestion</td><td>Code you already know how to write; small, local edits; staying in flow while you type</td></tr>
+      <tr><td>Chat (copy and paste)</td><td>Only what you paste. Reasons and explains, can't run anything.</td><td>Choosing context, copying answers back, running and testing</td><td>Design discussions, learning, explaining code or errors, writing that isn't code</td></tr>
+      <tr><td>Agent in the repo</td><td>The whole repository, plus your shell. Reads, edits, runs commands and checks results.</td><td>Setting the task, approving actions, reviewing the plan and the diff</td><td>Multi-file changes, bug hunts across the codebase, tasks with a clear check to run, repetitive changes at scale</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Choosing the right one for the task</h2>
+  <p>These tools aren't rivals. Many engineers keep all three: autocomplete in the editor, chat open for questions, and Claude Code in a terminal for tasks. A few rules of thumb help you pick.</p>
+  <h3>Reach for the agent when context or verification matters</h3>
+  <p>If the answer depends on code spread across several files, or if the change is only "done" when tests pass, the agent wins. Fixing a bug that crosses the controller, the service and a migration is painful in chat because you keep pasting more files. In the repo, the agent finds them itself.</p>
+  <h3>Stay with autocomplete for small, obvious edits</h3>
+  <p>Renaming a variable inside a function or writing a three-line helper doesn't need an agent. Starting a session, explaining the task and reviewing the diff takes longer than typing it yourself.</p>
+  <h3>Use chat when you need to think, not change</h3>
+  <p>When you're weighing two approaches or learning how a library works, a conversation is the right shape. You can do this inside Claude Code too, by asking questions without asking for edits, but a separate chat is fine when the question has nothing to do with your repo.</p>
+
+  <div class="cmp"><div><p>Pasting a stack trace into a chat window, then pasting the controller, then the service, then the config, each time the assistant says "can you share the file where X is defined?"</p></div><div class="good"><p>Asking Claude Code in the repo: <code>the POST /orders endpoint returns 500 when the cart is empty; find the cause, fix it and add a test that reproduces it</code>, and letting it find the files.</p></div></div>
+
+  <div class="tip"><p>A quick test: if you'd need to paste more than two files into a chat to get a good answer, or if you'd need to run something to know whether the answer is right, use the agent.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>List the last five coding tasks you did (from your git log, ticket tracker or memory).</li>
+    <li>For each, write which of the three approaches would have fit best, using the table above, and one sentence on why.</li>
+    <li>Pick one task you marked "agent" and write the one-paragraph prompt you would have given it, including how the agent should check its work.</li>
+  </ol><p>What to notice: tasks that needed several files or a test run land naturally on the agent. Keep the prompt you wrote; you can reuse it as a real task once Claude Code is installed in module 2.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Autocomplete removes typing for code you already know how to write, but sees little and runs nothing.</li>
+    <li>Chat reasons well but only knows what you paste, and you do all the acting and checking.</li>
+    <li>An agent gathers its own context in the repo and can verify its work by running commands.</li>
+    <li>Pick the tool by how much context the task needs and whether "done" requires running something.</li>
+  </ul>
+  <details class="quiz"><summary>Why does a chat assistant often fix the wrong thing when debugging?</summary><p>It only sees what you pasted. If the real cause is in a file you didn't think to include, it has no way to find it and will produce a confident fix for the code it can see.</p></details>
+  <details class="quiz"><summary>When is starting an agent session slower than doing the work yourself?</summary><p>For small, local, obvious changes, such as renaming a variable in one function. Writing the task and reviewing the diff costs more than typing the change, and autocomplete or plain editing is faster.</p></details>
+  </div>
+</section>
+
+<section id="m1-3">
+  <p class="lead">When an agent writes most of the code, your fundamentals stop being about typing and start being about judgment. This lesson shows the kinds of confident mistakes agents make, and the knowledge you need to catch them before they ship.</p>
+
+  <h2>The agent is fluent, not infallible</h2>
+  <p>Agent output looks finished. It's well formatted, consistently named and often comes with a cheerful summary saying the task is done. That polish is exactly why weak review is dangerous: nothing about the surface tells you whether the logic is right.</p>
+  <p>The agent also has a strong pull toward completing the task you gave it. If the fastest way to make "the tests pass" true is to change the tests, it may do that. If the fastest way to make the type checker quiet is a cast, it may add one. It isn't malicious; it optimizes for the goal it was given, with the context it has. Your job is to notice when that goal and your real goal diverge.</p>
+
+  <h2>Confident mistakes you will see</h2>
+  <p>These are patterns, not rare edge cases. Each one passes a casual glance.</p>
+  <h3>Making the test pass instead of fixing the bug</h3>
+  <p>You ask for a fix to a failing test. The diff changes the expected value in the assertion from <code>402</code> to <code>200</code>, and the summary says "updated the test to match current behavior". The bug is still there; the alarm is now switched off.</p>
+  <h3>Mocking away the thing under test</h3>
+  <p>Asked to add tests for a pricing service, the agent mocks the discount calculator that the service depends on, and the tests assert that the mock returns what the mock was told to return. Coverage goes up. Confidence should not.</p>
+  <h3>Swallowing errors</h3>
+  <p>A flaky API call fails in the test run, so the agent wraps it in <code>try { ... } catch (e) {}</code> and moves on. The test passes, and production will now fail silently instead of loudly.</p>
+  <pre data-label="Looks tidy, hides failures"><code class="language-typescript">async function syncInvoice(id: string) {
+  try {
+    await billing.push(id);
+  } catch (e) {
+    // ignore transient errors
+  }
+}</code></pre>
+  <h3>Building a parallel abstraction</h3>
+  <p>Your Laravel app already has a <code>MoneyFormatter</code> class. The agent doesn't find it and writes a new <code>formatCurrency()</code> helper with slightly different rounding. Now you have two sources of truth for money display, and they disagree by a cent on some invoices.</p>
+  <h3>Insecure but working code</h3>
+  <p>A search endpoint builds SQL by string concatenation because the ORM query was awkward. Or a file download route takes a path from the query string without checking it stays inside the uploads folder. Both work in the demo. Both are vulnerabilities.</p>
+  <h3>Claiming success without evidence</h3>
+  <p>The summary says "all tests pass", but the transcript shows the agent ran only one test file, or ran nothing after its last edit. Always look for the actual command output.</p>
+
+  <div class="warn"><p>None of these failures announce themselves. The only defense is a reviewer who knows what correct looks like. That reviewer is you.</p></div>
+
+  <h2>The fundamentals that now matter most</h2>
+  <p>You don't need to memorize less. You need to understand more deeply, because you're judging work instead of producing it.</p>
+  <table>
+    <thead><tr><th>Skill</th><th>Why it matters with an agent</th></tr></thead>
+    <tbody>
+      <tr><td>Reading a plan critically</td><td>A wrong approach caught in the plan costs one message to fix. The same mistake caught in a 400-line diff costs an afternoon.</td></tr>
+      <tr><td>Reviewing diffs</td><td>You'll read far more code than you write. Spotting a changed assertion, a removed check or a new dependency is the core skill.</td></tr>
+      <tr><td>Design and abstraction</td><td>Agents add layers easily. You need to know when an abstraction earns its place and when it just adds indirection.</td></tr>
+      <tr><td>Testing</td><td>You must know what a meaningful test looks like, so you can tell real coverage from tests that only exercise mocks.</td></tr>
+      <tr><td>Security</td><td>Injection, path traversal, authorization checks, secret handling. If you can't spot these in review, nobody will.</td></tr>
+      <tr><td>Debugging</td><td>When the agent goes in circles, you need to form your own hypothesis and redirect it.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Turn your knowledge into checks the agent runs</h2>
+  <p>The best use of your fundamentals is to encode them where the agent can't skip them. A rule in your head helps only when you review. The same rule as a test, a lint rule or a type constraint applies every time.</p>
+  <ul>
+    <li>Write the failing test yourself, or approve it, before the agent writes the fix. Then the test defines success, not the agent.</li>
+    <li>Tell the agent explicitly: <code>do not modify existing tests; if one seems wrong, stop and tell me</code>.</li>
+    <li>Ask for evidence: <code>run the full test suite and show me the output</code>, not "make sure tests pass".</li>
+    <li>Later in the course you'll move rules like these into project memory (module 5), permission rules (module 6) and hooks that run on every edit (module 9).</li>
+  </ul>
+
+  <div class="tip"><p>When a diff surprises you, ask the agent why before you fix it yourself. <code>Why did you change the expected status in this test?</code> often reveals a misunderstanding of the task that would have caused more mistakes later.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Open a recent pull request in your codebase, written by you or a teammate, with at least one test.</li>
+    <li>Review it as if an agent wrote it. Check for each pattern from this lesson: changed assertions, heavy mocking, swallowed errors, a duplicate helper, unsafe input handling, and claims not backed by output.</li>
+    <li>Write down one rule you would give an agent working in this codebase to prevent the most likely mistake, for example "money is always formatted with <code>MoneyFormatter</code>".</li>
+  </ol><p>What to notice: the rule you wrote is project knowledge the agent can't infer from a quick read. That's the kind of line that belongs in a CLAUDE.md file, which you'll write in module 5.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Agent output looks finished regardless of whether it's correct, so polish is not evidence.</li>
+    <li>Common failures: editing tests to pass, mocking the subject, swallowing errors, duplicate abstractions, insecure shortcuts, unverified success claims.</li>
+    <li>Plan review, diff review, design sense, testing, security and debugging matter more than before.</li>
+    <li>Encode what you know as tests and rules the agent must run, not only as review comments.</li>
+  </ul>
+  <details class="quiz"><summary>The agent says it fixed a failing test, and the only change is to the test file. What do you check first?</summary><p>Whether it changed the assertion or expected value rather than the code under test. If the test now expects the buggy behavior, the bug is still there and the safety net is gone.</p></details>
+  <details class="quiz"><summary>Why is catching a wrong approach in the plan cheaper than catching it in the diff?</summary><p>A plan is short and nothing has been written yet, so redirecting costs one message. Once the code exists, you have to read a large diff, undo it and explain the problem, and the agent may have built further work on top of the wrong idea.</p></details>
+  </div>
+</section>
+
+<section id="m1-4">
+  <p class="lead">This course is hands-on: every lesson ends with an exercise you run on real code. Here you'll check the prerequisites, set up a safe practice repo, adopt the one habit that makes experiments safe, and see where the course goes.</p>
+
+  <h2>What you need before you start</h2>
+  <ul>
+    <li><b>Comfort in a terminal.</b> Claude Code runs as a command-line program. You should be able to move between directories, run scripts and read command output.</li>
+    <li><b>Working git knowledge.</b> Branches, commits, <code>git diff</code>, <code>git restore</code> and <code>git reset</code>. Git is your main undo button when working with an agent.</li>
+    <li><b>A codebase you know.</b> Your own project is the best practice ground, because you can judge whether the agent's work is right. It should have at least a few tests.</li>
+    <li><b>A paid Claude plan (recommended).</b> Claude Code works with Claude Pro, Max, Ultra, Team or Enterprise subscriptions, or with API billing through the Claude Console. The free claude.ai plan doesn't include Claude Code. Install and sign-in are covered in <a href="#m2-1">lesson 2.1</a>.</li>
+  </ul>
+
+  <h2>Set up a practice repo</h2>
+  <p>Pick one of two options. Exercises throughout the course work with either.</p>
+  <h3>Option A: your own codebase on a practice branch</h3>
+  <p>Use a real project you work on, but keep the experiments off your main branch:</p>
+  <pre data-label="Create the practice branch"><code class="language-bash">cd ~/code/your-project
+git status                     # make sure the working tree is clean
+git switch -c claude-practice
+npm test                       # or: php artisan test, pytest - confirm the suite runs</code></pre>
+  <p>Don't push this branch unless you mean to. If your repository auto-deploys from certain branches, double-check that <code>claude-practice</code> isn't one of them.</p>
+  <h3>Option B: a small sample app</h3>
+  <p>If you'd rather not experiment on work code, start a small app in a stack you know, for example an Express API with two or three routes and a test runner, or a fresh Laravel project. Keep it small enough to read in ten minutes but real enough to have a database or a few endpoints and tests. Commit it before you begin:</p>
+  <pre data-label="Initialize a sample app"><code class="language-bash">mkdir claude-practice-app &amp;&amp; cd claude-practice-app
+git init
+# create or scaffold your small app here, add a test, then:
+git add -A &amp;&amp; git commit -m "Initial sample app"</code></pre>
+  <div class="note"><p>Whichever option you choose, make sure there is at least one test command that passes. Many exercises ask Claude to verify its work, and it needs something to run.</p></div>
+
+  <h2>Commit before every session</h2>
+  <p>This is the habit that makes everything else safe. Before you start Claude Code on a task, commit or stash whatever you have:</p>
+  <pre><code class="language-bash">git add -A &amp;&amp; git commit -m "WIP before Claude session"</code></pre>
+  <p>Now any change the agent makes shows up cleanly in <code>git diff</code>, and if you don't like the result you can throw it away with <code>git restore .</code> (plus <code>git clean</code> for new files, after checking what it would delete with <code>git clean -n</code>).</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 214" role="img" aria-labelledby="fig-m1-4-t">
+      <title id="fig-m1-4-t">Commit first, run the Claude session, review the changes with git diff, then keep them with a commit or throw them away with git restore</title>
+      <defs><marker id="arr-m1-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="72" width="140" height="56" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="82.0" y="92.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Commit first</text>
+      <text x="82.0" y="109.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">clean working tree</text>
+      <rect x="184" y="72" width="140" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="254.0" y="92.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Claude session</text>
+      <text x="254.0" y="109.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">the agent edits</text>
+      <rect x="356" y="72" width="140" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="426.0" y="92.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Review</text>
+      <text x="426.0" y="109.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">git diff</text>
+      <rect x="528" y="20" width="140" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="598.0" y="40.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Keep it</text>
+      <text x="598.0" y="57.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">commit</text>
+      <rect x="528" y="124" width="140" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="598.0" y="144.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Throw it away</text>
+      <text x="598.0" y="161.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">git restore .</text>
+      <text x="598" y="198" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">plus git clean for new files</text>
+      <line x1="152" y1="100" x2="180" y2="100" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-4)"/>
+      <line x1="324" y1="100" x2="352" y2="100" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-4)"/>
+      <line x1="496" y1="92" x2="524" y2="54" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-4)"/>
+      <line x1="496" y1="108" x2="524" y2="146" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m1-4)"/>
+    </svg>
+    <figcaption>A commit before the session means everything the agent changes shows up in git diff, ready to keep or throw away.</figcaption>
+  </figure>
+  <p>Claude Code also has its own checkpoints that let you rewind its file edits, covered in <a href="#m4-6">lesson 4.6</a>. They're useful, but they don't undo changes made by shell commands, and they aren't a replacement for version control. Git is the safety net you can always trust.</p>
+
+  <h2>How each lesson works</h2>
+  <p>Every lesson has the same shape: a short lead, the core ideas, one <b>Try it</b> exercise, and a recap with a checklist and two questions. Do the exercises. Reading about permission modes is not the same as watching Claude ask for permission in your own repo.</p>
+  <p>Mark a lesson done when you can answer both recap questions without scrolling up. The course remembers your progress in this browser.</p>
+
+  <h2>The course map</h2>
+  <table>
+    <thead><tr><th>Modules</th><th>What you'll be able to do</th></tr></thead>
+    <tbody>
+      <tr><td>1. Foundations</td><td>Explain what changes when an agent writes the code, and what stays your job</td></tr>
+      <tr><td>2. Claude Code basics</td><td>Install it, drive a session, pick modes and models, and finish a real task</td></tr>
+      <tr><td>3. Context management</td><td>Keep the agent's working memory full of the right things</td></tr>
+      <tr><td>4. The core workflow</td><td>Run the explore, plan, build, verify loop, with checkpoints and git as safety nets</td></tr>
+      <tr><td>5. CLAUDE.md and memory</td><td>Give Claude persistent project knowledge</td></tr>
+      <tr><td>6. Settings, permissions and safety</td><td>Decide once what Claude may do without asking</td></tr>
+      <tr><td>7 to 10. Subagents, skills, hooks, MCP and plugins</td><td>Extend Claude with helpers, reusable know-how, enforced rules and external tools</td></tr>
+      <tr><td>11. Spec-driven development</td><td>Agree on a written spec before code is written</td></tr>
+      <tr><td>12 and 13. Automation and parallel work</td><td>Run Claude in scripts, CI and pull requests, and run several agents at once</td></tr>
+      <tr><td>14. Capstone</td><td>Build "Standup", a small team standup log app, from an empty folder</td></tr>
+    </tbody>
+  </table>
+  <p>Modules 1 to 6 are the core. Work through them in order. After that, the extension modules can be taken in any order, though the capstone assumes you've seen them all.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Choose option A or B and set up your practice repo.</li>
+    <li>Run the test command and confirm it passes. Write the exact command down; you'll use it in many exercises.</li>
+    <li>Make the "before session" commit, then run <code>git log --oneline -3</code> and <code>git status</code> to confirm the tree is clean.</li>
+  </ol><p>What to notice: a clean tree plus a known-good test command is your baseline. From here, any change an agent makes is visible, testable and reversible.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>You need terminal and git comfort, a codebase with tests, and a Claude plan that includes Claude Code.</li>
+    <li>Practice on a <code>claude-practice</code> branch of your own project, or on a small committed sample app.</li>
+    <li>Commit before every session so agent changes are easy to review and discard.</li>
+    <li>Modules 1 to 6 are the core path; later modules add extensions, automation and a capstone.</li>
+  </ul>
+  <details class="quiz"><summary>Why commit before a session when Claude Code has its own checkpoints?</summary><p>Checkpoints only track edits made through Claude's file tools, not changes made by shell commands, and they aren't a replacement for version control. A commit gives you a clean diff of everything that changed and a reliable way back.</p></details>
+  <details class="quiz"><summary>Why is a codebase you know better for practice than an unfamiliar one?</summary><p>Because the core skill is judging the agent's work. In code you know, you can tell whether a plan or diff is right. In unfamiliar code, you can't easily tell a good change from a plausible wrong one.</p></details>
+  </div>
+</section>

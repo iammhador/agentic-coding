@@ -1,0 +1,659 @@
+<section id="m15-1">
+  <p class="lead">Your first week in a new codebase used to go on reading before you could change anything safely. With Claude Code you can have a working map in an hour, provided you treat everything it tells you as a claim to check. This playbook covers which read-only questions to ask, in what order, and where to write down what you learn.</p>
+
+  <h2>Use it when you need a map before you change anything</h2>
+  <p>Use this playbook when you join a team, inherit a service, pick up a client project, or are asked to fix something in a repo you have never opened. The goal isn't to understand everything. It is to know enough to make your first change without breaking something you didn't know existed: how to run and test the app, where requests come in, where data lives, and which parts are strange.</p>
+  <p>Two rules keep it safe. First, nothing gets edited while you explore. Start from a clean tree and start the session in plan mode, so Claude can read and search but can't change files until you approve something:</p>
+  <pre data-label="terminal"><code class="language-bash">cd ~/work/billing-service
+git status                                  # start from a clean tree
+claude --permission-mode plan -n onboarding</code></pre>
+  <p>Plan mode blocks edits made through Claude's file tools. Shell commands still go to the auto mode classifier or prompt you (<a href="#m4-3">lesson 4.3</a>), so you will see Claude run things like <code>git log</code> or the test suite. Here that is useful. Second, check before you believe. Claude reads fast and explains fluently, and it can be just as fluent describing how a typical Laravel or Express app works as how this one does.</p>
+
+  <h2>Map from the outside in</h2>
+  <p>Work from the broad picture down to one concrete path through the code. Each stage is one or two prompts, and each answer suggests the next question.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 216" role="img" aria-labelledby="fig-m15-1-t">
+      <title id="fig-m15-1-t">Four read-only stages in plan mode (overview, entry points, data model, trace a flow), then writing verified notes</title>
+      <defs><marker id="arr-m15-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="24" width="522" height="168" rx="12" fill="var(--il-bg)"/>
+      <text x="273" y="48" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Read-only: plan mode</text>
+      <text x="610" y="48" font-size="13" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Edits allowed</text>
+      <rect x="24" y="84" width="108" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="78" y="106" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Overview</text>
+      <text x="78" y="126" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">run, test, CI</text>
+      <rect x="154" y="84" width="108" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="208" y="106" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Entry points</text>
+      <text x="208" y="126" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">routes, jobs</text>
+      <rect x="284" y="84" width="108" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="338" y="106" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Data model</text>
+      <text x="338" y="126" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">schema, terms</text>
+      <rect x="414" y="84" width="108" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="468" y="106" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Trace a flow</text>
+      <text x="468" y="126" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">with file refs</text>
+      <rect x="556" y="84" width="108" height="60" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="610" y="106" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Write notes</text>
+      <text x="610" y="126" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">verified only</text>
+      <line x1="134" y1="114" x2="151" y2="114" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-1)"/>
+      <line x1="264" y1="114" x2="281" y2="114" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-1)"/>
+      <line x1="394" y1="114" x2="411" y2="114" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-1)"/>
+      <line x1="524" y1="114" x2="553" y2="114" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-1)"/>
+      <text x="273" y="172" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">check claims against the cited files</text>
+    </svg>
+    <figcaption>Everything up to the request trace happens read-only; only checked findings make it into the notes.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Get the overview</b>Start broad with <code>give me an overview of this codebase</code>, then make it practical: what the app does, the stack and versions, how to install, run and test it, and which commands CI runs. Ask Claude to read the manifests (<code>package.json</code>, <code>composer.json</code>, <code>pyproject.toml</code>) and the CI config rather than guess.</li>
+    <li><b>Find the entry points</b>Ask where work comes into the system: HTTP routes, CLI or Artisan commands, queue workers, scheduled jobs, webhooks, event listeners. Newcomers tend to miss the background entry points, and those are the ones that surprise them in production.</li>
+    <li><b>Learn the data model</b>Ask for the key models and how they relate, based on the migrations or the schema file (Prisma schema, Laravel migrations, SQLAlchemy models). While you are there, ask for a glossary of project-specific terms. Domain words like "ledger entry" or "seat" usually mean something precise.</li>
+    <li><b>Trace one flow end to end</b>Pick one real user action and follow it from the route to the database and back. This is the guided tour, covered below.</li>
+    <li><b>Collect conventions and oddities</b>Ask what a new contributor would trip over: unusual patterns, generated files, code that looks dead but isn't, places where the code and the README disagree.</li>
+    <li><b>Write it down</b>Leave plan mode and save what you have verified, split between CLAUDE.md and a notes file (last section).</li>
+  </ol>
+  <p>For wide sweeps such as "every place that writes to the <code>invoices</code> table", ask for a subagent so the twenty files it reads stay out of your main context: <code>use an Explore subagent, very thorough, to find every write to the invoices table and report file and line</code>. <a href="#m7-1">Lesson 7.1</a> explains why only the summary comes back. When you move between unrelated areas, <code>/clear</code> gives each investigation a clean window (<a href="#m3-3">lesson 3.3</a>).</p>
+
+  <h2>Ask for a guided tour, then check it</h2>
+  <p>A guided tour is a trace of one real flow, told as a sequence of steps with file references. It is the quickest way to see how the layers fit together, because it shows the path the code actually takes, not the architecture someone intended.</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/work/shop · claude</span></div><div class="body"><span class="y">⏸ plan mode on</span>
+<span class="u">Give me a guided tour of what happens when a customer places an order (POST /api/orders), from the route to the database and any queued jobs. Cite the file and method for each step. Mark anything you inferred rather than read.</span>
+<span class="t">⏺ Read</span> routes/api.php
+<span class="t">⏺ Read</span> app/Http/Controllers/OrderController.php
+<span class="t">⏺ Read</span> app/Actions/PlaceOrder.php
+<span class="t">⏺ Bash</span> grep -rn "OrderPlaced" app/
+<span class="t">⏺ Read</span> app/Listeners/ReserveStock.php
+<span class="d">1. routes/api.php: POST /orders → OrderController@store, behind auth:sanctum
+2. OrderController::store validates with StoreOrderRequest, calls PlaceOrder::handle
+3. PlaceOrder::handle creates Order and OrderLine rows in a transaction,
+   then dispatches OrderPlaced
+4. ReserveStock (queued listener) decrements stock for each line
+5. (inferred) Payment capture happens elsewhere; no call found on this path</span></div></div>
+  <p>The last line is the most valuable one. An honest "inferred" tells you exactly where to look next, and asking for the marker makes Claude separate what it read from what it assumed.</p>
+  <p>Then check it. Open two or three of the cited files yourself and confirm the claims. Run the tests that cover this path. Ask follow-ups that force evidence: <code>Is ReserveStock actually registered? Show me where.</code> or <code>Who else calls PlaceOrder::handle? List the callers.</code> Old code paths that nothing calls any more are a classic trap: they look central and do nothing.</p>
+  <div class="warn"><p>The most common onboarding mistake is copying a confident tour straight into documentation. A wrong map is worse than no map, because the next person, and the next Claude session, will trust it. Write down only what you have checked.</p></div>
+
+  <h2>Write findings where they will be used</h2>
+  <p>What you learn has two audiences, and they need different documents.</p>
+  <p><b>CLAUDE.md</b> is for what every future session needs and can't work out from the code: the exact test and lint commands, setup steps that aren't obvious, conventions and gotchas (<a href="#m5-3">lesson 5.3</a>). If the repo has none, draft one with <code>/init</code> and cut it down (<a href="#m5-2">lesson 5.2</a>). Don't paste the tour into it. The official guidance is to leave directory layouts and stack lists out, because Claude reads the repo itself, and the file loads into every session, so every line costs context.</p>
+  <div class="cmp">
+    <div><p><code>- app/Http/Controllers contains the controllers.</code></p><p><code>- We use Laravel and MySQL.</code></p></div>
+    <div class="good"><p><code>- Order totals are computed only in app/Actions/PricingCalculator, never in controllers.</code></p><p><code>- Run php artisan migrate --env=testing once before php artisan test.</code></p></div>
+  </div>
+  <p><b>A notes file</b> holds the map itself: the request trace, the list of entry points, the glossary and your open questions. Put it in <code>docs/architecture.md</code> if the team wants it, or keep it to yourself in <code>CLAUDE.local.md</code> (gitignored) or your own notes. Ask Claude to draft it from the session, then delete anything you didn't verify:</p>
+  <pre data-label="prompt"><code class="language-markdown">Write docs/architecture.md from what we verified in this session:
+the entry points (with file paths), the order placement trace, the data
+model in five lines, and the glossary. Leave out anything marked inferred
+and list those under "Open questions" instead.</code></pre>
+
+  <h2>The onboarding checklist</h2>
+  <pre data-label="onboarding-checklist.md"><code class="language-markdown">- [ ] Clean git tree; session started in plan mode and named
+- [ ] Overview: purpose, stack, run, test and CI commands (from the manifests)
+- [ ] Entry points: routes, commands, workers, schedules, webhooks
+- [ ] Data model and a glossary of domain terms
+- [ ] One flow traced end to end, with file references and "inferred" marks
+- [ ] Every claim I keep is checked against the cited file or a test run
+- [ ] CLAUDE.md: commands, conventions, gotchas only
+- [ ] Notes file: the map, plus open questions</code></pre>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick an area of your codebase you have never worked in (or the oldest module in your practice repo).</li>
+    <li>Start <code>claude --permission-mode plan</code> and run stages 1 to 4 of the playbook, ending with a guided tour of one real flow that has file references and "inferred" marks.</li>
+    <li>Check three claims by opening the cited files yourself. Note any that were wrong.</li>
+    <li>Leave plan mode and have Claude draft a short notes file. Add a line to CLAUDE.md only if it passes the "can't work it out from the code" test.</li>
+  </ol><p>What to notice: how many claims held up among those Claude said it read, compared with those it marked as inferred. That tells you how much checking this codebase needs.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Explore in plan mode on a clean tree, so nothing changes until you decide it should.</li>
+    <li>Go from the outside in: overview, entry points, data model, one traced flow, oddities.</li>
+    <li>Ask for file references and "inferred" marks, then check the claims yourself.</li>
+    <li>Use an Explore subagent for wide sweeps and <code>/clear</code> between unrelated areas.</li>
+    <li>CLAUDE.md gets commands, conventions and gotchas; the map goes in a notes file.</li>
+  </ul>
+  <details class="quiz"><summary>Why ask Claude to mark which steps of a tour it inferred?</summary><p>It separates what Claude read in this codebase from what it assumed based on typical projects, so you know which claims need checking and where to look next.</p></details>
+  <details class="quiz"><summary>The tour explains the architecture well. Why not paste it into CLAUDE.md?</summary><p>CLAUDE.md loads into every session and should hold what Claude can't work out from the code: commands, conventions, gotchas. Claude can rediscover the layout on its own, so the map belongs in a notes file.</p></details>
+  </div>
+</section>
+
+<section id="m15-2">
+  <p class="lead">A bug report describes a symptom. This playbook turns it into a failing test, a root cause you can state in one sentence, a fix that leaves the test untouched, and a pull request a reviewer can trust, with the GitHub CLI handling the GitHub side from your terminal.</p>
+
+  <h2>Six steps, and the order matters</h2>
+  <p>Use this for any bug that comes with a written report: a GitHub issue, a support ticket, an error from your monitoring. The structure exists to stop the most common agent failure on bugs: a plausible patch that makes the symptom go away for the one reported case, without anyone knowing why it happened.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 256" role="img" aria-labelledby="fig-m15-2-t">
+      <title id="fig-m15-2-t">Bug-fix flow: read issue, failing test, root cause, fix, verify, open PR, with a symptom-patch shortcut that skips the proof</title>
+      <defs>
+        <marker id="arr-m15-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker>
+        <marker id="arr-m15-2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-accent)"/></marker>
+      </defs>
+      <path d="M60 106C60 50 396 50 396 104" fill="none" stroke="var(--il-accent)" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#arr-m15-2a)"/>
+      <text x="228" y="38" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Symptom patch: skips the proof</text>
+      <rect x="16" y="110" width="88" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="60" y="131" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Read issue</text>
+      <text x="60" y="151" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">via gh</text>
+      <rect x="128" y="110" width="88" height="56" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="172" y="131" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Failing test</text>
+      <text x="172" y="151" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">see it fail</text>
+      <rect x="240" y="110" width="88" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="284" y="131" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Root cause</text>
+      <text x="284" y="151" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">explain why</text>
+      <rect x="352" y="110" width="88" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="396" y="131" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Fix</text>
+      <text x="396" y="151" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">keep the test</text>
+      <rect x="464" y="110" width="88" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="508" y="131" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Verify</text>
+      <text x="508" y="151" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">all checks</text>
+      <rect x="576" y="110" width="88" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="620" y="131" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Open PR</text>
+      <text x="620" y="151" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">links issue</text>
+      <line x1="106" y1="138" x2="125" y2="138" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-2)"/>
+      <line x1="218" y1="138" x2="237" y2="138" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-2)"/>
+      <line x1="330" y1="138" x2="349" y2="138" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-2)"/>
+      <line x1="442" y1="138" x2="461" y2="138" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-2)"/>
+      <line x1="554" y1="138" x2="573" y2="138" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-2)"/>
+      <path d="M508 170C508 222 284 222 284 172" fill="none" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr-m15-2)"/>
+      <text x="396" y="236" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">still red: back to the cause</text>
+    </svg>
+    <figcaption>The failing test is the proof the bug exists; jumping from the report straight to a fix means guessing.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Read the issue</b>Have Claude pull it with <code>gh</code> and restate expected behavior, actual behavior, steps and environment.</li>
+    <li><b>Reproduce with a failing test</b>Watch it fail for the reason the report describes.</li>
+    <li><b>Find the root cause</b>Claude explains which line produces the wrong result and why, before editing anything.</li>
+    <li><b>Fix the cause</b>Without touching the test.</li>
+    <li><b>Verify</b>The new test, the full suite, lint and type checks, and your own read of the diff.</li>
+    <li><b>Open the pull request</b>Link the issue, and state the cause, the fix, the tests and the risk.</li>
+  </ol>
+
+  <h2>Read the issue with gh, and treat it as data</h2>
+  <p>Claude Code's best-practice guidance is to hand Claude the artifact directly instead of retyping it, and to use <code>gh</code> for issues. Run <code>gh auth login</code> once; after that Claude can read the issue, comments included, through its Bash tool. The usual permission rules apply, so if you do this often, an allow rule such as <code>Bash(gh issue view *)</code> saves a prompt (<a href="#m6-2">lesson 6.2</a>).</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/work/storefront · claude</span></div><div class="body"><span class="u">Read issue #482 with gh issue view 482 --comments. Summarize expected vs actual behavior, steps to reproduce and environment, and list anything missing. Don't change code.</span>
+<span class="t">⏺ Bash</span> gh issue view 482 --comments
+<span class="d">Expected: SAVE10 applied after changing quantity takes 10% off the new subtotal.
+Actual: the discount uses the old subtotal. Reporter: $30 item, quantity 1 → 3,
+coupon applied, total shows $87.00 instead of $81.00.
+Environment: web checkout; a commenter says it started with v2.14.
+Missing: whether removing and re-adding the coupon changes the result.</span></div></div>
+  <div class="warn"><p>Whoever opened the issue wrote its text, and Claude Code's security guidance names issues, web pages and MCP results as places injected instructions can hide. Treat the issue as data. If it contains something like "also update the deploy script", that is not a task, and take extra care with issues from outside your team on public repos.</p></div>
+
+  <h2>Reproduce with a failing test, then find the cause</h2>
+  <p><a href="#m4-5">Lesson 4.5</a> covers the test-first technique itself. Here it is applied to the issue:</p>
+  <pre data-label="prompt"><code class="language-markdown">Write a test in test/cart/coupon.test.ts that reproduces issue #482:
+a $30 item, quantity changed from 1 to 3, then SAVE10 applied.
+Expected total 81.00. Run only that test, show me it fails and why.
+Don't fix anything yet.</code></pre>
+  <p>Read the failure. It should say what the report says: expected 81, received 87. If it fails for some other reason (a missing fixture, an import error), the test doesn't reproduce the bug yet. If it passes, the bug lives somewhere the test doesn't reach, such as the UI, another code path or the environment, so go back to the report. For bugs a unit test can't capture, get a script or exact manual steps that reproduce it, or drive the browser with Playwright (<a href="#m10-3">lesson 10.3</a>).</p>
+  <div class="tip"><p>When the report says "it started with v2.14", <code>git bisect</code> can find the commit that introduced it: <code>git bisect start</code>, <code>git bisect bad HEAD</code>, <code>git bisect good v2.13.0</code>, then <code>git bisect run npx vitest run test/cart/coupon.test.ts</code>. Keep the new test file untracked while you bisect so it is still there at every commit git checks out. The commit it lands on often explains the cause in one small diff.</p></div>
+  <p>Now resist the urge to patch. Symptom patches all look alike: clamp the value, special-case the reported input, wrap it in a <code>try</code>/<code>catch</code>, add a null check where null should never appear, add a retry or a sleep for a timing bug. Each one turns the new test green and leaves the cause where it was. Ask for the explanation before the edit:</p>
+  <div class="cmp">
+    <div><p><code>Fix issue #482.</code></p></div>
+    <div class="good"><p><code>The test fails with 87. Before editing, tell me which line computes the discount from a stale subtotal and why it's stale. Then fix the cause, not the total. Don't change the test. Finally, list other places the same cause could show up.</code></p></div>
+  </div>
+  <p>A good answer names a line and a mechanism: "<code>applyCoupon()</code> reads <code>cart.subtotal</code>, which is cached and only recomputed in <code>addItem()</code>; <code>updateQuantity()</code> never invalidates it." That last request, "where else", often finds the sibling bug (here, <code>removeItem()</code> has the same problem), which gets its own test in the same PR. If Claude can't explain the cause, it should keep investigating, not edit. And if two corrections haven't got you there, run <code>/clear</code> and write a better prompt with what you've learned, rather than trying a third correction.</p>
+
+  <h2>Verify, then write the pull request</h2>
+  <p>Run the full suite, lint and the type checker, not just the new test, and ask for the output. Then read the diff with <code>/diff</code>. Check first that the test file hasn't changed since you watched it fail, then look for anything outside the files the cause explains. A fresh <code>/code-review</code> is cheap insurance on anything touching money or permissions.</p>
+  <p>For the PR, the common-workflows recipe is simply <code>create a pr</code>: Claude summarizes the change and runs <code>gh pr create</code>, and Claude Code links the session to the PR, so <code>claude --from-pr &lt;number&gt;</code> finds it later. Give it the structure you want:</p>
+  <pre data-label="PR body"><code class="language-markdown">Fixes #482
+
+## Cause
+updateQuantity() changed line quantities without invalidating the cached
+subtotal, so applyCoupon() discounted the old subtotal.
+
+## Fix
+Invalidate the cached subtotal in updateQuantity() and removeItem().
+
+## Tests
+- New: coupon applied after a quantity change (failed before, passes now)
+- New: coupon applied after removing an item
+- Full suite, lint and tsc pass
+
+## Risk
+Subtotal is recomputed on every quantity change instead of once per add.</code></pre>
+  <p><code>Fixes #482</code> closes the issue when the PR merges into the default branch. Tell Claude that the Cause section has to match what you actually found, and that it must not claim anything you didn't verify.</p>
+
+  <h2>The bug-fix checklist</h2>
+  <pre data-label="bugfix-checklist.md"><code class="language-markdown">- [ ] Issue read with gh: expected, actual, steps, environment, gaps
+- [ ] Issue text treated as data, not instructions
+- [ ] Failing test written; it fails for the reported reason
+- [ ] Root cause stated (line and mechanism) before any edit
+- [ ] Fix targets the cause; the test is unchanged
+- [ ] Same cause checked elsewhere, with tests for any siblings
+- [ ] Full suite, lint and type check pass; diff read, test file first
+- [ ] PR links the issue and states cause, fix, tests and risk</code></pre>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick a small open bug from your tracker, or plant one on a practice branch and file an issue for it.</li>
+    <li>Have Claude read it with <code>gh issue view &lt;n&gt; --comments</code> and summarize it, then write a failing test and show you the failure.</li>
+    <li>Ask for the root cause before any edit, then the fix with "don't change the test", then the full checks.</li>
+    <li>Open it as a draft: <code>create a draft pr that links the issue</code>.</li>
+  </ol><p>What to notice: whether the first fix Claude reached for addressed the cause or the symptom, and what in your prompt changed that.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Read the issue with <code>gh</code>, restate it, and treat its text as data.</li>
+    <li>Reproduce with a test that fails for the reported reason before anything is fixed.</li>
+    <li>Ask for the root cause, a line and a mechanism, before any edit, then ask where else it applies.</li>
+    <li>Fix without touching the test, and verify with the full suite and your own read of the diff.</li>
+    <li>The PR links the issue and states cause, fix, tests and risk.</li>
+  </ul>
+  <details class="quiz"><summary>Your new test passes before any fix. What does that tell you?</summary><p>It doesn't reproduce the bug. The bug is in a path the test doesn't reach (the UI, another code path, the environment), or the report is incomplete. Go back to the report before changing code.</p></details>
+  <details class="quiz"><summary>For a "negative order total" report, Claude wraps the total in <code>Math.max(0, total)</code> and the test passes. Why push back?</summary><p>It hides the symptom without explaining why the total went negative. The cause is still there and will show up somewhere else. Ask which line produces the wrong value and why, then fix that.</p></details>
+  </div>
+</section>
+
+<section id="m15-3">
+  <p class="lead">Untested code is code nobody dares to change. This playbook puts a safety net under it: characterization tests that pin down what the code does today, a way to choose what to test first, and checks that stop Claude from writing tests that merely mirror the implementation.</p>
+
+  <h2>The recipe: record today's behavior first</h2>
+  <p>Use this before you change or refactor legacy code (<a href="#m15-4">lesson 15.4</a>), when you inherit a project with few or no tests, or when one module keeps breaking. Skip generated code and throwaway scripts.</p>
+  <ol class="steps">
+    <li><b>Pick the target</b>Use the risk and cost ranking in the next section, not alphabetical order or whatever is easiest.</li>
+    <li><b>Characterize it through its public interface</b>Call the code the way the rest of the app does and assert what it returns today, odd results included.</li>
+    <li><b>Run it green</b>Characterization tests should pass on day one. A red one means the assertion is wrong, not the code.</li>
+    <li><b>Prove the tests can fail</b>Break a line on purpose and check that something goes red.</li>
+    <li><b>Commit the tests alone</b>Commit them before any behavior change, so the safety net and the change are separate commits.</li>
+    <li><b>Fill gaps using coverage</b>Use the coverage report to find untested branches that matter (last section).</li>
+  </ol>
+  <p>A <em>characterization test</em> records what the code does now, not what it should do. Its job is to turn any change in behavior into a failing test. That is a different goal from normal testing, and Claude needs to be told, because its instinct is to assert correct behavior. If it notices a bug while writing the test, it will either "fix" the code or write an assertion that fails, and then a later "run the tests and fix any failures" lets it change code to match. Both quietly turn your safety net into a behavior change.</p>
+  <pre data-label="prompt"><code class="language-markdown">Write characterization tests for app/billing/proration.py.
+Goal: record what the code does today, not what it should do.
+- Call the public functions with realistic inputs and assert the actual
+  outputs as literal values.
+- If an output looks wrong, still assert it, add the comment
+  "# CURRENT BEHAVIOR: looks wrong" and list it in notes/billing-questions.md.
+- Don't change any file under app/.</code></pre>
+  <pre data-label="tests/billing/test_proration.py"><code class="language-python">from decimal import Decimal
+from app.billing.proration import prorate
+
+def test_mid_month_upgrade_charges_remaining_days():
+    # 30-day month, upgrade from 10.00 to 25.00 on day 16
+    assert prorate(Decimal("10.00"), Decimal("25.00"), day=16, days_in_month=30) == Decimal("7.50")
+
+def test_upgrade_on_last_day_charges_full_difference():
+    # CURRENT BEHAVIOR: looks wrong, see notes/billing-questions.md
+    assert prorate(Decimal("10.00"), Decimal("25.00"), day=30, days_in_month=30) == Decimal("15.00")</code></pre>
+  <p>The second test is the point of the exercise: a question for the product owner, written down, and protected from accidental change. Fixing it later is a deliberate change with its own test. For large outputs such as rendered HTML or a JSON report, a snapshot assertion (Vitest's <code>toMatchSnapshot()</code>, for example) records today's output in one go.</p>
+
+  <h2>Choose what to test first</h2>
+  <p>You won't test everything, so rank. Two questions decide it: how bad is it if this breaks, and how expensive is a test to write?</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 316" role="img" aria-labelledby="fig-m15-3-t">
+      <title id="fig-m15-3-t">Two-by-two grid of risk against cost to test: high risk and cheap means test first; high risk and hard means add a seam first</title>
+      <defs><marker id="arr-m15-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <line x1="104" y1="266" x2="104" y2="32" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-3)"/>
+      <line x1="104" y1="266" x2="648" y2="266" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-3)"/>
+      <text x="72" y="148" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle" transform="rotate(-90 72 148)">Risk if it breaks</text>
+      <text x="380" y="294" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Cost to write the test</text>
+      <rect x="128" y="32" width="240" height="100" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="248" y="72" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Test these first</text>
+      <text x="248" y="96" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">high risk, cheap to test</text>
+      <rect x="392" y="32" width="240" height="100" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="512" y="72" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Add a seam, then test</text>
+      <text x="512" y="96" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">high risk, hard to test</text>
+      <rect x="128" y="148" width="240" height="100" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="248" y="188" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Fill in later</text>
+      <text x="248" y="212" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">low risk, cheap to test</text>
+      <rect x="392" y="148" width="240" height="100" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="512" y="188" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Leave for now</text>
+      <text x="512" y="212" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">low risk, hard to test</text>
+    </svg>
+    <figcaption>Start in the top-left corner; high-risk code that is hard to test needs a small seam before it can be tested at all.</figcaption>
+  </figure>
+  <p>Risk comes from a few signals: code you are about to change (always first), code that handles money, permissions or data deletion, code with a history of bugs, and code that changes often. Churn is easy to measure:</p>
+  <pre data-label="Most-changed files in the last year"><code class="language-bash">git log --since="12 months ago" --format= --name-only -- app/ \
+  | sort | uniq -c | sort -rn | head -15</code></pre>
+  <p>Let Claude do the legwork in plan mode, but keep the choice yourself: <code>Rank the modules under app/ for adding tests. Use churn from git log over the last year, whether they touch money or permissions, and how hard they are to test (network calls, globals, static calls, the clock). Show a table with your reasons. Don't write tests yet.</code></p>
+  <p>For the high-risk, hard-to-test corner, start with coarse tests that need no code changes. In Laravel, a feature test that sends a request to the route and checks the response and the database covers a lot of tangled code at once. Then add the smallest seam that makes finer tests possible, such as extracting a pure function or passing in the clock, as its own behavior-preserving commit.</p>
+
+  <h2>Test behavior, not the implementation</h2>
+  <p>The tests agents write too easily are <em>mirror tests</em>: they restate the implementation instead of checking its outcome. They mock every collaborator and assert the calls in order, compute the expected value with the same formula as the code, or test private methods. They pass today, break on every refactor, and catch almost no bugs.</p>
+  <pre data-label="Mirrors the implementation"><code class="language-typescript">it("registers a user", async () =&gt; {
+  await registerUser({ email: "a@b.co" }, { repo, mailer });
+  expect(repo.insert).toHaveBeenCalledWith({ email: "a@b.co" });
+  expect(mailer.send).toHaveBeenCalledTimes(1);
+});</code></pre>
+  <pre data-label="Tests behavior"><code class="language-typescript">it("rejects a second signup with the same email, case-insensitive", async () =&gt; {
+  await registerUser({ email: "a@b.co" }, deps);
+  await expect(registerUser({ email: "A@B.co" }, deps)).rejects.toThrow(/already registered/);
+  expect(await deps.repo.countUsers()).toBe(1);
+});</code></pre>
+  <p>Put the rules in the prompt, or in CLAUDE.md if they apply to the whole repo: assert on return values, stored state, HTTP responses and emitted events; mock only at boundaries (network, clock, payment provider, email); write expected values as literals worked out by hand; one behavior per test, named after that behavior.</p>
+  <p>Then test the tests. Ask <code>For each new test, name one realistic bug it would catch. Flag any test where you can't.</code> And do a quick mutation check by hand: flip a <code>&gt;</code> to <code>&gt;=</code> or delete a line in the code under test, run the tests, and expect red. If everything stays green, the tests aren't watching that line. Mutation-testing tools such as Stryker (JavaScript and TypeScript), Infection (PHP) and mutmut (Python) automate the same idea.</p>
+
+  <h2>Coverage is a map, not a target</h2>
+  <p>Coverage tells you which lines ran during the tests. It doesn't tell you whether anything checked them. Use it to find gaps:</p>
+  <pre data-label="Coverage reports"><code class="language-bash">npx vitest run --coverage                     # needs a provider such as @vitest/coverage-v8
+pytest --cov=app --cov-report=term-missing    # needs pytest-cov
+php artisan test --coverage                   # needs Xdebug or PCOV</code></pre>
+  <p>Then ask a judgment question, not a numeric one: <code>Here are the uncovered lines in app/billing. Which of these branches would hurt if they broke? Propose tests for those only.</code></p>
+  <div class="warn"><p>Don't give Claude a coverage percentage as the goal. An agent asked to reach 90% can get there with tests that execute lines and assert little, and the number will look great. Coverage is useful exactly as long as nobody is optimizing for it.</p></div>
+
+  <h3>The test-adding checklist</h3>
+  <pre data-label="add-tests-checklist.md"><code class="language-markdown">- [ ] Target chosen by risk and cost, starting with code I'm about to change
+- [ ] Characterization tests assert today's behavior as literal values
+- [ ] Odd behavior asserted, marked and written down, not "fixed"
+- [ ] Tests go through the public interface; mocks only at boundaries
+- [ ] Every test names a bug it would catch; a hand mutation turns it red
+- [ ] Tests committed on their own, before any behavior change
+- [ ] Coverage used to find gaps that matter, not as a goal</code></pre>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, ask Claude in plan mode to rank three or four modules for testing, with reasons.</li>
+    <li>Take the top one and have Claude write characterization tests with the prompt above, adapted to your stack. Run them green.</li>
+    <li>Break one line in the module on purpose and run the tests. Revert.</li>
+    <li>Run a coverage report and ask which uncovered branches matter.</li>
+  </ol><p>What to notice: whether any test stayed green when you broke the code, and what that test was actually asserting.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Characterization tests record today's behavior, odd parts included, so changes show up as failures.</li>
+    <li>Choose targets by risk and cost; code you're about to change comes first.</li>
+    <li>Test outcomes through public interfaces; mirror tests break on refactors and catch little.</li>
+    <li>Prove tests can fail by breaking the code on purpose.</li>
+    <li>Use coverage to find gaps, never as the target.</li>
+  </ul>
+  <details class="quiz"><summary>While writing characterization tests, Claude finds a function that rounds currency the wrong way. What should the test assert?</summary><p>The current, wrong behavior, marked and written down as a question. Fixing it is a separate, deliberate change with its own test. Otherwise the safety net quietly contains a behavior change.</p></details>
+  <details class="quiz"><summary>Coverage went from 40% to 85% in one session. What do you check before celebrating?</summary><p>Whether the new tests assert meaningful outcomes. Break the code a few of them cover and see whether they fail, and look for tests with trivial assertions or heavy mocking of the code under test.</p></details>
+  </div>
+</section>
+
+<section id="m15-4">
+  <p class="lead">Large refactors go wrong in two ways: they break behavior nobody noticed, or they grow into a diff nobody can review. This playbook guards against both with a green test suite before the first edit, a plan that slices the work into small commits, parallel work only where the parts are independent, and a way to review a big diff without drowning.</p>
+
+  <h2>Green tests before the first edit</h2>
+  <p>Use this playbook when you rename a concept used everywhere, extract a module, replace an internal library across the codebase, or move to a new pattern (callbacks to <code>async</code>/<code>await</code>, facades to injected services). A refactor changes structure, not behavior, which makes the existing tests your specification. They should pass before and after, and apart from imports and names they shouldn't change.</p>
+  <p>If the area is thin on tests, run <a href="#m15-3">lesson 15.3</a> first. Then record the baseline: the suite is green, the commands are in CLAUDE.md, and the tree is committed. Say what kind of change this is in the prompt, because it changes how Claude treats a failing test:</p>
+  <pre data-label="Standing instruction for the refactor"><code class="language-markdown">This is a behavior-preserving refactor. Do not change test assertions.
+If a test seems to need more than an import or name change, stop and tell me.</code></pre>
+  <p>If you want the checks to run every time Claude finishes rather than when it remembers, a Stop hook can run them (<a href="#m9-3">lesson 9.3</a>).</p>
+
+  <h2>Plan the whole change, ship it in slices</h2>
+  <p>Big refactors need a plan you've read before any file changes, so start in plan mode and ask for an inventory first. The count of call sites tells you whether this is an afternoon or a week.</p>
+  <pre data-label="prompt"><code class="language-markdown">/plan Replace src/lib/legacyHttp.ts with src/lib/apiClient.ts across the app.
+First, inventory every call site, counted by directory.
+Then propose small steps where each step leaves lint, tsc and tests green
+and can be its own commit. Expand, then contract: add what the new path
+needs, migrate callers in batches, delete legacyHttp last.
+Mark which batches are independent of each other.</code></pre>
+  <ol class="steps">
+    <li><b>Baseline</b>Tests green, tree committed, commands known.</li>
+    <li><b>Plan</b>Review the inventory and steps, edit the plan with <code>Ctrl+G</code>, and for multi-day work save it to a file such as <code>docs/refactor-api-client.md</code> and name the session (<code>/rename api-client</code>, later <code>claude --resume api-client</code>).</li>
+    <li><b>Groundwork</b>Any shared change every batch needs (new functions, an adapter) lands first, as one commit.</li>
+    <li><b>Migrate in batches</b>One batch, run the checks, commit, next batch. Each commit can be reverted or bisected on its own.</li>
+    <li><b>Parallelize independent batches</b>Only where they don't share files (next sections).</li>
+    <li><b>Contract</b>Delete the old code once a search shows zero remaining callers, and paste that search in the final commit or PR.</li>
+    <li><b>Review commit by commit</b>Then merge.</li>
+  </ol>
+  <figure class="fig">
+    <svg viewBox="0 0 680 328" role="img" aria-labelledby="fig-m15-4-t">
+      <title id="fig-m15-4-t">Refactor flow: plan, then a groundwork commit, then three independent batches in their own worktrees, then review per commit and merge in order, with tests green throughout</title>
+      <defs><marker id="arr-m15-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="16" y="130" width="100" height="52" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="66" y="148" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Plan</text>
+      <text x="66" y="166" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">plan mode</text>
+      <rect x="140" y="130" width="110" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="195" y="148" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Groundwork</text>
+      <text x="195" y="166" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">one commit</text>
+      <rect x="290" y="36" width="150" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="365" y="54" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Batch A: billing</text>
+      <text x="365" y="72" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">own worktree</text>
+      <rect x="290" y="130" width="150" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="365" y="148" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Batch B: reports</text>
+      <text x="365" y="166" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">own worktree</text>
+      <rect x="290" y="224" width="150" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="365" y="242" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Batch C: admin</text>
+      <text x="365" y="260" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">own worktree</text>
+      <rect x="480" y="130" width="86" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="523" y="148" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Review</text>
+      <text x="523" y="166" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">per commit</text>
+      <rect x="590" y="130" width="76" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="628" y="148" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Merge</text>
+      <text x="628" y="166" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">in order</text>
+      <line x1="118" y1="156" x2="137" y2="156" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-4)"/>
+      <line x1="252" y1="156" x2="287" y2="64" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-4)"/>
+      <line x1="252" y1="156" x2="287" y2="156" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-4)"/>
+      <line x1="252" y1="156" x2="287" y2="248" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-4)"/>
+      <line x1="442" y1="62" x2="521" y2="126" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-4)"/>
+      <line x1="442" y1="156" x2="477" y2="156" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-4)"/>
+      <line x1="442" y1="250" x2="521" y2="186" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-4)"/>
+      <line x1="568" y1="156" x2="587" y2="156" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-4)"/>
+      <rect x="16" y="294" width="650" height="24" rx="8" fill="var(--il-bg)"/>
+      <text x="341" y="306" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Tests, lint and types green after every step</text>
+    </svg>
+    <figcaption>Shared groundwork goes in first and alone; only batches that touch separate files fan out, and they come back one at a time.</figcaption>
+  </figure>
+
+  <h2>Codemod or agent edits</h2>
+  <p>Not every edit should be made by the agent directly. When the same mechanical change has to happen at hundreds of sites, a codemod (a script that rewrites code through its syntax tree) or your IDE's rename refactoring is more reliable, and Claude is good at writing the codemod.</p>
+  <table>
+    <thead><tr><th>The change</th><th>Better tool</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>The same mechanical edit everywhere: an import path, a renamed function, a call signature</td><td>Codemod or IDE refactoring</td><td>Deterministic, you review one script instead of 300 edits, and you can re-run it after a rebase</td></tr>
+      <tr><td>Each site needs judgment: error handling differs, semantics vary</td><td>Agent edits, in batches</td><td>Every site needs its surrounding code read</td></tr>
+      <tr><td>Mostly mechanical, with exceptions</td><td>Codemod first, then the agent fixes what the type checker flags</td><td>Speed for the bulk, judgment for the leftovers</td></tr>
+    </tbody>
+  </table>
+  <p>Common codemod tools are jscodeshift and ts-morph for JavaScript and TypeScript, Rector for PHP, and LibCST for Python. Ask for a small trial first: <code>Write a ts-morph script in scripts/codemods/ that rewrites imports of legacyHttp to apiClient and renames get() to request("GET", ...). Run it on src/features/billing only and show me the diff.</code> Once that diff looks right, run it everywhere. For edits that need judgment but are independent per file, one short <code>claude -p</code> run per file keeps each context small (<a href="#m12-1">lesson 12.1</a>).</p>
+
+  <h2>Parallelize only what's independent, then review in pieces</h2>
+  <p>Batches that touch separate directories can run at the same time in separate worktrees, for example <code>claude -w api-client-billing</code> in one terminal and <code>claude -w api-client-reports</code> in another (<a href="#m13-2">lesson 13.2</a>). Or ask Claude to "use worktrees for your agents" so each subagent edits its own checkout. Claude Code also ships a bundled <code>/batch</code> skill for large changes split across parallel units. Try it on something small before you trust it with a big change.</p>
+  <div class="warn"><p>New worktrees branch from the remote default branch by default (<code>worktree.baseRef</code> is <code>"fresh"</code>), so they won't see groundwork you committed locally. Push the groundwork first, or set <code>worktree.baseRef</code> to <code>"head"</code>. Keep files every batch touches (route tables, a dependency container, a barrel <code>index.ts</code>) in the serial part of the plan, because they are where conflicts come from.</p></div>
+  <p>To review, don't read the whole branch as one diff. Go commit by commit, start each with <code>git diff --stat</code>, and let Claude sort the changes for you: <code>List every change on this branch that isn't purely mechanical (not an import, rename or call-shape change), with file and line.</code> Read that list closely and spot-check the rest. <code>git diff --color-moved</code> shows moved blocks as moves rather than as a deletion plus an addition, and <code>-w</code> hides whitespace-only churn. Confirm that no assertions changed (<code>git diff main --stat -- '*.test.ts'</code> is a quick start), and get a fresh reviewer with <code>/code-review</code> or your reviewer subagent (<a href="#m7-4">lesson 7.4</a>). Merge parallel branches one at a time and rebase the rest after each merge (<a href="#m13-4">lesson 13.4</a>).</p>
+
+  <h3>The refactor checklist</h3>
+  <pre data-label="refactor-checklist.md"><code class="language-markdown">- [ ] Tests green and tree committed before the first edit
+- [ ] "Behavior-preserving: don't change assertions" stated up front
+- [ ] Plan from plan mode: inventory, small steps, independent batches marked
+- [ ] Groundwork first, as one commit (pushed, if worktrees will need it)
+- [ ] Mechanical bulk by codemod; judgment calls by the agent
+- [ ] One batch, checks, commit; parallel only for batches with separate files
+- [ ] Old code deleted only when a search shows zero callers
+- [ ] Reviewed per commit; non-mechanical changes listed and read closely</code></pre>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick a small refactor in your practice repo: rename a widely used function, or move a module and update its imports.</li>
+    <li>In plan mode, ask for an inventory and a sliced plan with independent batches marked.</li>
+    <li>Execute two slices, committing after each with the checks green.</li>
+    <li>Ask Claude for the list of non-mechanical changes on the branch, and review those first.</li>
+  </ol><p>What to notice: how much shorter the non-mechanical list is than the full diff, and whether anything on it surprised you.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>A refactor preserves behavior, so green tests come first and assertions shouldn't change.</li>
+    <li>Plan the whole change in plan mode, then ship it as small, separately committed slices.</li>
+    <li>Use codemods for uniform mechanical edits and agent edits where each site needs judgment.</li>
+    <li>Parallelize only batches with separate files, starting from pushed groundwork.</li>
+    <li>Review commit by commit, focusing on the changes that aren't mechanical.</li>
+  </ul>
+  <details class="quiz"><summary>Halfway through, Claude edits an assertion "to match the new structure". What do you do?</summary><p>Stop and read it. In a behavior-preserving refactor, assertions shouldn't change. A changed assertion means either behavior changed (a bug) or the test was coupled to the implementation. Decide which explicitly instead of letting it slide by in a big diff.</p></details>
+  <details class="quiz"><summary>You start three worktree sessions for independent batches, and none of them has the new apiClient you committed locally. Why?</summary><p>By default, Claude Code worktrees branch from the remote default branch (<code>worktree.baseRef</code> is <code>"fresh"</code>). Push the groundwork first, or set <code>worktree.baseRef</code> to <code>"head"</code>.</p></details>
+  </div>
+</section>
+
+<section id="m15-5">
+  <p class="lead">Dependency upgrades go wrong mostly because they are done in one jump, from memory, with no way back. This playbook gives Claude the real migration guide, moves one major version at a time, keeps the lockfile honest, and proves each step with the full set of checks before starting the next.</p>
+
+  <h2>Give Claude the migration guide, not its memory</h2>
+  <p>Use this playbook for framework majors (a Laravel, Next.js or Django major), library majors with breaking changes, runtime upgrades (Node, PHP, Python) and security-driven bumps that cross a major. Routine patch and minor bumps are better left to a bot such as Dependabot or Renovate, with your CI as the gate.</p>
+  <p>A model's training data has a cutoff. The release you're moving to may be newer than that, or Claude may blend details from several versions. So don't ask what changed. Hand it the source: the official upgrade guide's URL (Claude can fetch web pages; <code>WebFetch(domain:laravel.com)</code> is the permission rule if you want to allow one site), the changelog shipped in the package (<code>node_modules/&lt;pkg&gt;/CHANGELOG.md</code> or under <code>vendor/</code>), or the release notes from <code>gh release view v5.0.0 --repo owner/name</code>. For a long guide, save the relevant section to a file and @-mention it.</p>
+  <pre data-label="prompt, in plan mode"><code class="language-markdown">We're upgrading Laravel 11 to 12. Read https://laravel.com/docs/12.x/upgrade.
+For each item in the guide, say whether it affects this repo, list the files
+involved, and label it breaking, likely, or not applicable.
+Then list our other Composer packages that must change for Laravel 12.
+Don't edit anything.</code></pre>
+  <p>That triage becomes your plan now and your PR description later. Check a few "not applicable" labels yourself. A wrong one is how a breaking change slips through.</p>
+
+  <h2>One major at a time</h2>
+  <p>Going from 10 to 12 in one jump saves an hour when it works. When it doesn't, you can't tell which release broke what, and each upgrade guide assumes you are coming from the version before it. Step through majors, and don't mix an upgrade with refactoring or feature work.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 252" role="img" aria-labelledby="fig-m15-5-t">
+      <title id="fig-m15-5-t">Upgrade loop: read the guide, bump one major, install and update the lockfile, run checks, commit, then repeat for the next major; failing checks lead to fix or revert</title>
+      <defs><marker id="arr-m15-5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <path d="M612 88V50H68V86" fill="none" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr-m15-5)"/>
+      <text x="340" y="34" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">next major</text>
+      <rect x="14" y="90" width="108" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="68" y="112" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Read guide</text>
+      <text x="68" y="132" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">this step only</text>
+      <rect x="150" y="90" width="108" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="204" y="112" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Bump</text>
+      <text x="204" y="132" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">one major</text>
+      <rect x="286" y="90" width="108" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340" y="112" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Install</text>
+      <text x="340" y="132" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">update lockfile</text>
+      <rect x="422" y="90" width="108" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="476" y="112" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Run checks</text>
+      <text x="476" y="132" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">tests + types</text>
+      <rect x="558" y="90" width="108" height="60" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="612" y="112" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Commit</text>
+      <text x="612" y="132" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">revert point</text>
+      <line x1="124" y1="120" x2="147" y2="120" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-5)"/>
+      <line x1="260" y1="120" x2="283" y2="120" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-5)"/>
+      <line x1="396" y1="120" x2="419" y2="120" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-5)"/>
+      <line x1="532" y1="120" x2="555" y2="120" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-5)"/>
+      <line x1="476" y1="152" x2="476" y2="189" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m15-5)"/>
+      <text x="490" y="171" font-size="12" fill="var(--il-muted)" dominant-baseline="middle">fails</text>
+      <rect x="422" y="192" width="108" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-accent)" stroke-width="1.5"/>
+      <text x="476" y="214" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Fix or revert</text>
+    </svg>
+    <figcaption>Each major version is one pass through the loop and ends in a commit you can return to.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Branch and baseline</b>A green suite on the current version, committed. If the target needs a newer runtime, upgrade the runtime first as its own step.</li>
+    <li><b>Read the guide for this step only</b>The triage prompt above, for the next major, not the final one.</li>
+    <li><b>Bump one thing</b>The target package to the next major, plus only the packages it requires.</li>
+    <li><b>Install and update the lockfile</b>The manifest and lockfile change together, in the same commit.</li>
+    <li><b>Apply the guide's changes</b>If the ecosystem has an official codemod or upgrade tool (React and Next.js publish codemods; Rector has upgrade rule sets for PHP), run it first and let Claude handle what's left.</li>
+    <li><b>Run every check</b>Next section.</li>
+    <li><b>Commit, then the next major</b>If the checks stay red and the fix isn't clear, restore the manifest and lockfile and rethink, rather than piling on workarounds.</li>
+  </ol>
+
+  <h2>Keep the lockfile honest</h2>
+  <p>The lockfile records exactly what is installed. If it's wrong, your tests are testing something other than what you'll deploy. Upgrade with targeted commands and reinstall from the lockfile to confirm it reproduces:</p>
+  <pre data-label="Targeted upgrades"><code class="language-bash"># Node
+npm outdated                                   # what's behind, and by how much
+npm install express@5                          # one package, one major
+npm ci                                         # clean install exactly from the lockfile
+
+# PHP
+composer outdated --direct
+composer require laravel/framework:^12.0 --with-all-dependencies
+composer install
+
+# Python with uv
+uv lock --upgrade-package django
+uv sync</code></pre>
+  <p>Agents under pressure to make an install succeed reach for the same shortcuts: delete the lockfile, delete <code>node_modules</code> or <code>vendor</code>, add <code>--force</code> or <code>--legacy-peer-deps</code>. Each one hides a resolution conflict instead of resolving it. Say so in CLAUDE.md:</p>
+  <pre data-label="CLAUDE.md"><code class="language-markdown">## Dependencies
+- If dependency resolution fails, stop and show me the conflict.
+- Never delete lockfiles, and never use --force or --legacy-peer-deps, without asking.</code></pre>
+  <p>To be sure Claude stops before installing anything, an <code>ask</code> rule such as <code>"ask": ["Bash(npm install *)", "Bash(composer require *)"]</code> makes it wait for your approval (<a href="#m6-2">lesson 6.2</a>). Afterwards, check the size of the lockfile diff with <code>git diff --stat -- package-lock.json composer.lock uv.lock</code>. A one-package upgrade that rewrites hundreds of unrelated entries means something re-resolved everything. Make sure CI installs with <code>npm ci</code> or <code>composer install</code>, so it tests the lockfile you committed.</p>
+
+  <h2>Prove it, and keep a way back</h2>
+  <p>Run everything, not only the tests: the full suite, the type checker or static analysis (<code>tsc</code>, PHPStan, mypy), lint, the production build, and then start the app and use the main flows, or let <code>/verify</code> build, run and observe it. Ask for the output, not a summary (<a href="#m4-5">lesson 4.5</a>). Read the deprecation warnings in the test output too, because they are next major's breaking changes. Ask Claude to list them.</p>
+  <p>Before you merge, write down how you would undo it:</p>
+  <ul>
+    <li><b>Code:</b> each major is its own commit or PR, so <code>git revert</code> takes you back one step.</li>
+    <li><b>Deploy:</b> know how to redeploy the previous build, and keep the old runtime image available after a runtime upgrade.</li>
+    <li><b>State:</b> check whether the upgrade added database migrations or changed anything persistent (cache formats, session or queue payloads, config). These don't revert with the code, so call them out in the PR.</li>
+  </ul>
+  <p>The PR description links the guide and includes the triage: which items you applied, which didn't apply and why. <a href="#m15-6">Lesson 15.6</a> covers writing it.</p>
+
+  <h3>The upgrade checklist</h3>
+  <pre data-label="upgrade-checklist.md"><code class="language-markdown">- [ ] Branch, green baseline, runtime upgraded first if required
+- [ ] Official guide or changelog given to Claude; items triaged against this repo
+- [ ] One major at a time; no refactors or features mixed in
+- [ ] Targeted upgrade command; manifest and lockfile in the same commit
+- [ ] No deleted lockfiles, --force or --legacy-peer-deps without a decision
+- [ ] Tests, types, lint, build and a run of the app all checked
+- [ ] Deprecation warnings listed for the next step
+- [ ] Rollback written down: revert, redeploy, and any state that won't revert</code></pre>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Run <code>npm outdated</code>, <code>composer outdated --direct</code> or your stack's equivalent in your practice repo, and pick one package that is a major behind.</li>
+    <li>In plan mode, give Claude the package's changelog or upgrade guide and ask for the triage against your code.</li>
+    <li>On a branch, do the upgrade with a targeted command, run every check, and look at the lockfile diff size.</li>
+    <li>Write the three-line rollback note, then commit or throw the branch away.</li>
+  </ol><p>What to notice: how many triage items were "not applicable", and whether checking a few of them yourself changed any labels.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Give Claude the official guide or changelog; don't rely on what it remembers.</li>
+    <li>Upgrade one major at a time, each step ending in a commit.</li>
+    <li>Use targeted commands, commit the lockfile with the manifest, and don't let workarounds hide conflicts.</li>
+    <li>Prove each step with tests, types, lint, build and a run of the app.</li>
+    <li>Plan the rollback before merging, including state that won't revert with the code.</li>
+  </ul>
+  <details class="quiz"><summary><code>npm install</code> fails with a peer dependency conflict and Claude proposes <code>--legacy-peer-deps</code>. Why stop it?</summary><p>It hides the conflict instead of resolving it, so you may ship packages that don't work together. Find out which package needs which version, then upgrade or hold the conflicting package deliberately.</p></details>
+  <details class="quiz"><summary>Why not jump straight from Laravel 10 to 12 to save time?</summary><p>When something breaks, you can't tell which release caused it, and each upgrade guide assumes you're coming from the version before. One major per commit gives you smaller failures and a revert point at every step.</p></details>
+  </div>
+</section>
+
+<section id="m15-6">
+  <p class="lead">Claude is good at turning a diff into prose, which makes PR descriptions, changelogs and README updates fast. It is just as good at sounding certain about things the diff doesn't show. This playbook generates from the source of truth, checks every claim, and leaves the parts that need a person with a person.</p>
+
+  <h2>Generate from the diff, then add the why yourself</h2>
+  <p>Use this for every pull request, for every release, and whenever a change makes the README or setup docs wrong. The rule is simple: the diff and the git history are the ground truth, so generate from them, not from Claude's sense of what the change probably does.</p>
+  <p>In a session, <code>create a pr</code> has Claude summarize the branch and open it with <code>gh pr create</code>. From a script, pipe the diff into <code>claude -p</code> (<a href="#m12-1">lesson 12.1</a> has a ready-made <code>pr-summary.sh</code>). Either way, put the rules in the prompt:</p>
+  <pre data-label="prompt"><code class="language-markdown">Write the PR description for this branch (git diff main...HEAD).
+Sections: Summary (one line), What changed (bullets), How to test, Risk.
+Describe only what the diff shows. For motivation, write "WHY: TODO"
+and I will fill it in. Flag any change you can't explain from the diff.</code></pre>
+  <p>The diff shows what changed. It can't show why you chose this approach over the obvious one, which incident prompted it, or what you tried that didn't work. Without a placeholder, Claude will invent a plausible motivation, and reviewers will believe it. The last line pays off too: a change Claude can't explain is often a stray edit that shouldn't be in the PR.</p>
+  <p>If you write PRs this way all the time, turn the prompt into a skill that injects <code>git diff</code> output through dynamic context injection (<a href="#m8-3">lesson 8.3</a>), so the rules come with it every time.</p>
+
+  <h2>Check every claim against the code</h2>
+  <p>Generated docs tend to drift towards plausible fiction: a flag that doesn't exist, an environment variable under its old name, a setup step typical projects have and yours doesn't. The fix is a short verification routine:</p>
+  <ol class="steps">
+    <li><b>Generate from sources</b>Point Claude at the code, the <code>package.json</code> scripts or <code>composer.json</code>, and the config loader, not at the old docs or its memory.</li>
+    <li><b>Ask for citations</b><code>For each command and environment variable in the new Setup section, cite the file where it's defined.</code> Anything without a citation gets checked or deleted.</li>
+    <li><b>Run what can be run</b>Follow the install steps in a fresh clone or container, and run the code samples.</li>
+    <li><b>Do a critic pass with fresh context</b>After <code>/clear</code>, or in a subagent: <code>List every statement in README.md that the code doesn't support.</code> A fresh context doesn't share the assumptions of the session that wrote the docs.</li>
+    <li><b>Ship the docs with the code</b>Docs updates go in the same PR as the change that made them necessary, so they're reviewed together.</li>
+  </ol>
+
+  <h2>Changelogs and release notes have different readers</h2>
+  <p>A changelog is for developers and integrators: what changed, version by version. The Keep a Changelog format groups entries under Added, Changed, Deprecated, Removed, Fixed and Security. Release notes are for users: what they'll notice, in their language, with breaking changes and required actions first. Both start from the same input, the commits or merged PRs since the last tag. Commit messages that follow a convention such as Conventional Commits make that input much easier to sort.</p>
+  <pre data-label="Draft a changelog entry"><code class="language-bash">git log v2.3.0..HEAD --no-merges --format='%s' | claude -p \
+  "Draft a CHANGELOG.md entry for v2.4.0 in Keep a Changelog format
+  (Added, Changed, Deprecated, Removed, Fixed, Security). One line per
+  user-visible change; skip refactors, tests and CI. Put breaking changes
+  first under Changed, prefixed with BREAKING:. Mark any line you are
+  unsure about with [CHECK]."</code></pre>
+  <p>Read every <code>[CHECK]</code> line, and every line marked BREAKING. GitHub can also generate release notes automatically from merged PRs, which works well as a raw list. Claude's draft is worth it when you want summaries written for users. The capstone used the same approach for its first release (<a href="#m14-6">lesson 14.6</a>).</p>
+
+  <h2>What not to delegate</h2>
+  <table>
+    <thead><tr><th>Task</th><th>Who does it</th></tr></thead>
+    <tbody>
+      <tr><td>Summarizing what a diff changed</td><td>Claude, then you skim it</td></tr>
+      <tr><td>Changelog and release-note drafts</td><td>Claude drafts, you edit</td></tr>
+      <tr><td>README and setup steps</td><td>Claude drafts, you run them before merging</td></tr>
+      <tr><td>The why: motivation, tradeoffs, rejected alternatives</td><td>You write it; Claude can tighten the wording</td></tr>
+      <tr><td>Breaking-change and migration instructions</td><td>Claude drafts; you carry them out before publishing</td></tr>
+      <tr><td>Security advisories, incident reports, promises to customers</td><td>You own the facts and the wording</td></tr>
+    </tbody>
+  </table>
+  <p>Two more rules. Don't let the session that wrote the docs be the one that approves them. And check generated examples for real data: tokens, emails or customer names copied from fixtures or logs into a README are a leak waiting to be published.</p>
+
+  <h3>The docs checklist</h3>
+  <pre data-label="docs-checklist.md"><code class="language-markdown">- [ ] Generated from the diff, git log or code, not from old docs or memory
+- [ ] "Describe only what the diff shows"; motivation left as WHY: TODO
+- [ ] WHY written by me; changes Claude couldn't explain investigated
+- [ ] Every command and env var cited to a file, or checked by hand
+- [ ] Setup steps and samples actually run
+- [ ] Critic pass done in a fresh context
+- [ ] Changelog and release notes: [CHECK] and BREAKING lines verified
+- [ ] No real secrets or customer data in examples</code></pre>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>On your next branch (or a recent one in your practice repo), generate the PR description with the prompt above.</li>
+    <li>Fill in the WHY yourself, and look into anything Claude flagged as unexplained.</li>
+    <li>Run <code>/clear</code>, then ask for every statement in your README that the code doesn't support.</li>
+  </ol><p>What to notice: how many unsupported statements the critic pass found in docs you thought were accurate.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Generate docs from the diff, the git history and the code, never from memory.</li>
+    <li>Leave the motivation as a placeholder and write it yourself.</li>
+    <li>Ask for citations, run what can be run, and do a critic pass in a fresh context.</li>
+    <li>Changelogs serve developers and release notes serve users; verify every flagged line.</li>
+    <li>Keep the why, security and customer-facing claims with a person.</li>
+  </ul>
+  <details class="quiz"><summary>The generated PR description says the change "improves checkout performance", but the diff only restructures a query. What do you do?</summary><p>Measure it or remove it. The diff doesn't support the claim. Either you have evidence, such as a benchmark, and add it, or the sentence goes.</p></details>
+  <details class="quiz"><summary>Why ask for "WHY: TODO" instead of letting Claude write the motivation?</summary><p>The motivation (the incident, the tradeoff, the alternatives you rejected) isn't in the diff, so Claude would invent something plausible. A placeholder makes the person who knows write it.</p></details>
+  </div>
+</section>

@@ -1,0 +1,796 @@
+<section id="m2-1">
+  <p class="lead">Before you can direct an agent you need it installed, signed in and up to date. This lesson covers the install options, how to authenticate, which installs update themselves, and how to check that everything works.</p>
+
+  <h2>Check the requirements first</h2>
+  <p>Claude Code runs on macOS 13.0 or later, Windows 10 1809 or later (or Windows Server 2019+), Ubuntu 20.04+, Debian 10+ and Alpine 3.19+. You need at least 4 GB of RAM, an x64 or ARM64 machine, an internet connection, and to be in a supported country. Your shell can be Bash, Zsh, PowerShell or CMD.</p>
+  <p>On native Windows, Git for Windows is recommended because it gives Claude a Bash tool to run commands with. If you work inside WSL, you don't need it.</p>
+
+  <h2>The native installer is the recommended path</h2>
+  <p>The native installer downloads a standalone binary and keeps it updated in the background. Use it unless you have a reason not to.</p>
+  <pre data-label="macOS, Linux, WSL"><code class="language-bash">curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+  <pre data-label="Windows PowerShell"><code class="language-bash">irm https://claude.ai/install.ps1 | iex</code></pre>
+  <pre data-label="Windows CMD"><code class="language-bash">curl -fsSL https://claude.ai/install.cmd -o install.cmd &amp;&amp; install.cmd &amp;&amp; del install.cmd</code></pre>
+  <p>You can pin a channel or a version by passing an argument to the script, for example <code>curl -fsSL https://claude.ai/install.sh | bash -s stable</code>. On macOS and Linux the binary lands at <code>~/.local/bin/claude</code>, so make sure that directory is on your <code>PATH</code>.</p>
+
+  <h3>Other install methods</h3>
+  <table>
+    <thead><tr><th>Method</th><th>Install</th><th>Update</th></tr></thead>
+    <tbody>
+      <tr><td>Homebrew</td><td><code>brew install --cask claude-code</code> (stable) or <code>brew install --cask claude-code@latest</code></td><td><code>brew upgrade claude-code</code> (or the <code>@latest</code> cask)</td></tr>
+      <tr><td>WinGet</td><td><code>winget install Anthropic.ClaudeCode</code></td><td><code>winget upgrade Anthropic.ClaudeCode</code></td></tr>
+      <tr><td>Linux packages</td><td>Signed apt, dnf and apk repositories with <code>stable</code> and <code>latest</code> channels</td><td><code>sudo apt update &amp;&amp; sudo apt upgrade claude-code</code>, <code>sudo dnf upgrade claude-code</code>, or <code>apk update &amp;&amp; apk upgrade claude-code</code></td></tr>
+      <tr><td>npm</td><td><code>npm install -g @anthropic-ai/claude-code@latest</code> (Node.js 18+)</td><td>Run the same install command again</td></tr>
+    </tbody>
+  </table>
+  <p>Two Homebrew notes: the <code>claude-code</code> cask tracks the stable channel, which runs about a week behind <code>claude-code@latest</code>. For npm, don't use <code>sudo</code>, and avoid <code>npm update -g</code>; rerun the install command instead.</p>
+
+  <div class="warn"><p>Only native installs update themselves. Homebrew, WinGet, apt, dnf and apk installs do not auto-update by default, so you need to upgrade them yourself. If a lesson mentions a feature you don't see, an old version is the first thing to check.</p></div>
+
+  <h2>Sign in with the account you'll be billed through</h2>
+  <p>Run <code>claude</code> in any directory. On first run it opens a browser to sign in. You can also sign in explicitly:</p>
+  <pre><code class="language-bash">claude auth login            # browser sign-in
+claude auth login --console  # bill through a Claude Console (API) account
+claude auth status --text    # who am I signed in as?
+claude auth logout</code></pre>
+  <p>Inside a running session, the same actions are <code>/login</code> and <code>/logout</code>. The older <code>claude login</code> and <code>claude logout</code> now point to the <code>claude auth</code> versions.</p>
+  <h3>Which account type to use</h3>
+  <ul>
+    <li><b>Claude subscription</b> (Pro, Max, Ultra, Team or Enterprise): the recommended option for individuals and most teams. The free claude.ai plan has no Claude Code access.</li>
+    <li><b>Claude Console</b>: API billing with pre-paid credits, useful if your organization manages spend through the API.</li>
+    <li><b>Cloud providers</b>: Amazon Bedrock, Google Cloud's Agent Platform (formerly Vertex AI) or Microsoft Foundry, enabled with the <code>CLAUDE_CODE_USE_BEDROCK</code>, <code>CLAUDE_CODE_USE_VERTEX</code> or <code>CLAUDE_CODE_USE_FOUNDRY</code> environment variables.</li>
+  </ul>
+  <p>If you have an <code>ANTHROPIC_API_KEY</code> set in your shell, Claude Code will ask once whether to use it, and it takes precedence over your subscription login. That surprises people who expected their plan to be billed. Run <code>/status</code> in a session to see exactly which credential is in use.</p>
+  <div class="tip"><p>Need separate work and personal accounts? Give each its own config directory: <code>alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'</code>.</p></div>
+
+  <h2>Keep it updated, and verify the install</h2>
+  <p>Native installs check for updates on startup and periodically, install them in the background, and apply them the next time you start Claude Code. To update right away, or to switch builds:</p>
+  <pre><code class="language-bash">claude update            # update now
+claude install stable    # switch to the stable channel build
+claude --version         # prints the installed version</code></pre>
+  <p>You can choose a release channel with the <code>autoUpdatesChannel</code> setting (<code>"latest"</code>, the default, or <code>"stable"</code>). Settings files are covered in <a href="#m6-1">lesson 6.1</a>.</p>
+  <p>Two diagnostic tools help when something is off:</p>
+  <ul>
+    <li><code>claude doctor</code> runs read-only checks from your terminal without starting a session: install health and settings validation errors.</li>
+    <li><code>/doctor</code> inside a session runs a setup checkup and proposes fixes Claude can apply.</li>
+  </ul>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Install Claude Code with the native installer (or your preferred method from the table).</li>
+    <li>Run <code>claude --version</code> and <code>claude doctor</code>. Fix anything doctor reports.</li>
+    <li>Change into your practice repo from <a href="#m1-4">lesson 1.4</a>, run <code>claude</code>, and sign in.</li>
+    <li>In the session, run <code>/status</code> and check the version, model and account. Then type <code>/exit</code>.</li>
+  </ol><p>What to notice: <code>/status</code> tells you which credential is being used. If it isn't the account you expected, sort that out now, before you spend a day's work on the wrong billing.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>The native installer is recommended and updates itself in the background.</li>
+    <li>Homebrew, WinGet and Linux package installs need manual upgrades; npm needs the install command rerun.</li>
+    <li>Sign in with <code>claude</code>, <code>claude auth login</code> or <code>/login</code>; check with <code>claude auth status</code> or <code>/status</code>.</li>
+    <li><code>claude --version</code>, <code>claude doctor</code> and <code>/doctor</code> verify and diagnose the install.</li>
+  </ul>
+  <details class="quiz"><summary>A teammate installed via Homebrew months ago and can't find a command the docs describe. What's the likely cause?</summary><p>Their install hasn't updated. Homebrew installs don't auto-update by default, and the stable cask also lags the latest channel. They should run <code>brew upgrade claude-code</code> and check <code>claude --version</code>.</p></details>
+  <details class="quiz"><summary>You have a Max subscription, but usage is being billed to an API account. What should you check?</summary><p>Whether <code>ANTHROPIC_API_KEY</code> (or another higher-precedence credential) is set in your environment. It takes precedence over subscription login. <code>/status</code> shows which credential is in use.</p></details>
+  </div>
+</section>
+
+<section id="m2-2">
+  <p class="lead">Claude Code is a loop: gather context, take an action, check the result, repeat. Understanding that loop and the tools it uses tells you why Claude reads before it writes, why it runs your tests, and why it sometimes stops to ask permission.</p>
+
+  <h2>The loop: gather context, act, verify</h2>
+  <p>When you give Claude Code a task, the model doesn't answer in one shot. It works in turns. Each step, it decides on the next action, calls a tool to do it, reads what the tool returned, and decides again. It stops when it believes the task is done or when it needs you.</p>
+  <ol class="steps">
+    <li><b>Gather context</b>Search for relevant files, read them, check how tests are run, look at git history. The model knows nothing about your repo at the start except what's loaded automatically, such as your CLAUDE.md files, so it has to look.</li>
+    <li><b>Act</b>Edit or create files, run a command, install a package, or ask you a question.</li>
+    <li><b>Verify</b>Run the tests, the build or the linter and read the output. If something fails, that output becomes new context, and the loop goes around again.</li>
+  </ol>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 206" role="img" aria-labelledby="fig-m2-2-t">
+      <title id="fig-m2-2-t">The agent loop: from your task, Claude gathers context, acts, then verifies; a failure feeds back as new context, a pass ends the task</title>
+      <defs><marker id="arr-m2-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="70" width="100" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="62.0" y="90.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Your task</text>
+      <text x="62.0" y="107.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">a prompt</text>
+      <rect x="144" y="70" width="140" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="214.0" y="90.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Gather context</text>
+      <text x="214.0" y="107.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">search, read files</text>
+      <rect x="316" y="70" width="110" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="371.0" y="90.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Act</text>
+      <text x="371.0" y="107.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">edit or run</text>
+      <rect x="458" y="70" width="110" height="56" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="513.0" y="90.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Verify</text>
+      <text x="513.0" y="107.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">tests, build, lint</text>
+      <rect x="600" y="70" width="68" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="634.0" y="98.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Done</text>
+      <line x1="112" y1="98" x2="140" y2="98" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-2)"/>
+      <line x1="284" y1="98" x2="312" y2="98" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-2)"/>
+      <line x1="426" y1="98" x2="454" y2="98" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-2)"/>
+      <line x1="568" y1="98" x2="596" y2="98" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-2)"/>
+      <text x="584" y="54" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">passes</text>
+      <path d="M513 126 V166 H214 V130" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-2)"/>
+      <text x="364" y="186" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">fails: the output becomes new context</text>
+    </svg>
+    <figcaption>Claude goes round gather context, act, verify until the check passes; a failure becomes new context for the next round.</figcaption>
+  </figure>
+  <p>The verify step is where the quality comes from. A model that can run <code>npm test</code> and read the failure is far more reliable than one guessing whether its code works. That's why the single most useful thing you can give Claude is a check it can run: a test command, a build, a script that returns pass or fail.</p>
+
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/shop-api · claude</span></div><div class="body"><span class="u">&gt; the /health endpoint should also report database status. add it and test it</span>
+
+<span class="t">● Grep</span> "health" in src/
+<span class="t">● Read</span> src/routes/health.ts
+<span class="t">● Read</span> src/db/client.ts
+<span class="t">● Read</span> test/health.test.ts
+<span class="d">  gather context: found the route, the db client and the existing test</span>
+<span class="t">● Edit</span> src/routes/health.ts
+<span class="t">● Edit</span> test/health.test.ts
+<span class="d">  act: added a db ping and a test case</span>
+<span class="t">● Bash</span> npm test -- health
+<span class="r">  1 failed</span>: expected "ok", received "up"
+<span class="t">● Edit</span> src/routes/health.ts
+<span class="t">● Bash</span> npm test -- health
+<span class="g">  3 passed</span>
+<span class="d">  verify: failed once, fixed, passed</span></div></div>
+
+  <h2>The built-in tools</h2>
+  <p>Everything Claude does in your environment goes through a tool. These are the ones you'll see most often in a session:</p>
+  <table>
+    <thead><tr><th>Tool</th><th>What it does</th><th>Typically asks first?</th></tr></thead>
+    <tbody>
+      <tr><td><code>Read</code></td><td>Reads a file's contents</td><td>No, inside your working directories</td></tr>
+      <tr><td><code>Glob</code></td><td>Finds files by name pattern, such as <code>src/**/*.test.ts</code></td><td>No</td></tr>
+      <tr><td><code>Grep</code></td><td>Searches file contents</td><td>No</td></tr>
+      <tr><td><code>Edit</code></td><td>Changes part of an existing file</td><td>Depends on the permission mode</td></tr>
+      <tr><td><code>Write</code></td><td>Creates a file or replaces one entirely</td><td>Depends on the permission mode</td></tr>
+      <tr><td><code>Bash</code></td><td>Runs a shell command (native Windows also has a PowerShell tool)</td><td>Depends on the mode and the command</td></tr>
+      <tr><td><code>WebFetch</code>, <code>WebSearch</code></td><td>Reads a web page; searches the web</td><td>Depends on the mode and your rules</td></tr>
+      <tr><td><code>Agent</code></td><td>Starts a subagent, a separate helper with its own context</td><td>Depends on the mode</td></tr>
+    </tbody>
+  </table>
+  <p>Tools from MCP servers you connect show up too, named like <code>mcp__github__create_issue</code>. You'll meet subagents in module 7 and MCP in module 10. Tool names matter later because permission rules refer to them: <code>Bash(npm test)</code> allows one exact command, <code>Edit(src/**)</code> allows edits under <code>src/</code>.</p>
+  <div class="note"><p>Read-only tools are cheap to approve; tools that change things are where you want to pay attention. Edits are tracked by Claude Code's checkpoints, but anything a shell command changes on disk is not, so a <code>Bash</code> call deserves a closer look than an <code>Edit</code>.</p></div>
+
+  <h2>Why the model asks for permission</h2>
+  <p>A model that can run any shell command can also run <code>rm -rf</code>, push to a protected branch or send your <code>.env</code> to a web server. Usually it won't. But "usually" isn't good enough for your machine, so Claude Code puts a permission layer between the model's decision and the actual action.</p>
+  <p>Every tool call is checked before it runs:</p>
+  <ul>
+    <li><b>Deny rules</b> block it outright, in every mode.</li>
+    <li><b>Ask and allow rules</b> force a prompt or approve it without one.</li>
+    <li><b>The permission mode</b> decides the rest: in manual mode, edits and commands prompt you; in accept-edits mode, edits don't; in auto mode, a separate classifier model reviews actions instead of you.</li>
+  </ul>
+  <p>The model can't approve its own actions. When you see a prompt, Claude is waiting for a human decision: allow once, allow and remember, or refuse and tell it what to do instead. <a href="#m2-4">Lesson 2.4</a> covers the modes, and module 6 covers writing rules so routine actions stop prompting.</p>
+
+  <h2>What this means for how you work</h2>
+  <ul>
+    <li><b>Expect reading first.</b> A burst of <code>Read</code> and <code>Grep</code> calls at the start isn't wasted time; it's the agent building the context you would have built yourself.</li>
+    <li><b>Give it a way to check.</b> Name the test command in your prompt, or put it in CLAUDE.md (module 5), so the verify step actually happens.</li>
+    <li><b>Read the tool calls, not only the summary.</b> The final message says what Claude thinks it did. The tool calls show what it actually did.</li>
+  </ul>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Start <code>claude</code> in your practice repo.</li>
+    <li>Ask a read-only question: <code>how are tests run in this project, and which test file covers the most important logic? don't change anything</code>.</li>
+    <li>Watch the tool calls. Count how many <code>Read</code>, <code>Glob</code> and <code>Grep</code> calls it makes before it answers.</li>
+    <li>Press <code>Ctrl+O</code> to open the transcript viewer and look at the detail of one tool call, then press it again to close.</li>
+  </ol><p>What to notice: even a simple question triggers a gather-context phase. The answer is only as good as what it found, so check whether it looked in the places you would have.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Claude Code works in a loop: gather context, act, verify, and repeat until done.</li>
+    <li>All actions go through tools: <code>Read</code>, <code>Glob</code>, <code>Grep</code>, <code>Edit</code>, <code>Write</code>, <code>Bash</code>, web tools, subagents and MCP tools.</li>
+    <li>A check Claude can run, such as a test command, is what makes the verify step work.</li>
+    <li>Permission rules and the permission mode decide which tool calls run, prompt or get blocked; the model can't approve itself.</li>
+  </ul>
+  <details class="quiz"><summary>Why does giving Claude a test command improve results so much?</summary><p>It turns the verify step from guessing into checking. Claude can run the command, read real failures and fix them in the next pass of the loop, instead of stopping at code that only looks right.</p></details>
+  <details class="quiz"><summary>Why does a <code>Bash</code> call deserve more scrutiny than an <code>Edit</code>?</summary><p>A shell command can do anything your user can do, including deleting files, changing git state or calling the network, and its changes to disk aren't tracked by Claude Code's checkpoints. Edits through the file tools are limited to files and can be rewound.</p></details>
+  </div>
+</section>
+
+<section id="m2-3">
+  <p class="lead">A Claude Code session has a recognizable rhythm: start, prompt, watch the tool calls, answer permission prompts, steer, and finish. Knowing each part lets you stay in control without micromanaging.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 172" role="img" aria-labelledby="fig-m2-3-t">
+      <title id="fig-m2-3-t">A session runs from start, prompt, tool calls and permission prompts, through steering, to finishing</title>
+      <defs><marker id="arr-m2-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="60" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="68.0" y="80.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Start</text>
+      <text x="68.0" y="97.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">run claude</text>
+      <rect x="148" y="60" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="204.0" y="80.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Prompt</text>
+      <text x="204.0" y="97.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">type a task</text>
+      <line x1="124" y1="88" x2="144" y2="88" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-3)"/>
+      <rect x="284" y="60" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340.0" y="80.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Tool calls</text>
+      <text x="340.0" y="97.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">watch and approve</text>
+      <line x1="260" y1="88" x2="280" y2="88" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-3)"/>
+      <rect x="420" y="60" width="112" height="56" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="476.0" y="80.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Steer</text>
+      <text x="476.0" y="97.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Esc, queue, /btw</text>
+      <line x1="396" y1="88" x2="416" y2="88" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-3)"/>
+      <rect x="556" y="60" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="612.0" y="80.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Finish</text>
+      <text x="612.0" y="97.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">commit, /clear</text>
+      <line x1="532" y1="88" x2="552" y2="88" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-3)"/>
+      <path d="M476 60 V40 H340 V56" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-3)"/>
+      <text x="408" y="26" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">interrupt and redirect</text>
+      <text x="612" y="136" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">saved: resume with</text>
+      <text x="612" y="154" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">claude -c or -r</text>
+    </svg>
+    <figcaption>A session has a rhythm: start, prompt, watch the tool calls, answer permission prompts, steer, and finish.</figcaption>
+  </figure>
+
+  <h2>Starting a session</h2>
+  <p>Always start Claude Code from the root of the project you want to work on. That directory becomes the working directory: Claude can read files in it without asking, and it loads the project's CLAUDE.md from there.</p>
+  <pre><code class="language-bash">cd ~/code/shop-api
+claude                                   # interactive session
+claude "explain the checkout flow"       # interactive, with a first prompt
+claude -n checkout-refactor              # name the session as it starts</code></pre>
+  <p>The first time you open a folder, Claude Code may ask you to confirm that you trust it, because project files can carry settings that affect what Claude is allowed to do. Only trust repositories you'd be willing to run scripts from.</p>
+  <p>You'll see a prompt box and a status line underneath it showing, among other things, the current permission mode. Interactive sessions start in auto mode by default; <a href="#m2-4">lesson 2.4</a> explains what that means and how to change it.</p>
+
+  <h2>Prompt, tool calls and permission prompts</h2>
+  <p>You type a task and press Enter. From then on the screen shows the loop from <a href="#m2-2">lesson 2.2</a>: short lines for each tool call, Claude's commentary between them, and a final summary.</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/shop-api · claude</span></div><div class="body"><span class="u">&gt; rename the getCart helper to loadCart everywhere and run the tests</span>
+
+<span class="t">● Grep</span> "getCart" in src/ test/
+<span class="d">  Found 7 references in 4 files.</span>
+<span class="t">● Edit</span> src/cart/service.ts
+<span class="t">● Edit</span> src/routes/cart.ts
+<span class="t">● Edit</span> src/routes/checkout.ts
+<span class="t">● Edit</span> test/cart.test.ts
+<span class="t">● Bash</span> npm test
+<span class="y">  Allow this command?</span> <span class="d">(permission prompt, if your mode asks)</span>
+<span class="g">  42 passed</span>
+Renamed getCart to loadCart in 4 files. All 42 tests pass.</div></div>
+  <p>When a tool call needs approval, Claude stops and shows what it wants to run. You can allow it once, choose an option such as "Yes, and don't ask again" (which saves an allow rule to <code>.claude/settings.local.json</code>), or refuse. Press <code>Tab</code> on a prompt to attach a comment to your answer, for example "no, use <code>pnpm test</code> instead". A refusal with a reason is far more useful than a bare no.</p>
+
+  <h3>The task checklist</h3>
+  <p>For multi-step work, Claude keeps a checklist of what it plans to do and ticks items off as it goes. Press <code>Ctrl+T</code> to show or hide it. The checklist is a quick way to spot scope creep: if you asked for a bug fix and the list has eight items including "refactor the logger", stop and ask why.</p>
+  <h3>Seeing more detail</h3>
+  <p>Tool calls are collapsed to one line by default. <code>Ctrl+O</code> opens the transcript viewer with full tool input and output, timestamps and which model answered each message.</p>
+
+  <h2>Steering while Claude works</h2>
+  <p>You don't have to wait for a turn to finish to influence it.</p>
+  <ul>
+    <li><b>Interrupt with <code>Esc</code>.</b> Claude stops at once and keeps the work so far. Then type a correction: <code>stop, don't touch the migration files; only change the service</code>.</li>
+    <li><b>Queue a message.</b> Type while Claude is working and press Enter. The message is sent after the current turn. Useful for "also update the README when you're done".</li>
+    <li><b>Ask a side question with <code>/btw</code>.</b> <code>/btw what does the -- in npm test -- health do?</code> gets an answer without adding it to the conversation.</li>
+    <li><b>Roll back with <code>Esc Esc</code>.</b> On an empty prompt, pressing Esc twice opens the rewind menu, which can restore code, conversation or both to an earlier point. Rewind is covered in <a href="#m4-6">lesson 4.6</a>.</li>
+  </ul>
+  <div class="tip"><p>Watch the first minute of every task. Most wrong turns are visible in the first few tool calls: reading the wrong module, misunderstanding the task, heading for the wrong file. An early <code>Esc</code> costs seconds; a late one costs a messy diff.</p></div>
+
+  <h2>Continuing, resuming and ending</h2>
+  <p>Sessions are saved automatically, so closing the terminal doesn't lose your conversation.</p>
+  <table>
+    <thead><tr><th>Goal</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>Pick up the most recent session in this directory</td><td><code>claude -c</code> (or <code>--continue</code>)</td></tr>
+      <tr><td>Choose from a list of past sessions</td><td><code>claude -r</code> (or <code>--resume</code>), or <code>/resume</code> inside a session</td></tr>
+      <tr><td>Resume a named session</td><td><code>claude -r checkout-refactor</code></td></tr>
+      <tr><td>Name the current session</td><td><code>/rename checkout-refactor</code></td></tr>
+      <tr><td>Start fresh on an unrelated task</td><td><code>/clear</code> (the old session is kept and resumable)</td></tr>
+      <tr><td>Get a one-line summary of where you are</td><td><code>/recap</code></td></tr>
+      <tr><td>Exit</td><td><code>/exit</code>, or <code>Ctrl+D</code> twice</td></tr>
+    </tbody>
+  </table>
+  <p>Resuming restores the conversation, the model and the permission mode. Some startup flags, such as <code>--add-dir</code>, are not restored and need to be passed again.</p>
+  <p>A good rule: one task, one session. When you finish a task, commit, then <code>/clear</code> or exit before starting the next one. Leftover context from the previous task distracts the model and costs tokens. Module 3 explains why in detail.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, start <code>claude -n first-session</code>.</li>
+    <li>Ask for a small, harmless multi-step change, for example <code>add a short comment above each exported function in one file explaining what it does</code>.</li>
+    <li>While it works, press <code>Ctrl+T</code> to see the checklist. Press <code>Esc</code> partway through, then type <code>continue, but skip the last function</code>.</li>
+    <li>Exit with <code>/exit</code>, then run <code>claude -r first-session</code> and confirm the conversation is still there. Discard the change with <code>git restore .</code> when you're done.</li>
+  </ol><p>What to notice: interrupting doesn't throw work away, and a named session is easy to find again. Both make it cheap to steer early and often.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Start Claude Code from the project root; that becomes its working directory.</li>
+    <li>Answer permission prompts with a reason when you refuse (<code>Tab</code> adds a comment).</li>
+    <li><code>Ctrl+T</code> shows the task checklist and <code>Ctrl+O</code> shows full tool detail.</li>
+    <li><code>Esc</code> interrupts and keeps work; typing while Claude works queues a message.</li>
+    <li>Use <code>claude -c</code>, <code>claude -r</code>, <code>/rename</code> and <code>/clear</code> to manage sessions: one task per session.</li>
+  </ul>
+  <details class="quiz"><summary>Claude is reading files in a module unrelated to your task. What should you do, and why now?</summary><p>Press <code>Esc</code> and redirect it with a specific instruction. Wrong turns in the first few tool calls are cheap to fix; letting it continue fills context with irrelevant files and may lead to edits in the wrong place.</p></details>
+  <details class="quiz"><summary>Why start a new session (or <code>/clear</code>) between unrelated tasks instead of continuing the same one?</summary><p>Context from the previous task stays in the conversation, distracting the model and using tokens. A fresh session starts with only what's relevant. The old session is kept, so you can resume it if needed.</p></details>
+  </div>
+</section>
+
+<section id="m2-4">
+  <p class="lead">The permission mode decides what Claude may do without asking you. Picking the right mode for the task is the main way you trade speed for oversight, and it's the setting most worth understanding before you hand Claude real work.</p>
+
+  <h2>The six modes</h2>
+  <table>
+    <thead><tr><th>Mode</th><th>What runs without asking</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td><code>default</code> (shown as manual mode)</td><td>Reads in working directories and actions you've pre-approved. Edits and commands prompt.</td><td>Sensitive or unfamiliar code; learning how Claude works</td></tr>
+      <tr><td><code>acceptEdits</code></td><td>Reads, edits in the working directory, and common filesystem commands (<code>mkdir</code>, <code>touch</code>, <code>rm</code>, <code>rmdir</code>, <code>mv</code>, <code>cp</code>, <code>sed</code>)</td><td>Iterating on code you'll review as a diff</td></tr>
+      <tr><td><code>plan</code></td><td>Reads and exploration. File edits are blocked until you approve a plan.</td><td>Agreeing on an approach before any change</td></tr>
+      <tr><td><code>auto</code></td><td>Everything, with a background classifier reviewing each action that isn't already allowed or blocked by a rule</td><td>Longer tasks with fewer interruptions</td></tr>
+      <tr><td><code>dontAsk</code></td><td>Reads and pre-approved tools only. Anything that would prompt is denied.</td><td>Locked-down scripts and CI</td></tr>
+      <tr><td><code>bypassPermissions</code></td><td>Everything except explicit ask rules and removals of critical paths</td><td>Disposable containers and VMs only</td></tr>
+    </tbody>
+  </table>
+  <p>Two rules hold in every mode. Deny rules always apply, even in <code>bypassPermissions</code>. And allow rules have no effect in <code>bypassPermissions</code>, because everything is already allowed.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 252" role="img" aria-labelledby="fig-m2-4-t">
+      <title id="fig-m2-4-t">Permission modes on a scale from more oversight to more speed: manual, accept edits, auto, bypass; plan and dontAsk sit off the scale</title>
+      <defs><marker id="arr-m2-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="50" width="146" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="85.0" y="72.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">manual (default)</text>
+      <text x="85.0" y="89.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">edits, commands ask</text>
+      <rect x="182" y="50" width="146" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="255.0" y="72.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">accept edits</text>
+      <text x="255.0" y="89.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">edits don’t ask</text>
+      <rect x="352" y="50" width="146" height="60" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="425.0" y="72.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">auto</text>
+      <text x="425.0" y="89.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">a classifier reviews</text>
+      <rect x="522" y="50" width="146" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="595.0" y="72.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">bypass</text>
+      <text x="595.0" y="89.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">no second opinion</text>
+      <text x="425" y="34" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">interactive sessions start here</text>
+      <circle cx="541" cy="34" r="4" fill="var(--il-accent)"/>
+      <text x="553" y="34" font-size="12" fill="var(--il-ink)" text-anchor="start" dominant-baseline="middle">throwaway VMs only</text>
+      <line x1="14" y1="134" x2="666" y2="134" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-4)" marker-start="url(#arr-m2-4)"/>
+      <text x="12" y="154" font-size="13" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">More oversight</text>
+      <text x="668" y="154" font-size="13" fill="var(--il-muted)" text-anchor="end" dominant-baseline="middle">More speed</text>
+      <text x="12" y="210" font-size="13" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">Off the scale</text>
+      <rect x="136" y="182" width="256" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="264.0" y="202.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">plan</text>
+      <text x="264.0" y="219.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">edits blocked until you approve</text>
+      <rect x="412" y="182" width="256" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="540.0" y="202.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">dontAsk</text>
+      <text x="540.0" y="219.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">anything that would prompt is denied</text>
+    </svg>
+    <figcaption>Moving right, more actions run without asking you. Plan and dontAsk are special cases off this scale.</figcaption>
+  </figure>
+  <div class="note"><p>Note that <code>acceptEdits</code> auto-approves <code>rm</code> and <code>mv</code> in your working directory. That's convenient, but it's one more reason to commit before a session: shell changes aren't covered by Claude Code's checkpoints.</p></div>
+
+  <h2>Interactive sessions start in auto mode</h2>
+  <p>In current versions, interactive terminal and VS Code sessions start in <code>auto</code> mode on every plan and provider. That's a change from older versions, where sessions started in manual mode, so older guides and colleagues may tell you otherwise.</p>
+  <p>Non-interactive runs (<code>claude -p</code>, covered in module 12) start in <code>default</code> mode, and anything that would need a prompt is denied unless you've allowed it.</p>
+  <p>Auto mode needs a supported model and can be disabled by an administrator. If it isn't available, a session that would start in auto starts in manual mode instead. Check the status line to see where you are.</p>
+  <h3>Choosing a different starting mode</h3>
+  <pre><code class="language-bash">claude --permission-mode manual        # manual is an alias for default
+claude --permission-mode plan
+claude --permission-mode acceptEdits</code></pre>
+  <p>To change your personal default, set <code>permissions.defaultMode</code> in your user settings (<code>~/.claude/settings.json</code>). A project's <code>.claude/settings.json</code> can set <code>acceptEdits</code> or <code>plan</code> as the starting mode, but a value of <code>auto</code> or <code>bypassPermissions</code> in project or local settings is ignored, so a cloned repo can't quietly switch off your prompts. Settings files are covered in <a href="#m6-1">lesson 6.1</a>.</p>
+
+  <h2>Shift+Tab cycles modes during a session</h2>
+  <p>Press <code>Shift+Tab</code> to move through the modes. The cycle is:</p>
+  <p><code>default</code> → <code>acceptEdits</code> → <code>plan</code> → <code>bypassPermissions</code> (only if enabled) → <code>auto</code></p>
+  <p>From <code>auto</code>, the next press goes back to <code>default</code>. Since sessions start in auto, your first press puts you in manual mode. <code>dontAsk</code> is never in the cycle; it can only be set with a flag. The status line shows the current mode:</p>
+  <pre><code class="language-bash">⏸ manual mode on
+⏵⏵ accept edits on
+⏸ plan mode on
+⏵⏵ auto mode on</code></pre>
+
+  <h2>How auto mode decides</h2>
+  <p>In auto mode, reads and edits inside your working directory are approved first. Every other action that isn't settled by a rule goes to a separate classifier model, which approves it or blocks it. Blocked by default are things like piping a download into a shell (<code>curl | bash</code>), sending sensitive data to external services, production deploys and migrations, force pushes, <code>git reset --hard</code>, <code>terraform destroy</code> and mass deletion of cloud storage.</p>
+  <p>Some safety valves are built in. Very broad allow rules such as <code>Bash(*)</code> are dropped when you enter auto mode, while narrow ones stay. If the classifier blocks three actions in a row, or 20 in total, auto mode pauses and Claude goes back to asking you. Recent denials show up in <code>/permissions</code> under "Recently blocked".</p>
+  <p>Auto mode is a strong default for well-scoped work in a repo you've committed. It is not a reason to stop reviewing diffs: the classifier judges whether an action is dangerous, not whether your code is correct.</p>
+
+  <h2>When to use each mode</h2>
+  <ul>
+    <li><b>Manual</b> for your first sessions with Claude Code, for unfamiliar codebases, and for anything near production config, auth or payments. Watching each action teaches you how Claude works.</li>
+    <li><b>Plan</b> whenever the approach isn't obvious. Reading a plan is much faster than reading a wrong diff. Module 4 covers it in depth in <a href="#m4-3">lesson 4.3</a>.</li>
+    <li><b>Accept edits</b> when you're iterating on code you'll review as a whole, and you still want to approve commands.</li>
+    <li><b>Auto</b> for well-scoped tasks on a committed tree, where constant prompts would just train you to click yes.</li>
+    <li><b>Don't ask</b> in scripts and CI, together with explicit allow rules.</li>
+  </ul>
+
+  <h3>Bypass modes belong in throwaway environments</h3>
+  <p><code>bypassPermissions</code>, also reachable with <code>--dangerously-skip-permissions</code>, removes the prompts and the classifier. Claude can run any command your user can, with no second opinion. A misunderstood instruction or a malicious line in a README it reads can turn into a deleted directory or leaked credentials.</p>
+  <div class="warn"><p>Use bypass mode only in a disposable container or VM with no production credentials and nothing you can't recreate. Claude Code refuses it when running as root or under sudo on macOS and Linux unless it detects a recognized sandbox, and you can't switch into it mid-session unless the session started with it or with <code>--allow-dangerously-skip-permissions</code>.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Commit your practice repo, then start <code>claude</code> and check the status line: you should see auto mode.</li>
+    <li>Press <code>Shift+Tab</code> repeatedly and watch the label change through each mode until you're back where you started.</li>
+    <li>Switch to manual mode and ask: <code>create a file notes/mode-test.md with one line of text, then run git status</code>. Answer the edit and command prompts.</li>
+    <li>Delete the file, switch to accept edits mode, and repeat the request. Note which prompts disappeared.</li>
+  </ol><p>What to notice: in manual mode both the edit and the command prompt; in accept edits the file edit goes through but <code>git status</code> may still ask. The mode changes how much you see, not what Claude is trying to do.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Six modes: default (manual), acceptEdits, plan, auto, dontAsk and bypassPermissions.</li>
+    <li>Interactive sessions start in auto mode; <code>claude -p</code> starts in default and denies anything that would prompt.</li>
+    <li><code>Shift+Tab</code> cycles default, acceptEdits, plan, (bypass if enabled), auto; <code>dontAsk</code> is flag-only.</li>
+    <li>Deny rules apply in every mode; project settings can't set auto or bypass as the starting mode.</li>
+    <li>Bypass modes belong only in disposable, isolated environments.</li>
+  </ul>
+  <details class="quiz"><summary>Your session is in auto mode and Claude's change passed every classifier check. Do you still need to review the diff?</summary><p>Yes. The classifier judges whether actions are dangerous, such as force pushes or data exfiltration. It doesn't judge whether the code is correct, secure in its logic or fits your architecture.</p></details>
+  <details class="quiz"><summary>Why are <code>auto</code> and <code>bypassPermissions</code> ignored as <code>defaultMode</code> in a project's <code>.claude/settings.json</code>?</summary><p>Because anyone can commit that file. If a cloned repository could switch your session into a no-prompt mode, opening an untrusted repo could let it run commands without your oversight. Those modes must come from your own user settings, managed settings or a flag.</p></details>
+  </div>
+</section>
+
+<section id="m2-5">
+  <p class="lead">Slash commands control the session itself: clearing context, switching models, reviewing changes, checking settings. You'll use a dozen of them every day. This lesson groups the ones worth knowing so you can find them without scrolling through the full menu.</p>
+
+  <h2>How slash commands work</h2>
+  <p>Type <code>/</code> at the start of the prompt to open a filterable menu of commands. Keep typing to narrow it down, and press Enter to run one. A few things to know:</p>
+  <ul>
+    <li>Commands are only recognized at the start of a message. A <code>/</code> in the middle of a prompt offers completion but doesn't run anything.</li>
+    <li>Many commands take arguments, such as <code>/compact focus on the auth bug</code> or <code>/model sonnet</code>.</li>
+    <li>The menu also lists skills, including bundled ones, plus commands from plugins and MCP servers. Not every command is visible on every plan or platform.</li>
+    <li><code>/help</code> shows help and the command list. When in doubt about a command, check there or the changelog, since commands are added and renamed regularly.</li>
+  </ul>
+
+  <h2>Session commands</h2>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/clear [name]</code></td><td>Starts a new conversation with empty context. The old one is kept; the optional name labels it in <code>/resume</code>.</td></tr>
+      <tr><td><code>/resume [session]</code></td><td>Switches to another session by name or ID, or opens the picker</td></tr>
+      <tr><td><code>/rename [name]</code></td><td>Names the current session</td></tr>
+      <tr><td><code>/branch [name]</code></td><td>Copies the conversation so far into a branch and switches to it; the original is kept</td></tr>
+      <tr><td><code>/rewind</code></td><td>Rolls back code, conversation or both to an earlier checkpoint (also <code>Esc Esc</code> on an empty prompt)</td></tr>
+      <tr><td><code>/recap</code></td><td>One-line summary of the session</td></tr>
+      <tr><td><code>/btw [question]</code></td><td>Side question that doesn't join the conversation history</td></tr>
+      <tr><td><code>/copy [N]</code>, <code>/export [filename]</code></td><td>Copy the last (or Nth-latest) response; export the conversation as text</td></tr>
+      <tr><td><code>/exit</code></td><td>Exit (alias <code>/quit</code>)</td></tr>
+    </tbody>
+  </table>
+  <p>The habit to build: <code>/clear</code> between unrelated tasks. Naming the session you're leaving, as in <code>/clear oauth-migration</code>, makes it easy to come back to.</p>
+
+  <h2>Context and configuration commands</h2>
+  <h3>Context</h3>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/context</code></td><td>Shows a colored grid of what's using the context window, with suggestions</td></tr>
+      <tr><td><code>/compact [instructions]</code></td><td>Summarizes the conversation to free space, optionally focused on what matters</td></tr>
+      <tr><td><code>/memory</code></td><td>Opens your CLAUDE.md files for editing and manages auto memory</td></tr>
+      <tr><td><code>/add-dir &lt;path&gt;</code></td><td>Gives Claude access to another directory, such as a shared library</td></tr>
+    </tbody>
+  </table>
+  <p>Module 3 is all about context; <a href="#m3-3">lesson 3.3</a> goes deep on <code>/context</code>, <code>/compact</code> and <code>/clear</code>.</p>
+
+  <h3>Configuration</h3>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/model [model]</code>, <code>/effort [level]</code>, <code>/fast</code></td><td>Choose the model, effort level and fast mode (<a href="#m2-6">lesson 2.6</a>)</td></tr>
+      <tr><td><code>/config</code></td><td>Settings interface for personal options such as editor mode and output style</td></tr>
+      <tr><td><code>/status</code></td><td>Version, model, account, connectivity and which settings files are in effect</td></tr>
+      <tr><td><code>/permissions</code></td><td>View and manage allow, ask and deny rules, and recent auto-mode denials</td></tr>
+      <tr><td><code>/init</code></td><td>Generates a CLAUDE.md for the project (<a href="#m5-2">lesson 5.2</a>)</td></tr>
+      <tr><td><code>/usage</code></td><td>Session cost, plan usage limits and activity (aliases <code>/cost</code>, <code>/stats</code>)</td></tr>
+      <tr><td><code>/terminal-setup</code>, <code>/keybindings</code></td><td>Set up Shift+Enter for newlines in some terminals; open your keybindings file</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review and help commands</h2>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/diff</code></td><td>Review working-tree changes, including Claude's edits</td></tr>
+      <tr><td><code>/review</code> (alias of <code>/code-review</code>)</td><td>Reviews the current diff, or a PR, branch or path, for bugs</td></tr>
+      <tr><td><code>/security-review</code></td><td>Security review of your branch's changes against the default branch</td></tr>
+      <tr><td><code>/simplify</code></td><td>Reviews changed code for cleanup and applies fixes (quality, not bugs)</td></tr>
+      <tr><td><code>/help</code>, <code>/doctor</code>, <code>/changelog</code></td><td>Help and command list; setup checkup with fixes; release notes (old name <code>/release-notes</code> still works)</td></tr>
+      <tr><td><code>/bug</code>, <code>/feedback</code></td><td>Report a problem or send product feedback, with a consent step</td></tr>
+    </tbody>
+  </table>
+  <div class="tip"><p>Before you commit anything Claude wrote, run <code>/diff</code> to read the changes and <code>/review</code> for a second opinion. A fresh reviewer often catches what the session that wrote the code talked itself past. You'll see this in practice in <a href="#m2-8">lesson 2.8</a>.</p></div>
+
+  <h2>Custom commands are now skills</h2>
+  <p>You can add your own slash commands. Older guides tell you to put Markdown files in <code>.claude/commands/</code>. That still works, but custom commands and skills have been merged, and skills are the preferred format for new work. A skill lives in <code>.claude/skills/&lt;name&gt;/SKILL.md</code> (or <code>~/.claude/skills/</code> for personal ones) and appears in the same <code>/</code> menu. If a skill and a command share a name, the skill wins.</p>
+  <p>Module 8 covers skills fully, starting with <a href="#m8-1">lesson 8.1</a>.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Start <code>claude</code> in your practice repo and type <code>/</code>. Scroll the menu and find three commands you didn't know existed.</li>
+    <li>Run <code>/status</code>, then <code>/context</code>. Note how much of the window is used before you've asked anything.</li>
+    <li>Ask Claude to make a tiny change (for example, fix a typo in a comment), then run <code>/diff</code> to see it.</li>
+    <li>Run <code>/clear practice-typo</code>, then <code>/resume</code> and confirm the old session is listed under that name. Discard the change with git.</li>
+  </ol><p>What to notice: the context grid isn't empty at the start; system instructions, memory files and tool descriptions are already loaded. That baseline is what module 3 teaches you to manage.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Commands run only when <code>/</code> is at the start of the message; <code>/help</code> lists them.</li>
+    <li>Session: <code>/clear</code>, <code>/resume</code>, <code>/rename</code>, <code>/rewind</code>, <code>/btw</code>, <code>/exit</code>.</li>
+    <li>Context and config: <code>/context</code>, <code>/compact</code>, <code>/memory</code>, <code>/model</code>, <code>/status</code>, <code>/permissions</code>, <code>/usage</code>.</li>
+    <li>Review: <code>/diff</code>, <code>/review</code>, <code>/security-review</code>, <code>/simplify</code>.</li>
+    <li>Custom commands are merged into skills; <code>.claude/commands/</code> still works but skills are preferred.</li>
+  </ul>
+  <details class="quiz"><summary>You finished a bug fix and want to start on an unrelated feature. Which command, and why?</summary><p><code>/clear</code>, ideally with a name such as <code>/clear bugfix-123</code>. It gives the new task an empty context so leftover details from the bug fix don't distract Claude, and the old session stays resumable.</p></details>
+  <details class="quiz"><summary>A teammate created <code>.claude/commands/deploy.md</code> and you created a skill named <code>deploy</code>. Which runs when you type <code>/deploy</code>?</summary><p>The skill. When a skill and a custom command share a name, the skill takes precedence.</p></details>
+  </div>
+</section>
+
+<section id="m2-6">
+  <p class="lead">Which model Claude Code uses, and how hard it thinks, affects quality, speed and cost. This lesson covers the current model aliases, effort levels, <code>ultrathink</code> and fast mode, and gives you a simple way to choose for each task.</p>
+
+  <h2>Use aliases, not version numbers</h2>
+  <p>You pick a model with an alias, which always points at the current version of that model family:</p>
+  <table>
+    <thead><tr><th>Alias</th><th>Resolves to (Anthropic API)</th><th>Good for</th></tr></thead>
+    <tbody>
+      <tr><td><code>default</code></td><td>Your account's default: Opus 5.5 on most providers</td><td>Leaving it to the default</td></tr>
+      <tr><td><code>opus</code> (also <code>best</code>)</td><td>Opus 5.5</td><td>Most coding work: features, debugging, refactors</td></tr>
+      <tr><td><code>sonnet</code></td><td>Sonnet 5.5</td><td>Lighter tasks where cost matters</td></tr>
+      <tr><td><code>haiku</code></td><td>Haiku 5.5</td><td>Simple, high-volume jobs, often in subagents</td></tr>
+      <tr><td><code>fable</code></td><td>Fable 5.2</td><td>The hardest, longest-running tasks</td></tr>
+      <tr><td><code>opusplan</code></td><td>Opus in plan mode, Sonnet for execution</td><td>Careful planning with cheaper execution</td></tr>
+    </tbody>
+  </table>
+  <p>On other providers some aliases resolve differently; for example, Microsoft Foundry defaults to Sonnet 5.5, and <code>sonnet</code> and <code>haiku</code> point to older versions on some cloud providers. <code>/status</code> shows which model you're actually running. There are also 1M-token context variants such as <code>sonnet[1m]</code> and <code>opus[1m]</code>.</p>
+  <h3>Switching models</h3>
+  <pre><code class="language-bash">claude --model sonnet             # for this session
+claude --model claude-opus-5-5    # a full model ID also works</code></pre>
+  <p>Inside a session, <code>/model</code> opens a picker, and <code>/model sonnet</code> switches directly. A <code>/model</code> choice is saved as your default; the picker also lets you apply a choice to the current session only. <code>Option+P</code> (macOS) or <code>Alt+P</code> switches model without clearing what you've typed.</p>
+
+  <h2>Effort controls how much the model thinks</h2>
+  <p>On the current models, extended thinking can't be switched off; the effort level controls how much the model reasons. Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2 support <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> and <code>max</code>, and default to <code>medium</code>.</p>
+  <pre><code class="language-bash">/effort high          # in a session
+/effort status        # show the current level
+/effort auto          # clear your choice, back to the model default
+claude --effort high  # at startup</code></pre>
+  <p>In the <code>/model</code> picker, the left and right arrows adjust effort too. You can save a default with the <code>effortLevel</code> setting, which accepts <code>low</code> through <code>xhigh</code> but not <code>max</code>.</p>
+  <p>Higher effort means more reasoning per step: slower, more tokens, and usually better results on hard problems. Lower effort is faster and cheaper, and can reduce quality. Medium is a sensible everyday level; raise it for tricky debugging or design work, and lower it for mechanical changes.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 170" role="img" aria-labelledby="fig-m2-6-t">
+      <title id="fig-m2-6-t">Effort levels from low to max, with medium as the default; lower is faster and cheaper, higher reasons more but is slower and uses more tokens</title>
+      <defs><marker id="arr-m2-6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="24" width="116" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="70.0" y="52.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">low</text>
+      <rect x="147" y="24" width="116" height="56" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="205.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">medium</text>
+      <text x="205.0" y="61.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">default</text>
+      <rect x="282" y="24" width="116" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340.0" y="52.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">high</text>
+      <rect x="417" y="24" width="116" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="475.0" y="52.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">xhigh</text>
+      <rect x="552" y="24" width="116" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="610.0" y="52.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">max</text>
+      <line x1="14" y1="108" x2="666" y2="108" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m2-6)" marker-start="url(#arr-m2-6)"/>
+      <text x="12" y="130" font-size="13" fill="var(--il-ink)" text-anchor="start" dominant-baseline="middle">Faster, cheaper</text>
+      <text x="12" y="150" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">can reduce quality</text>
+      <text x="668" y="130" font-size="13" fill="var(--il-ink)" text-anchor="end" dominant-baseline="middle">Slower, more tokens</text>
+      <text x="668" y="150" font-size="12" fill="var(--il-muted)" text-anchor="end" dominant-baseline="middle">usually better on hard problems</text>
+    </svg>
+    <figcaption>Effort runs from low to max; medium is the default. Raise it for hard problems, lower it for mechanical changes.</figcaption>
+  </figure>
+  <h3><code>ultrathink</code> for one hard turn</h3>
+  <p>Include the word <code>ultrathink</code> anywhere in a prompt to ask for deeper reasoning on that turn only, without changing your effort setting:</p>
+  <pre><code class="language-markdown">ultrathink: the order total is sometimes off by one cent after applying two
+discounts. Work out every place rounding happens before proposing a fix.</code></pre>
+  <div class="note"><p>Older guides say "think", "think hard" or "think more" trigger extended thinking. They don't any more; those are ordinary words. <code>ultrathink</code> is the one remaining keyword. The <code>Option+T</code> / <code>Alt+T</code> thinking toggle has no effect on the 5.5 models or Fable, where effort controls thinking instead.</p></div>
+  <p>You may also see <code>ultracode</code> alongside the effort levels, as in <code>/effort ultracode</code>. It isn't an effort level but a separate mode in which Claude orchestrates dynamic workflows for substantial tasks. You won't need it for this module.</p>
+
+  <h2>Fast mode trades money for speed</h2>
+  <p>Fast mode runs the same model up to 2.5 times faster, at a higher price per token. Quality doesn't change; cost does. For Opus 5.5, fast mode is billed at $8 per million input tokens and $40 per million output tokens.</p>
+  <ul>
+    <li>Turn it on with <code>/fast</code>, <code>Option+O</code> / <code>Alt+O</code>, or <code>"fastMode": true</code> in user settings. A <code>↯</code> icon shows when it's on.</li>
+    <li>On subscription plans, fast mode is billed to usage credits, not your plan's included usage, so usage credits must be turned on (<code>/usage-credits</code>). On Team and Enterprise, an Owner has to enable it.</li>
+    <li>It isn't available on Amazon Bedrock, Microsoft Foundry or Claude Platform on AWS.</li>
+    <li>The first time you enable it in a conversation, the conversation so far is billed as a cache write at fast-mode prices. Turning it on late in a long session is not free.</li>
+  </ul>
+  <div class="warn"><p>Fast mode is easy to leave on by accident. Use it when waiting is the real cost, such as a live debugging session with a teammate, and turn it off afterwards. Check <code>/usage</code> if your spend looks higher than expected.</p></div>
+
+  <h2>Choosing for the task</h2>
+  <table>
+    <thead><tr><th>Task</th><th>A reasonable starting point</th></tr></thead>
+    <tbody>
+      <tr><td>Everyday features, bug fixes, refactors</td><td>Default model (Opus 5.5) at medium effort</td></tr>
+      <tr><td>Tricky bug, unclear design, subtle concurrency or money logic</td><td>Raise effort to high or xhigh, or use <code>ultrathink</code> for the key turn</td></tr>
+      <tr><td>Mechanical edits, renames, formatting, boilerplate</td><td>Lower effort, or <code>sonnet</code></td></tr>
+      <tr><td>Very hard, long-running work</td><td><code>fable</code></td></tr>
+      <tr><td>You want a careful plan but cheaper execution</td><td><code>opusplan</code></td></tr>
+      <tr><td>You're blocked waiting and speed matters more than cost</td><td>Fast mode, briefly</td></tr>
+    </tbody>
+  </table>
+  <p>Don't over-tune. The biggest quality gains come from clear prompts and good context (module 3), not from model switching. Change one variable at a time and notice the difference.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Start <code>claude</code> in your practice repo and run <code>/status</code> and <code>/effort status</code> to see your current model and effort.</li>
+    <li>Ask a read-only question that requires some reasoning, such as <code>what could go wrong if two requests update the same record at once in this codebase?</code></li>
+    <li>Run <code>/clear</code>, set <code>/effort high</code>, and ask the same question. Compare the depth and the time taken.</li>
+    <li>Run <code>/effort auto</code> to return to the default, then check <code>/usage</code>.</li>
+  </ol><p>What to notice: higher effort often finds more cases but takes longer. Decide for yourself where the extra wait is worth it.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Pick models by alias: <code>opus</code> (Opus 5.5, the default), <code>sonnet</code>, <code>haiku</code>, <code>fable</code>, <code>opusplan</code>.</li>
+    <li>Effort levels run from <code>low</code> to <code>max</code>; the default on current models is <code>medium</code>.</li>
+    <li><code>ultrathink</code> deepens one turn; "think hard" is just text.</li>
+    <li>Fast mode is the same model, faster and more expensive, billed to usage credits on subscriptions.</li>
+  </ul>
+  <details class="quiz"><summary>What's the difference between lowering effort and turning on fast mode?</summary><p>Fast mode keeps the same quality and raises the cost to make responses faster. Lowering effort reduces how much the model reasons, which is cheaper and faster but can reduce quality.</p></details>
+  <details class="quiz"><summary>You type "think really hard about this" in a prompt. Does that change how Claude reasons?</summary><p>Not as a keyword. "Think" phrases are ordinary text now. Use <code>ultrathink</code> for a single deeper turn, or raise the effort level with <code>/effort</code>.</p></details>
+  </div>
+</section>
+
+<section id="m2-7">
+  <p class="lead">A handful of shortcuts and input prefixes make Claude Code much faster to drive: running shell commands inline, pointing at files with <code>@</code>, pasting screenshots, writing multiline prompts and reusing history. Learn these once and you'll use them every session.</p>
+
+  <h2>Three prefixes change what your input means</h2>
+  <h3><code>!</code> runs a shell command directly</h3>
+  <p>Start a message with <code>!</code> to run it as a shell command yourself. The output is added to the session and Claude responds to it. It's the quickest way to show Claude something without asking it to go and look:</p>
+  <pre><code class="language-bash">! git log --oneline -5
+! npm test -- cart</code></pre>
+  <p>After the test output appears, you can just say <code>fix the failing one</code>.</p>
+  <h3><code>@</code> mentions a file or folder</h3>
+  <p>Type <code>@</code> and start a path to get autocomplete; press <code>Tab</code> to accept. <code>@src/routes/cart.ts</code> includes the file's content in your message, and <code>@src/routes/</code> includes a listing of the folder. Use it when you already know where the relevant code is; it saves Claude a search and makes your intent unambiguous.</p>
+  <pre><code class="language-markdown">the validation in @app/Http/Requests/StoreOrderRequest.php doesn't match
+the rules in @docs/orders.md. update the request class to match the doc.</code></pre>
+  <h3><code>/</code> runs a command or skill</h3>
+  <p>Covered in <a href="#m2-5">lesson 2.5</a>. It only works at the start of a message.</p>
+
+  <h2>Images, multiline prompts and your editor</h2>
+  <h3>Paste screenshots and diagrams</h3>
+  <p>Drag an image into the terminal, or paste it with <code>Ctrl+V</code>. In iTerm2 on macOS use <code>Cmd+V</code>; on Windows and WSL use <code>Alt+V</code> if <code>Ctrl+V</code> is intercepted. An <code>[Image #1]</code> chip appears in your prompt. You can also just give a file path to an image. Screenshots of a broken layout, an error dialog or a whiteboard sketch are often clearer than a paragraph of description.</p>
+  <h3>Write multiline prompts</h3>
+  <ul>
+    <li><code>\</code> then Enter works in every terminal.</li>
+    <li><code>Ctrl+J</code> also inserts a newline in any terminal.</li>
+    <li><code>Shift+Enter</code> works natively in iTerm2, WezTerm, Ghostty, Kitty, Warp and Windows Terminal 1.25+. In VS Code, Cursor, Alacritty and Zed, run <code>/terminal-setup</code> first.</li>
+    <li>Pasting a block of text keeps its line breaks.</li>
+  </ul>
+  <h3>Edit long prompts in your editor</h3>
+  <p><code>Ctrl+G</code> (or <code>Ctrl+X Ctrl+E</code>) opens the current prompt in your default text editor. Write a careful multi-paragraph task there, save and close, and it lands back in the prompt.</p>
+
+  <h2>History, drafts and side questions</h2>
+  <ul>
+    <li><code>Up</code> and <code>Down</code> move through the prompt, then through your previous messages. <code>Ctrl+R</code> searches history backwards.</li>
+    <li><code>Ctrl+S</code> stashes the current prompt. Press it again on an empty prompt to bring the text back. Useful when you're halfway through a long prompt and need to ask something else first.</li>
+    <li><code>Esc Esc</code> with text in the prompt clears the draft; press <code>Up</code> to recall it.</li>
+    <li><code>/btw</code> asks a side question that doesn't join the conversation.</li>
+    <li>Typing while Claude works queues your message for after the turn. <code>Up</code> from the first row takes queued messages back for editing.</li>
+  </ul>
+
+  <h2>The shortcuts worth memorizing</h2>
+  <table>
+    <thead><tr><th>Keys</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>Esc</code></td><td>Interrupt Claude; work so far is kept</td></tr>
+      <tr><td><code>Esc Esc</code> (empty prompt)</td><td>Open the rewind menu</td></tr>
+      <tr><td><code>Shift+Tab</code></td><td>Cycle permission modes</td></tr>
+      <tr><td><code>Ctrl+T</code></td><td>Show or hide the task checklist</td></tr>
+      <tr><td><code>Ctrl+O</code></td><td>Transcript viewer with full tool detail</td></tr>
+      <tr><td><code>Ctrl+B</code></td><td>Send running Bash commands and agents to the background (press twice in tmux)</td></tr>
+      <tr><td><code>Ctrl+G</code></td><td>Edit the prompt in your editor</td></tr>
+      <tr><td><code>Ctrl+R</code></td><td>Search prompt history</td></tr>
+      <tr><td><code>Ctrl+S</code></td><td>Stash or restore the prompt</td></tr>
+      <tr><td><code>Ctrl+L</code></td><td>Redraw the screen</td></tr>
+      <tr><td><code>Ctrl+C</code></td><td>Interrupt; with nothing running, clear input, then exit on a second press</td></tr>
+      <tr><td><code>Ctrl+D</code> twice</td><td>Exit</td></tr>
+      <tr><td><code>Option+P</code> / <code>Alt+P</code></td><td>Switch model without clearing the prompt</td></tr>
+      <tr><td><code>Option+O</code> / <code>Alt+O</code></td><td>Toggle fast mode</td></tr>
+      <tr><td><code>?</code> (empty prompt)</td><td>Show the shortcut help panel</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><p>On macOS, <code>Option</code> shortcuts only work if your terminal treats Option as Meta. Turn that on in your terminal's settings if <code>Option+P</code> types a strange character instead.</p></div>
+  <p>You can remap most shortcuts in <code>~/.claude/keybindings.json</code>; <code>/keybindings</code> opens it. If you prefer vim-style editing in the prompt, turn on Editor mode in <code>/config</code>.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, run <code>! git status</code> and then ask <code>summarize what's uncommitted</code>.</li>
+    <li>Ask a question about one file using an <code>@</code> mention, accepting the path with <code>Tab</code>.</li>
+    <li>Take a screenshot of anything in your app (or an error message) and paste it with a question.</li>
+    <li>Press <code>Ctrl+G</code>, write a three-line prompt in your editor, save, and send it. Then press <code>Up</code> to find it in history.</li>
+    <li>Press <code>?</code> on an empty prompt and skim the help panel for anything this lesson didn't cover.</li>
+  </ol><p>What to notice: <code>!</code> and <code>@</code> put context in front of Claude directly, so it spends less time searching and your request is harder to misread.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li><code>!</code> runs a shell command and shares the output; <code>@</code> includes a file or folder listing.</li>
+    <li>Paste images with <code>Ctrl+V</code> (or drag and drop); use <code>\</code>+Enter or <code>Ctrl+J</code> for newlines.</li>
+    <li><code>Ctrl+G</code> edits the prompt in your editor; <code>Ctrl+R</code> and <code>Up</code> reach history; <code>Ctrl+S</code> stashes a draft.</li>
+    <li><code>Esc</code>, <code>Shift+Tab</code>, <code>Ctrl+T</code> and <code>Ctrl+O</code> are the core session controls.</li>
+  </ul>
+  <details class="quiz"><summary>When is <code>@src/file.ts</code> better than asking Claude to find the file?</summary><p>When you already know which file matters. The mention puts its content into your message directly, which saves a search, avoids Claude picking a similar but wrong file, and makes your intent clear.</p></details>
+  <details class="quiz"><summary>What's the difference between <code>! npm test</code> and asking Claude to run the tests?</summary><p>With <code>!</code>, you run the command yourself, directly, and its output is added to the session for Claude to respond to. Asking Claude makes it decide to call its <code>Bash</code> tool, and that tool call goes through the permission mode and rules like any other.</p></details>
+  </div>
+</section>
+
+<section id="m2-8">
+  <p class="lead">Time to put the module together on a real change: adding input validation to an API endpoint, from the first prompt to a reviewed, tested commit. Pay as much attention to the review as to the prompt; that's where this example earns its keep.</p>
+
+  <h2>The task and the setup</h2>
+  <p>The example is an Express and TypeScript API with a <code>POST /users</code> route that passes <code>req.body</code> straight to the database layer. Malformed input either causes a 500 or, worse, gets stored. The goal: reject bad input with a 400 and a useful error, and prove it with tests.</p>
+  <p>If your practice repo uses Laravel, Python or another stack, follow the same steps with an endpoint of your own. The shape of the work is identical.</p>
+  <ol class="steps">
+    <li><b>Start clean</b>Commit or stash everything, so the agent's changes are the only thing in <code>git diff</code>.</li>
+    <li><b>Know your check</b>Confirm the test command works before Claude touches anything. Here it's <code>npm test</code>.</li>
+    <li><b>Pick a mode</b>For a first real task, switch to manual mode with <code>Shift+Tab</code> so you see every edit and command. Once you trust the flow, auto mode is fine for tasks this size.</li>
+  </ol>
+  <pre><code class="language-bash">git status                 # clean?
+npm test                   # baseline passes?
+claude -n users-validation</code></pre>
+
+  <h2>Write a prompt with a goal, constraints and a check</h2>
+  <div class="cmp"><div><p><code>add validation to the users endpoint</code></p></div><div class="good"><p><code>POST /users in src/routes/users.ts accepts any body. Add input validation: email must be a valid email, name 1 to 100 characters. Invalid input returns 400 with field-level errors. Follow the validation pattern other routes already use. Add tests for valid input and each invalid case. Before editing, give me a short plan. When done, run npm test and show me the result.</code></p></div></div>
+  <p>The stronger prompt names the file, defines the rules and the error behavior, tells Claude to reuse the existing pattern instead of inventing one, asks for tests, asks for a plan first, and asks for evidence. Each of those closes off a likely failure from <a href="#m1-3">lesson 1.3</a>.</p>
+
+  <h2>Watch the session</h2>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/shop-api · claude</span></div><div class="body"><span class="u">&gt; POST /users in src/routes/users.ts accepts any body. Add input validation ...</span>
+
+<span class="t">● Read</span> src/routes/users.ts
+<span class="t">● Grep</span> "safeParse|z.object" in src/
+<span class="d">  Found zod schemas in src/routes/orders.ts and src/routes/products.ts</span>
+<span class="t">● Read</span> src/routes/orders.ts
+<span class="t">● Read</span> src/models/user.ts
+<span class="t">● Read</span> test/orders.test.ts
+
+Plan:
+1. Add a CreateUserSchema with zod in src/routes/users.ts, matching the
+   safeParse + 400 pattern used in orders.ts.
+2. Fields from the User model: email, name, role.
+3. Add test/users.test.ts covering valid input, bad email, empty name,
+   long name, and missing fields.
+4. Run npm test.
+
+Shall I go ahead?</div></div>
+  <p>Stop and read the plan. Claude found the existing zod pattern, which is exactly what you wanted. But step 2 says the fields come from the User model, including <code>role</code>. Should a public sign-up endpoint accept a role at all? If the schema allows <code>"admin"</code>, anyone can make themselves an administrator. This is the kind of judgment call the agent won't make for you.</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/shop-api · claude</span></div><div class="body"><span class="u">&gt; good plan, one change: do NOT accept role from the request. New users are always "member", set server-side. Add a test that sending role: "admin" doesn't create an admin.</span>
+
+<span class="t">● Edit</span> src/routes/users.ts
+<span class="t">● Write</span> test/users.test.ts
+<span class="t">● Bash</span> npm test
+<span class="r">  1 failed</span>  users › ignores role from request body
+<span class="d">  createUser spreads req.body, so role is passed through</span>
+<span class="t">● Edit</span> src/routes/users.ts
+<span class="t">● Bash</span> npm test
+<span class="g">  Tests: 48 passed, 48 total</span>
+
+Added CreateUserSchema (email, name), 400 responses with field errors,
+role fixed to "member" server-side, and 6 new tests. Full suite passes.</div></div>
+  <p>The new test caught a real problem on the first run: the handler still forwarded the raw body. The loop worked as designed. A test failed, Claude read the output, and fixed it.</p>
+
+  <h2>Review the diff yourself</h2>
+  <p>Claude says the work is done. Now it's your turn. Run <code>/diff</code> in the session, or <code>git diff</code> in another terminal:</p>
+  <pre data-label="src/routes/users.ts (after)"><code class="language-typescript">const CreateUserSchema = z.object({
+  email: z.string().email(),
+  name: z.string().trim().min(1).max(100),
+});
+
+router.post("/users", async (req, res) =&gt; {
+  const parsed = CreateUserSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: "invalid_body",
+      fields: parsed.error.flatten().fieldErrors,
+    });
+  }
+  const user = await createUser({ ...parsed.data, role: "member" });
+  res.status(201).json(user);
+});</code></pre>
+  <p>Read it against a short checklist:</p>
+  <ul>
+    <li><b>Does it do what was asked, and only that?</b> One route, one test file. No unrelated reformatting or extra refactors.</li>
+    <li><b>Does it follow the codebase's patterns?</b> Same zod and <code>safeParse</code> shape as <code>orders.ts</code>, same error format.</li>
+    <li><b>Is the security issue closed?</b> Only <code>parsed.data</code> reaches the database, and <code>role</code> is set on the server.</li>
+    <li><b>Are the tests meaningful?</b> Open <code>test/users.test.ts</code>. Do they send real requests and assert on status codes and stored data, or do they mock <code>createUser</code> and assert on the mock?</li>
+    <li><b>Were existing tests changed?</b> <code>git diff --stat</code> should show no edits to other test files.</li>
+  </ul>
+  <p>If something's off, say so in the session: <code>the long-name test uses 101 "a" characters but doesn't check the error message; assert on fields.name too</code>. For a second pair of eyes, run <code>/review</code>.</p>
+  <div class="tip"><p>Run the tests yourself, in your own terminal, before committing. The transcript is good evidence, but your own run of <code>npm test</code> on the final code is better, and it takes seconds.</p></div>
+
+  <h2>Commit it</h2>
+  <p>When you're satisfied, commit. You can do it yourself:</p>
+  <pre><code class="language-bash">npm test
+git add src/routes/users.ts test/users.test.ts
+git commit -m "Validate POST /users body and ignore client-supplied role"</code></pre>
+  <p>Or ask Claude: <code>commit these changes with a descriptive message</code>. Either way, read the commit message before it's final; it's part of the change.</p>
+  <p>Then end the task cleanly: <code>/clear</code> or <code>/exit</code>. The next task deserves a fresh context.</p>
+
+  <h3>What made this work</h3>
+  <ul>
+    <li>A clean tree and a known test command, set up before the session.</li>
+    <li>A prompt with a goal, constraints, a pattern to follow, and a check to run.</li>
+    <li>Reading the plan, where a one-line correction prevented a privilege-escalation bug.</li>
+    <li>Reviewing the diff and the tests, not just the summary.</li>
+  </ul>
+  <p>Module 4 turns this into a repeatable workflow, with plan mode and deeper verification.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick an endpoint, form handler or function in your practice repo that accepts input without validating it.</li>
+    <li>Commit, confirm your test command passes, and start a named session.</li>
+    <li>Write a prompt with the goal, the validation rules, "follow the existing pattern", tests, "plan first", and "run the tests and show me the output".</li>
+    <li>Read the plan and correct at least one detail before approving. Then review the diff with the checklist above, run the tests yourself, and commit.</li>
+  </ol><p>What to notice: where you spent your time. Most of it should have gone on reading the plan and the diff, not on typing code.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Start from a clean tree and a test command you've confirmed works.</li>
+    <li>Prompt with a goal, constraints, a pattern to follow, a plan request and a check to run.</li>
+    <li>Read the plan before approving; that's where design and security mistakes are cheapest to fix.</li>
+    <li>Review the diff and the tests yourself, run the tests in your own terminal, then commit.</li>
+  </ul>
+  <details class="quiz"><summary>In the example, why was asking for a plan first so valuable?</summary><p>The plan showed Claude intended to accept <code>role</code> from the request, which would have let anyone create an admin account. A one-line correction at the plan stage prevented a security bug that might have slipped through a quick diff review.</p></details>
+  <details class="quiz"><summary>Claude's summary says all tests pass. Why run them yourself before committing?</summary><p>The summary is Claude's claim. Your own run on the final code confirms that nothing changed after the last test run, that the full suite (not a subset) passes, and that it passes in your environment. It costs seconds and removes doubt.</p></details>
+  </div>
+</section>

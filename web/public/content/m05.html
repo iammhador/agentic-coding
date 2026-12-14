@@ -1,0 +1,481 @@
+<section id="m5-1">
+  <p class="lead">CLAUDE.md is a plain Markdown file that Claude Code loads into context at the start of every session. It's how you give Claude the project knowledge it can't work out from the code. This lesson covers where these files can live, how they combine, and the related tools: imports, rules and auto memory.</p>
+
+  <h2>CLAUDE.md is a briefing Claude reads every session</h2>
+  <p>Each session starts with a fresh context window (<a href="#m3-1">lesson 3.1</a>). Anything you told Claude yesterday is gone unless it's written somewhere Claude loads automatically. CLAUDE.md is that place: the test command, the convention your team agreed on last month, the directory nobody should touch.</p>
+  <p>It's ordinary Markdown with no required structure. Claude Code reads it and adds it to the context before your first prompt. Two consequences follow:</p>
+  <ul>
+    <li><b>It costs context in every session</b>, so every line should earn its place (<a href="#m5-3">lesson 5.3</a>).</li>
+    <li><b>It contains guidelines, not guarantees.</b> Claude follows CLAUDE.md well, but it can decide a guideline doesn't apply in a given situation. Rules that must hold without exception belong in permission rules (<a href="#m6-2">lesson 6.2</a>) or hooks (<a href="#m9-1">module 9</a>).</li>
+  </ul>
+
+  <h2>Five places a CLAUDE.md can live</h2>
+  <table>
+    <thead><tr><th>Scope</th><th>Path</th><th>Who it's for</th></tr></thead>
+    <tbody>
+      <tr><td>Managed policy</td><td>macOS <code>/Library/Application Support/ClaudeCode/CLAUDE.md</code>; Linux and WSL <code>/etc/claude-code/CLAUDE.md</code>; Windows <code>C:\Program Files\ClaudeCode\CLAUDE.md</code></td><td>Everyone in the organization (set by admins)</td></tr>
+      <tr><td>User</td><td><code>~/.claude/CLAUDE.md</code></td><td>You, in every project</td></tr>
+      <tr><td>Project</td><td><code>./CLAUDE.md</code> or <code>./.claude/CLAUDE.md</code></td><td>The team; commit it</td></tr>
+      <tr><td>Local</td><td><code>./CLAUDE.local.md</code></td><td>You, in this project only; add it to <code>.gitignore</code></td></tr>
+      <tr><td>Subdirectory</td><td><code>CLAUDE.md</code> in any subfolder</td><td>Loaded on demand when Claude reads or edits files there</td></tr>
+    </tbody>
+  </table>
+  <p>In practice most people use three: a short user file for personal preferences ("I prefer early returns; explain shell commands before running them"), a project file the team maintains, and occasionally a local file for personal notes about this one repo, such as the port your local database listens on.</p>
+
+  <h2>How the files combine</h2>
+  <p>At launch, Claude Code loads <code>CLAUDE.md</code> and <code>CLAUDE.local.md</code> from the working directory and from every parent directory up to, but not including, the filesystem root. The files are <b>concatenated, not overridden</b>: Claude sees all of them. Higher directories are read first, so the files closest to where you started are read last. Within one directory, <code>CLAUDE.local.md</code> comes after <code>CLAUDE.md</code>.</p>
+  <p>Subdirectory files work differently. They are not loaded at launch; each one loads the first time Claude touches a file in that subdirectory. That makes them a good fit for monorepos:</p>
+  <pre data-label="A monorepo layout"><code class="language-bash">acme/
+├── CLAUDE.md              # loaded at launch: repo-wide commands and rules
+├── CLAUDE.local.md        # loaded at launch: your personal notes (gitignored)
+├── apps/
+│   ├── web/CLAUDE.md      # loaded when Claude first works in apps/web
+│   └── api/CLAUDE.md      # loaded when Claude first works in apps/api
+└── packages/ui/CLAUDE.md  # loaded when Claude first works in packages/ui</code></pre>
+  <p>Start Claude in <code>acme/</code> and work on the API: it gets the root file at launch and <code>apps/api/CLAUDE.md</code> once it opens API files. The web app's notes never take up space. One caveat: after compaction, the root CLAUDE.md is reloaded from disk right away, while subdirectory files come back only when Claude touches those paths again. Put anything that must always apply in the root file.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 278" role="img" aria-labelledby="fig-m5-1-t">
+      <title id="fig-m5-1-t">At launch the CLAUDE.md files from parent folders and the working folder are combined, parents read first and CLAUDE.local.md last; subfolder files load on demand</title>
+      <defs><marker id="arr-m5-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="16" width="320" height="246" rx="12" fill="var(--il-bg)"/>
+      <text x="172" y="34" font-size="13" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">At launch, concatenated</text>
+      <text x="172" y="50" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Claude sees all of them</text>
+      <rect x="40" y="66" width="264" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="172.0" y="80.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Files in parent folders</text>
+      <text x="172.0" y="97.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">read first</text>
+      <rect x="40" y="134" width="264" height="44" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="172.0" y="156.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">acme/CLAUDE.md</text>
+      <rect x="40" y="202" width="264" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="172.0" y="216.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">acme/CLAUDE.local.md</text>
+      <text x="172.0" y="233.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">read last</text>
+      <line x1="172" y1="110" x2="172" y2="130" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-1)"/>
+      <line x1="172" y1="178" x2="172" y2="198" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-1)"/>
+      <rect x="348" y="16" width="320" height="246" rx="12" fill="var(--il-bg)"/>
+      <text x="508" y="34" font-size="13" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">On demand</text>
+      <text x="508" y="50" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">when Claude first works in that folder</text>
+      <rect x="376" y="66" width="264" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="508.0" y="88.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">apps/web/CLAUDE.md</text>
+      <rect x="376" y="134" width="264" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="508.0" y="156.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">apps/api/CLAUDE.md</text>
+      <rect x="376" y="202" width="264" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="508.0" y="224.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">packages/ui/CLAUDE.md</text>
+    </svg>
+    <figcaption>Launch files are concatenated, not overridden, with the closest read last; subfolder files join only when Claude works there.</figcaption>
+  </figure>
+  <div class="note"><p>If a repository has an <code>AGENTS.md</code> but no CLAUDE.md or CLAUDE.local.md in the working directory or above, Claude reads <code>AGENTS.md</code> instead. If a CLAUDE.md exists, only CLAUDE.md is read from the project.</p></div>
+
+  <h2>Imports and rules keep it organized</h2>
+  <h3>@imports</h3>
+  <p>A line like <code>@docs/testing.md</code> inside a CLAUDE.md imports that file. Paths are relative to the importing file, and imports can nest up to four hops deep. To write a literal <code>@</code> path without importing it, wrap it in backticks. Files outside the working directory need a one-time approval.</p>
+  <p>Imports organize; they don't save anything. An imported file is loaded just as if you'd pasted it in. Don't import your 800-line architecture doc and assume it's free.</p>
+  <h3>The rules directory</h3>
+  <p>For larger projects, split instructions into topic files under <code>.claude/rules/</code> (subfolders allowed), one topic per file. A rule file can be scoped to paths with <code>paths:</code> frontmatter, so it loads only when Claude works with matching files:</p>
+  <pre data-label=".claude/rules/migrations.md"><code class="language-markdown">---
+paths:
+  - "database/migrations/**"
+---
+# Migrations
+- Never edit an existing migration; create a new one.
+- Every migration needs a working down() method.</code></pre>
+  <p>Rules without <code>paths:</code> load like CLAUDE.md. Personal rules in <code>~/.claude/rules/</code> apply to every project. The <code>claudeMdExcludes</code> setting skips CLAUDE.md or rule files by glob pattern, which helps in monorepos where some teams' files aren't relevant to you.</p>
+
+  <h2>Auto memory is Claude's own notebook</h2>
+  <p>CLAUDE.md is written by people. Auto memory is written by Claude: notes it keeps for itself about a project, such as a build quirk it discovered or a preference you stated. It's on by default.</p>
+  <ul>
+    <li><b>Where:</b> <code>~/.claude/projects/&lt;project&gt;/memory/</code>, outside your repository. The project is derived from the git repo, so all worktrees of a repo share it.</li>
+    <li><b>What loads:</b> <code>MEMORY.md</code> is the index; its first 200 lines (or 25 KB) load at session start. Other topic files in the folder load on demand.</li>
+    <li><b>Control:</b> <code>/memory</code> lets you view entries and toggle auto memory (it writes <code>autoMemoryEnabled</code> to <code>~/.claude/settings.json</code>). <code>autoMemoryDirectory</code> moves the folder.</li>
+  </ul>
+  <p>Because it lives in your home directory, auto memory is personal. Your teammates don't see it. Anything the whole team needs belongs in the project CLAUDE.md instead. <a href="#m5-4">Lesson 5.4</a> covers how to steer what goes where.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, create <code>CLAUDE.local.md</code> with one line, such as <code>When you finish a task, end your reply with "Done."</code>, and add <code>CLAUDE.local.md</code> to <code>.gitignore</code>.</li>
+    <li>If the repo has subfolders, add a small <code>CLAUDE.md</code> to one of them with a folder-specific note.</li>
+    <li>Start a fresh session and ask: <code>What instructions do you have from CLAUDE.md files right now?</code></li>
+    <li>Ask Claude to read a file in that subfolder, then ask the same question again.</li>
+    <li>Run <code>/memory</code> and look at which files and auto memory entries it shows.</li>
+  </ol><p>What to notice: the subfolder note appears only after Claude touches that folder, and your local line applies without ever being committed.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>CLAUDE.md is loaded at session start and costs context every session; it holds guidelines, not guarantees.</li>
+    <li>Locations: managed, user (<code>~/.claude/CLAUDE.md</code>), project, local (<code>CLAUDE.local.md</code>) and subdirectory.</li>
+    <li>Files from the working directory and its parents are concatenated, closest read last; subdirectory files load on demand.</li>
+    <li><code>@path</code> imports organize content but don't reduce its cost; <code>.claude/rules/</code> with <code>paths:</code> does.</li>
+    <li>Auto memory is Claude's personal notebook in <code>~/.claude/projects/&lt;project&gt;/memory/</code>.</li>
+  </ul>
+  <details class="quiz"><summary>Your root CLAUDE.md says "use npm" and <code>apps/web/CLAUDE.md</code> says "use pnpm". Does the subfolder file replace the root one?</summary><p>No. Files are concatenated, not overridden, so Claude sees both, which is a contradiction. Fix it by making each instruction clearly scoped ("in apps/web, use pnpm") or by removing the conflict.</p></details>
+  <details class="quiz"><summary>Why does importing a long doc with <code>@docs/architecture.md</code> not help with context size?</summary><p>Imported files are loaded just like inline content, so they cost the same. Imports help organization only; path-scoped rules or a plain reference Claude reads on demand actually keep it out of context.</p></details>
+  </div>
+</section>
+
+<section id="m5-2">
+  <p class="lead"><code>/init</code> writes a first-draft CLAUDE.md by reading your codebase. The draft is a useful start and a poor finish. This lesson shows what to keep, what to cut and what to add.</p>
+
+  <h2>/init drafts a CLAUDE.md from your codebase</h2>
+  <p>Run <code>/init</code> in a session started at your project root. Claude explores the repository (package files, scripts, configuration, the main source folders) and writes a CLAUDE.md summarizing what it found. Setting <code>CLAUDE_CODE_NEW_INIT=1</code> before starting Claude enables an interactive version of the flow that also covers skills, hooks and personal memory.</p>
+  <pre data-label="Run it on a branch"><code class="language-bash">git switch -c add-claude-md
+claude
+# then, inside the session:
+/init</code></pre>
+  <p>Do it on a branch so the result shows up as a clean diff you can review and edit before anyone else sees it.</p>
+
+  <h2>What a first draft tends to look like</h2>
+  <p>The exact output depends on your repo, and yours will differ. Here's a typical shape for a Next.js app, to show what you'll be editing:</p>
+  <pre data-label="Draft from /init (illustrative)"><code class="language-markdown"># Taskboard
+
+Taskboard is a web application for managing team tasks, built with Next.js.
+
+## Tech stack
+- Next.js 15 (App Router)
+- TypeScript
+- Tailwind CSS
+- Prisma with PostgreSQL
+- Vitest and Testing Library
+
+## Commands
+- `npm run dev` - start the development server
+- `npm run build` - build for production
+- `npm run lint` - run ESLint
+- `npm test` - run tests
+
+## Project structure
+- `app/` - App Router pages and layouts
+- `components/` - React components
+- `lib/` - shared utilities
+- `prisma/` - database schema and migrations
+
+## Code style
+- Use TypeScript for all new files
+- Use functional components with hooks
+- Follow existing patterns in the codebase
+- Write clean, maintainable code</code></pre>
+  <p>Nothing here is wrong. Most of it is just not useful, because Claude could work it out in seconds by reading <code>package.json</code> and listing the folders, and it reads the repo itself anyway. Meanwhile, the things that would actually prevent mistakes are missing. <code>/init</code> can only write down what the code shows. It can't know what lives only in your team's heads.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 230" role="img" aria-labelledby="fig-m5-2-t">
+      <title id="fig-m5-2-t">/init drafts from what the codebase shows; you add what only your team knows; both become the reviewed CLAUDE.md you commit</title>
+      <defs><marker id="arr-m5-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="24" width="210" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="117.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">The codebase</text>
+      <text x="117.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">package files, scripts, config</text>
+      <rect x="12" y="150" width="210" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="117.0" y="170.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Your team’s knowledge</text>
+      <text x="117.0" y="187.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">gotchas, boundaries, never rules</text>
+      <rect x="258" y="24" width="160" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="338.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">/init draft</text>
+      <text x="338.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">cut, keep, verify</text>
+      <rect x="258" y="150" width="160" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="338.0" y="170.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">You add it</text>
+      <text x="338.0" y="187.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">only you know this</text>
+      <rect x="468" y="87" width="200" height="56" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="568.0" y="107.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Reviewed CLAUDE.md</text>
+      <text x="568.0" y="124.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">commit it</text>
+      <line x1="234" y1="52" x2="262" y2="52" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-2)"/>
+      <line x1="234" y1="178" x2="262" y2="178" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-2)"/>
+      <line x1="418" y1="60" x2="464" y2="102" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-2)"/>
+      <line x1="418" y1="170" x2="464" y2="128" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-2)"/>
+    </svg>
+    <figcaption>/init can only write down what the code shows; the lines that prevent mistakes come from what your team knows.</figcaption>
+  </figure>
+
+  <h2>Review it line by line</h2>
+  <p>For every line, ask one question: <b>would Claude get this wrong without it?</b></p>
+  <table>
+    <thead><tr><th>Draft section</th><th>Verdict</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Tech stack list</td><td>Cut</td><td>Visible in <code>package.json</code></td></tr>
+      <tr><td>Project structure</td><td>Cut, or keep only surprises</td><td>Claude lists folders itself; keep only what isn't obvious</td></tr>
+      <tr><td>Commands</td><td>Keep, then verify and sharpen</td><td>Add prerequisites and the single-test form</td></tr>
+      <tr><td>"Write clean code", "follow patterns"</td><td>Cut</td><td>Generic; changes nothing</td></tr>
+      <tr><td>Missing: gotchas, boundaries, "never do"</td><td>Add</td><td>Only you know these</td></tr>
+    </tbody>
+  </table>
+  <p>Then run every command in the file yourself. A wrong command in CLAUDE.md is worse than none, because Claude will trust it and spend time working around the failure.</p>
+  <p>Finally, add what only your team knows. Think about the last few times Claude (or a new hire) got something wrong in this repo. Each of those is a candidate line.</p>
+
+  <h2>The same file after editing</h2>
+  <pre data-label="CLAUDE.md after review"><code class="language-markdown"># Taskboard
+
+## Commands
+- Dev: `npm run dev` (start Postgres first: `docker compose up -d db`)
+- Tests: `npm test`; one file: `npx vitest run path/to/file.test.ts`
+- Lint and types: `npm run lint &amp;&amp; npx tsc --noEmit` (both must pass)
+- After editing `prisma/schema.prisma`: `npx prisma migrate dev --name &lt;change&gt;`
+
+## Conventions
+- Server Components by default; add "use client" only for interactivity.
+- Data access only through functions in `lib/db/`; never import the Prisma
+  client in components or route handlers.
+- Mutations are Server Actions in `app/**/actions.ts`, validated with the
+  zod schemas in `lib/validation/`.
+
+## Gotchas
+- `lib/auth.ts` is server-only. Importing it from a client component breaks
+  the build with an unhelpful error.
+- e2e tests depend on the records in `prisma/seed.ts`; add new seed data,
+  don't change existing records.
+
+## Never
+- Never edit files in `prisma/migrations/` by hand.</code></pre>
+  <p>It's about the same length as the draft, but nearly every line now prevents a specific mistake. That's the trade you want: fewer lines Claude could infer, more lines it couldn't.</p>
+  <div class="tip"><p>Ask Claude to help with the trimming: <code>Review CLAUDE.md. For each line, tell me whether you could infer it from the code. Suggest cuts, and ask me about gotchas you suspect but can't confirm.</code> You make the final call on each line.</p></div>
+
+  <h2>Commit it and treat it as code</h2>
+  <p>The project CLAUDE.md is shared team configuration. Commit it, review changes to it in pull requests, and update it when the code changes, as you would a CI config. <a href="#m5-4">Lesson 5.4</a> covers keeping it current. Once the file exists, maintaining it is usually simpler than regenerating it: edit it directly or ask Claude to propose specific changes.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>On a new branch in your practice repo, start Claude and run <code>/init</code>.</li>
+    <li>Open the generated CLAUDE.md and mark every line Claude could infer from the code. Delete them.</li>
+    <li>Run each remaining command yourself and fix any that are wrong or incomplete.</li>
+    <li>Add at least two lines Claude couldn't infer: a gotcha, a boundary, or a "never".</li>
+    <li>Commit, and compare line counts before and after with <code>git diff --stat</code>.</li>
+  </ol><p>What to notice: how much of the draft described the code rather than the knowledge around it.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li><code>/init</code> drafts a CLAUDE.md from what the codebase shows; run it on a branch.</li>
+    <li>Cut what Claude can infer: stack lists, folder trees, generic style advice.</li>
+    <li>Run every command in the file and fix the ones that fail.</li>
+    <li>Add the knowledge only your team has: gotchas, boundaries, "never" rules.</li>
+    <li>Commit the result and maintain it like code.</li>
+  </ul>
+  <details class="quiz"><summary>Why can't <code>/init</code> produce a finished CLAUDE.md on its own?</summary><p>It can only describe what the code shows, which Claude could read anyway. The most valuable content (gotchas, team decisions, things never to do) lives outside the code, so a person has to add it.</p></details>
+  <details class="quiz"><summary>Why is a wrong command in CLAUDE.md worse than no command at all?</summary><p>Claude trusts CLAUDE.md, so it will run the wrong command, hit failures and spend time working around them, instead of discovering the right command by reading the project.</p></details>
+  </div>
+</section>
+
+<section id="m5-3">
+  <p class="lead">A good CLAUDE.md is short and dense with knowledge Claude can't get anywhere else. This lesson gives you a test for every line, weak and strong examples, and a complete example file for a Laravel project.</p>
+
+  <h2>One test for every line</h2>
+  <p>Claude Code's own guidance is to keep CLAUDE.md to what Claude can't infer from the code: conventions, procedures, gotchas. It specifically advises against directory layouts and tech-stack lists, because Claude reads the repository itself. The test from <a href="#m5-2">lesson 5.2</a> applies to every line: <b>would Claude get this wrong without it?</b> If not, the line costs context in every session and buys nothing.</p>
+  <p>Keep the whole file well under 200 lines; that's the documented target per file. Most good project files are much shorter.</p>
+
+  <h2>What belongs</h2>
+  <h3>Exact commands</h3>
+  <p>How to run tests (including a single test), lint, type-check, format and start the app, with any prerequisites. This is the highest-value section, because it lets Claude verify its own work (<a href="#m4-5">lesson 4.5</a>).</p>
+  <div class="cmp">
+    <div><p><code>- Run tests before committing.</code></p></div>
+    <div class="good"><p><code>- Tests: php artisan test; one class: php artisan test --filter=InvoiceTest. Needs the test DB: docker compose up -d mysql-test.</code></p></div>
+  </div>
+  <h3>Conventions a tool doesn't enforce</h3>
+  <p>Decisions your team made that aren't visible from a single file and aren't checked by a linter: where business logic goes, how errors are shaped, which of two existing patterns is the current one.</p>
+  <div class="cmp">
+    <div><p><code>- Follow best practices for controllers.</code></p></div>
+    <div class="good"><p><code>- Controllers stay thin: validate with a Form Request, call one Action class from app/Actions, return a Resource. No queries in controllers.</code></p></div>
+  </div>
+  <h3>A map of the non-obvious parts</h3>
+  <p>Not a directory tree. A short list of the things a reader would get wrong: the folder that looks current but is dead, the one module that owns all money math, the boundary between two services.</p>
+  <div class="cmp">
+    <div><p><code>- app/ contains the application code. tests/ contains tests. resources/ contains views.</code></p></div>
+    <div class="good"><p><code>- app/Legacy/ is the frozen v1 API: read it, never extend it. All money math goes through app/Support/Money.php (integer cents).</code></p></div>
+  </div>
+  <h3>Gotchas and "never" rules, with reasons</h3>
+  <p>The traps that cost someone an afternoon. A reason helps Claude apply the rule sensibly in cases you didn't foresee.</p>
+  <div class="cmp">
+    <div><p><code>- Be careful with migrations.</code></p></div>
+    <div class="good"><p><code>- Never edit an existing migration: production has already run it. Add a new migration instead.</code></p></div>
+  </div>
+
+  <h2>What doesn't belong</h2>
+  <ul>
+    <li><b>Anything a tool already enforces.</b> If Pint, ESLint or Prettier checks indentation and import order, don't restate it. Point Claude at the command that checks it instead.</li>
+    <li><b>Long documents.</b> An architecture guide or API reference costs context every session if it's inlined or <code>@</code>-imported. Mention its path in plain text ("deployment runbook: docs/deploy.md; read it before changing deploy config") so Claude opens it only when relevant.</li>
+    <li><b>Facts that go stale.</b> Counts ("we have 42 endpoints"), people ("ask Sam"), ticket numbers, temporary states ("the payments refactor is in progress"). They'll be wrong in a month and Claude will still believe them.</li>
+    <li><b>Multi-step procedures.</b> "How to cut a release" in twelve steps is better as a skill that loads only when needed (<a href="#m8-1">module 8</a>).</li>
+    <li><b>Rules that must never be broken.</b> CLAUDE.md is guidance Claude can decide doesn't apply. "Never read .env" belongs in a deny rule (<a href="#m6-2">lesson 6.2</a>); "always format after editing" belongs in a hook (<a href="#m9-1">module 9</a>). Keeping a short note in CLAUDE.md as well is fine, but the enforcement lives elsewhere.</li>
+    <li><b>Generic advice.</b> "Write clean, tested, maintainable code" changes nothing.</li>
+    <li><b>Secrets.</b> The project file is committed. Never put keys, passwords or internal URLs you wouldn't publish in it.</li>
+  </ul>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 264" role="img" aria-labelledby="fig-m5-3-t">
+      <title id="fig-m5-3-t">Where each kind of instruction belongs: commands and conventions in CLAUDE.md, area-specific notes in scoped rules, procedures in a skill, unbreakable rules in deny rules or hooks, long docs by path</title>
+      <defs><marker id="arr-m5-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="16" width="280" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="152.0" y="34.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Commands, conventions, gotchas</text>
+      <rect x="388" y="16" width="280" height="36" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="528.0" y="34.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">CLAUDE.md</text>
+      <line x1="292" y1="34" x2="384" y2="34" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-3)"/>
+      <rect x="12" y="64" width="280" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="152.0" y="82.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Notes for one part of the code</text>
+      <rect x="388" y="64" width="280" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="528.0" y="82.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">.claude/rules/ with paths:</text>
+      <line x1="292" y1="82" x2="384" y2="82" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-3)"/>
+      <rect x="12" y="112" width="280" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="152.0" y="130.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Multi-step procedures</text>
+      <rect x="388" y="112" width="280" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="528.0" y="130.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">A skill</text>
+      <line x1="292" y1="130" x2="384" y2="130" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-3)"/>
+      <rect x="12" y="160" width="280" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="152.0" y="178.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Rules that must never break</text>
+      <rect x="388" y="160" width="280" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="528.0" y="178.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">A deny rule or hook</text>
+      <line x1="292" y1="178" x2="384" y2="178" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-3)"/>
+      <rect x="12" y="208" width="280" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="152.0" y="226.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Long documents</text>
+      <rect x="388" y="208" width="280" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="528.0" y="226.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Mention the path only</text>
+      <line x1="292" y1="226" x2="384" y2="226" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-3)"/>
+    </svg>
+    <figcaption>CLAUDE.md keeps only what Claude can’t infer; everything else has a better home that loads or enforces it at the right time.</figcaption>
+  </figure>
+
+  <h2>A complete example for a Laravel app</h2>
+  <p>Here's a full project CLAUDE.md for a Laravel invoicing app. Notice what's missing: no stack list, no folder tree, nothing Pint already checks.</p>
+  <pre data-label="CLAUDE.md"><code class="language-markdown"># Invoicer
+
+B2B invoicing app. Production runs PHP 8.2: don't use PHP 8.3+ features.
+
+## Commands
+- Setup: `composer install &amp;&amp; npm ci &amp;&amp; php artisan migrate --seed`
+- Dev: `composer run dev` (web server, queue worker and Vite together)
+- Tests: `php artisan test`; one class: `php artisan test --filter=InvoiceTest`
+- Static analysis: `./vendor/bin/phpstan analyse` (must pass, no new baseline entries)
+- Format: `./vendor/bin/pint` before committing
+- Frontend types: `npm run typecheck`
+
+## Where things live (the non-obvious parts)
+- Business logic: one class per use case in `app/Actions/`. Controllers only
+  validate (Form Request), call an Action, and return a Resource.
+- Money: integer cents everywhere. All arithmetic goes through
+  `app/Support/Money.php`; never use floats for amounts.
+- Tax rates come from the `tax_rates` table, never from config files.
+- `app/Legacy/` is the frozen v1 API. Read it if needed; never modify it.
+
+## Conventions
+- New models use UUID keys (`HasUuids`).
+- Prefer feature tests for anything touching HTTP or the database.
+- Queue jobs must be idempotent: they are retried on failure.
+- User-facing strings go through `__()`; translations live in `lang/`.
+
+## Gotchas
+- Tests run on SQLite in memory, production on MySQL. Avoid raw MySQL-only
+  SQL; use the query builder.
+- Invoice numbers must be gapless per tenant. Allocate them only via
+  `InvoiceNumberAllocator` inside the same DB transaction as the insert.
+- Stripe webhooks are signature-checked in middleware; in tests use the
+  `fakeStripeWebhook()` helper instead of posting raw payloads.
+
+## Never
+- Never edit an existing migration; add a new one.
+- Never run `migrate:fresh` or `db:wipe` outside the testing environment.
+- Never add a Composer package without asking first.
+
+## Done means
+- Tests, PHPStan and Pint all pass, new behavior has a feature test,
+  and you've shown me the test output.</code></pre>
+  <p>About forty lines, and almost every one would prevent a real mistake. A Next.js project file follows the same shape; see the edited example in <a href="#m5-2">lesson 5.2</a>.</p>
+
+  <h2>When it grows, scope it</h2>
+  <p>Once a file passes about a hundred lines, look for instructions that only matter for part of the codebase. Move them into path-scoped rules under <code>.claude/rules/</code> (<a href="#m5-1">lesson 5.1</a>), so the migration rules load only when Claude touches migrations and the frontend conventions only when it touches <code>resources/js</code>. The root file stays short, and each rule shows up exactly when it's relevant.</p>
+  <div class="warn"><p>Path-scoped rules and subdirectory CLAUDE.md files come back after compaction only when Claude touches those paths again. Anything that must apply everywhere, all the time, stays in the root CLAUDE.md.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Open your practice repo's CLAUDE.md (or create one with <code>/init</code> if you haven't).</li>
+    <li>Sort every line into one of three piles: keep, cut (inferable, enforced by a tool, stale or generic), or move (procedure to a skill later, must-never-happen to a deny rule or hook later).</li>
+    <li>Rewrite at least two vague lines into specific ones using the weak-to-strong examples above.</li>
+    <li>Add a "Done means" section listing the exact checks.</li>
+    <li>Start a fresh session and ask Claude for a small change. See whether it runs the checks from "Done means" without being asked.</li>
+  </ol><p>What to notice: whether the shorter, sharper file changes Claude's default behavior more than the long one did.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Keep only what Claude couldn't infer from the code; target well under 200 lines.</li>
+    <li>Include exact commands, unenforced conventions, a map of the non-obvious parts, and gotchas with reasons.</li>
+    <li>Leave out linter-enforced style, long docs, stale facts, procedures and generic advice.</li>
+    <li>Rules that must never be broken need deny rules or hooks, not just a CLAUDE.md line.</li>
+    <li>Move path-specific instructions into scoped rules as the file grows.</li>
+  </ul>
+  <details class="quiz"><summary>Your CLAUDE.md says "Use 2-space indentation" and Prettier is configured for it. Keep the line?</summary><p>No. The formatter already enforces it. Replace it with the command that checks it (for example, a format or lint command in the Commands section), so Claude can verify rather than remember.</p></details>
+  <details class="quiz"><summary>Why add a reason to a "never" rule, as in "Never edit an existing migration: production has already run it"?</summary><p>The reason lets Claude apply the rule sensibly to cases the rule didn't spell out, and makes it less likely to treat the rule as optional.</p></details>
+  </div>
+</section>
+
+<section id="m5-4">
+  <p class="lead">A CLAUDE.md that was right in March is quietly wrong by September. This lesson covers when to update memory, the verified ways to make Claude remember things, and how to keep project memory short and accurate as a team.</p>
+
+  <h2>Memory goes stale like any other doc</h2>
+  <p>Code changes every day. CLAUDE.md changes when someone remembers. The gap between them is where Claude goes wrong with full confidence: it runs the test command you replaced, follows the convention you dropped, avoids the folder you've since cleaned up. Stale memory is worse than missing memory, because Claude trusts it.</p>
+  <p>So maintenance isn't a quarterly chore. It's a small, regular habit tied to two triggers: Claude repeating a mistake, and the code changing under the file.</p>
+
+  <h2>Update it when Claude makes the same mistake twice</h2>
+  <p>Once is a correction: tell Claude in the session and move on. Twice, across sessions, is a missing instruction. That's the moment to write it down.</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/invoicer · claude</span></div><div class="body"><span class="u">You used $request-&gt;validate() in the controller again. We use Form Requests. Add a line to CLAUDE.md so this doesn't happen in future sessions. Keep it to one line, put it under Conventions, and show me the diff.</span>
+<span class="t">● Update</span> CLAUDE.md
+<span class="d">  + - Validation always lives in a Form Request class, never
+  +   $request-&gt;validate() in controllers.</span></div></div>
+  <p>Asking Claude to draft the line works well. It knows what it got wrong and phrases the rule in a way it will recognize later. You still decide whether the line belongs, and you keep it short.</p>
+  <p>The second trigger is code change. When a pull request changes how things are done (switching from Jest to Vitest, adding a new required check, retiring a module), update CLAUDE.md in the same pull request. A rule of thumb for reviewers: if the diff changes a command or a convention, CLAUDE.md should probably change too.</p>
+
+  <h2>Three ways to make Claude remember</h2>
+  <table>
+    <thead><tr><th>Method</th><th>Where it goes</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td>Say "remember …" in a prompt, e.g. <code>remember: always use pnpm, not npm</code></td><td>Auto memory, in <code>~/.claude/projects/&lt;project&gt;/memory/</code></td><td>Personal preferences and facts for you only</td></tr>
+      <tr><td>Say "add this to CLAUDE.md"</td><td>The project CLAUDE.md</td><td>Team knowledge that should be committed</td></tr>
+      <tr><td><code>/memory</code></td><td>Opens memory files for editing; toggles and shows auto memory</td><td>Editing by hand, reviewing what Claude saved</td></tr>
+    </tbody>
+  </table>
+  <p>The key decision is <b>who needs to know</b>. "I like terse replies" is yours: auto memory or <code>~/.claude/CLAUDE.md</code>. "The staging database is reset nightly" is the team's: project CLAUDE.md, committed and reviewed. A team fact saved only in your auto memory helps you and silently fails everyone else, including you on another machine.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 248" role="img" aria-labelledby="fig-m5-4-t">
+      <title id="fig-m5-4-t">Who needs to know decides where a memory goes: just you means auto memory or your user CLAUDE.md, the team means the committed project CLAUDE.md</title>
+      <defs><marker id="arr-m5-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="100" width="160" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="92.0" y="128.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Who needs to know?</text>
+      <path d="M172 128 H220 V56 H296" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-4)"/>
+      <path d="M172 128 H220 V200 H296" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m5-4)"/>
+      <text x="258" y="44" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">just me</text>
+      <text x="258" y="188" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">the team</text>
+      <rect x="300" y="24" width="368" height="64" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="484.0" y="48.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Auto memory or ~/.claude/CLAUDE.md</text>
+      <text x="484.0" y="65.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">personal; say “remember …”</text>
+      <rect x="300" y="168" width="368" height="64" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="484.0" y="192.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Project CLAUDE.md</text>
+      <text x="484.0" y="209.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">committed and reviewed; say “add this to CLAUDE.md”</text>
+      <line x1="484" y1="92" x2="484" y2="164" stroke="var(--il-ink)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr-m5-4)"/>
+      <text x="496" y="128" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">promote team facts</text>
+    </svg>
+    <figcaption>Ask who needs to know: personal facts go to auto memory, team facts go to the project CLAUDE.md, and saved notes the whole team needs can be promoted.</figcaption>
+  </figure>
+  <div class="note"><p>You may see older guides mention a <code>#</code> shortcut for adding memories. It isn't in the current Claude Code documentation, so this course doesn't rely on it. Use the methods in the table above.</p></div>
+
+  <h2>Review memory like code</h2>
+  <p>The project CLAUDE.md shapes every session for every developer on the repo. Changes to it deserve the same review as a change to CI config:</p>
+  <ul>
+    <li><b>Is it true?</b> Does the command run? Is the convention actually followed in recent code?</li>
+    <li><b>Is it needed?</b> Would Claude get this wrong without it (<a href="#m5-3">lesson 5.3</a>)?</li>
+    <li><b>Is it in the right place?</b> Path-specific notes go in <code>.claude/rules/</code>, procedures in a skill (<a href="#m8-1">module 8</a>), must-never-happen rules in a deny rule or hook.</li>
+    <li><b>Does it conflict?</b> Two instructions that disagree, maybe in different files, leave Claude guessing.</li>
+  </ul>
+  <p>Auto memory needs a look now and then too. Open <code>/memory</code> and read what Claude has saved. Delete entries that are wrong or outdated, and promote any that the whole team should know into the project CLAUDE.md. If you'd rather Claude didn't keep its own notes at all, you can turn auto memory off there.</p>
+
+  <h2>Keep it short</h2>
+  <p>Every line in CLAUDE.md is paid for in every session (<a href="#m3-1">lesson 3.1</a>), and a long file buries the important lines among the rest. The documented target is under 200 lines per file; aim lower. Some habits that keep it lean:</p>
+  <ol class="steps">
+    <li><b>Prune when you add</b>Adding a line? Look for one to remove or merge. The file should get sharper over time, not longer.</li>
+    <li><b>Delete what the code now shows</b>If a convention is now enforced by a linter or obvious from every file, the line has done its job.</li>
+    <li><b>Scope what's local</b>Move instructions that apply to one area into path-scoped rules or a subdirectory CLAUDE.md.</li>
+    <li><b>Audit periodically</b><code>/doctor prompt-audit</code> audits CLAUDE.md and extension files, and accepts a path. Run it now and then, and read its suggestions critically.</li>
+  </ol>
+  <div class="tip"><p>A quick health check: start a fresh session and ask <code>Based on CLAUDE.md, what would you do differently in this repo than in a generic one?</code> If the answer is vague, your file is too generic. If it surprises you, something in the file is unclear or out of date.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, tell Claude <code>remember: I prefer early returns over nested if statements</code>. Then run <code>/memory</code> and find where it was saved.</li>
+    <li>Ask Claude to add a team-level fact to CLAUDE.md (for example, your exact test command) and review the diff.</li>
+    <li>Run <code>/doctor prompt-audit</code> and note any suggestions about your instruction files.</li>
+    <li>Remove or merge at least two lines in CLAUDE.md that no longer earn their place, and commit with a message explaining why.</li>
+  </ol><p>What to notice: the personal preference went to auto memory outside the repo, while the team fact went into a file your teammates will see in review.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Stale memory is worse than missing memory, because Claude trusts it.</li>
+    <li>Update CLAUDE.md when Claude repeats a mistake, and in the same PR when commands or conventions change.</li>
+    <li>"remember …" saves to personal auto memory; "add this to CLAUDE.md" saves for the team; <code>/memory</code> edits and reviews both.</li>
+    <li>Review CLAUDE.md changes like code: true, needed, in the right place, conflict-free.</li>
+    <li>Keep files well under 200 lines; prune, scope and audit with <code>/doctor prompt-audit</code>.</li>
+  </ul>
+  <details class="quiz"><summary>You tell Claude "remember that the staging DB resets every night." Your teammate's Claude doesn't know it. Why, and what should you have done?</summary><p>"remember" saved it to your personal auto memory in your home directory, which isn't shared. A team fact belongs in the project CLAUDE.md ("add this to CLAUDE.md"), committed and reviewed.</p></details>
+  <details class="quiz"><summary>A PR switches the test runner from Jest to Vitest but doesn't touch CLAUDE.md. What's the risk?</summary><p>CLAUDE.md still names the old test command, so Claude will confidently run the wrong one in every session until someone notices. Command and convention changes should update CLAUDE.md in the same PR.</p></details>
+  </div>
+</section>

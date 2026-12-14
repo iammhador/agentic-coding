@@ -1,0 +1,91 @@
+{
+  "m16": {
+    "summary": "This module takes Claude Code from your own terminal into everyday work. It compares the surfaces it runs on (terminal, VS Code, JetBrains, the desktop app and cloud sessions) and what configuration carries between them, explains how usage is counted on subscriptions and API billing and which habits cut it, lays out a team rollout with a pilot, committed project defaults, managed settings and honest measurement, gives a triage order for problems and a routine for staying current, and introduces the Agent SDK for building your own agents.",
+    "outcomes": [
+      "Choose the right surface for a task and predict which of your configuration a VS Code, JetBrains, desktop or cloud session will see.",
+      "Read /usage on a subscription or an API sign-in and change the habits that drive most token use.",
+      "Plan a team rollout: a pilot with a baseline, committed project defaults, shared plugins, minimal managed settings and outcome-based measurement.",
+      "Diagnose common failures with /doctor, the inspection commands, safe mode, a clean config directory and the debug log.",
+      "Decide between claude -p and the Agent SDK, and run a minimal SDK agent with deliberate tools, permissions and sessions."
+    ],
+    "terms": [
+      {"term": "Usage credits", "def": "Paid usage that lets subscription users keep working past their plan's usage limit. Pro, Max and Ultra users manage them with /usage-credits; on Team and Enterprise plans admins turn them on and set spend limits for the organization, groups or members. Fast mode is billed to them on subscription plans."},
+      {"term": "Plan usage breakdown", "def": "The part of /usage on Pro, Max, Ultra, Team and Enterprise plans that attributes recent usage to skills, subagents, plugins and individual MCP servers, and recommends changes for behaviors behind at least 10% of it. It is computed from session history on the current machine."},
+      {"term": "Prompt cache miss", "def": "A request that reprocesses context the cache already held, for example your first message after a break longer than the cache lifetime. Because every request resends the whole conversation, a miss in a long session is expensive; /usage reports misses in its Prompt cache line."},
+      {"term": "Server-managed settings", "def": "Managed settings an Owner configures in the claude.ai admin console on Team and Enterprise plans. Claude Code fetches them at startup and refreshes them hourly, they take precedence over MDM policies and managed settings files, and they are the only managed settings that reach cloud sessions."},
+      {"term": "Safe mode", "def": "Starting Claude Code with claude --safe-mode, which turns off your customizations (CLAUDE.md, skills, plugins, hooks, MCP servers, custom agents and more) while authentication, models, built-in tools and permissions work normally. If a problem disappears, one of those customizations is the cause."},
+      {"term": "Agent SDK", "def": "Claude Code's agent loop, built-in tools and context management as a library: @anthropic-ai/claude-agent-sdk for TypeScript and claude-agent-sdk for Python. It runs a bundled Claude Code binary, authenticates with an API key or cloud provider credentials, and is meant for agents embedded in your own applications."},
+      {"term": "canUseTool", "def": "An Agent SDK callback that decides a tool call when the permission flow falls through to a prompt, after hooks, deny rules, ask rules, the permission mode and allow rules have had their say. It is how an application shows its own approval UI or applies business rules."}
+    ],
+    "pitfalls": [
+      {"mistake": "Keeping personal skills, MCP servers and CLAUDE.md under ~/.claude and expecting cloud sessions to use them.", "fix": "A cloud session starts from a fresh clone and only sees committed files plus server-managed settings. Commit what the team needs to .claude/ and .mcp.json, and use claude mcp add --scope project for shared servers."},
+      {"mistake": "Leaving one session open all day and carrying every task into it.", "fix": "Every request resends the whole conversation, and a break can make it miss the cache. Use /clear (with a name) between unrelated tasks and check /usage for what drives your usage."},
+      {"mistake": "Turning on allowManagedPermissionRulesOnly and a long deny list in week one of a rollout.", "fix": "Managed settings should hold only the rules that must never be broken. Let committed project settings carry convenience rules, and tighten central policy after the pilot shows what's needed."},
+      {"mistake": "Calling the rollout a success because the dashboard shows more lines of code accepted.", "fix": "Lines accepted and accept rate measure activity. Record a baseline of outcome metrics such as cycle time, review turnaround and revert rate before the pilot and compare against it."},
+      {"mistake": "Setting allowedTools in the Agent SDK and assuming it restricts the agent to those tools.", "fix": "allowedTools only pre-approves. Limit the built-in tool set with tools, deny with disallowedTools, and choose the permission mode deliberately."}
+    ],
+    "docs": [
+      {"title": "Platforms and integrations", "url": "https://code.claude.com/docs/en/platforms"},
+      {"title": "Manage costs effectively", "url": "https://code.claude.com/docs/en/costs"},
+      {"title": "Set up Claude Code for your organization", "url": "https://code.claude.com/docs/en/admin-setup"},
+      {"title": "Agent SDK overview", "url": "https://code.claude.com/docs/en/agent-sdk/overview"}
+    ],
+    "quiz": [
+      {
+        "q": "Your company provides Claude only through Amazon Bedrock. A developer wants to send an overnight migration to a cloud session from claude.ai/code. What do you tell them?",
+        "options": [
+          "It works the same as on a subscription, as long as Bedrock credentials are in their environment",
+          "Cloud sessions need a claude.ai account, so they would need a Team or Enterprise seat; otherwise run the task locally, for example in a background session or a container",
+          "Set CLAUDE_CODE_USE_BEDROCK=1 in the cloud environment's variables",
+          "Use claude --teleport to push their terminal session to the cloud"
+        ],
+        "answer": 1,
+        "explain": "Cloud sessions, cloud scheduled tasks, Code Review, Remote Control and the Chrome extension require a claude.ai account and aren't available through cloud-provider credentials alone. Teleport only pulls a cloud session into the terminal; it doesn't push one up."
+      },
+      {
+        "q": "A teammate on a Max plan hits \"You've hit your session limit\" mid-task. They switch from Opus to Sonnet with /model and try again. What happens?",
+        "options": [
+          "Sonnet works, because each model has its own allowance",
+          "Sonnet works, but at a reduced effort level",
+          "Claude Code switches them to API billing automatically",
+          "They stay blocked until the window resets or they use usage credits, because the session limit is shared across models"
+        ],
+        "answer": 3,
+        "explain": "Session and weekly limits are seat-based windows shared across all models, so switching models doesn't restore access. Only after a model-specific message, such as hitting an Opus limit, does switching to another model family keep them working. /usage-credits manages or requests usage credits."
+      },
+      {
+        "q": "Security wants to guarantee that nobody's Claude Code can read .env files, on laptops and in cloud sessions. Which approach actually covers both?",
+        "options": [
+          "A permissions.deny rule in server-managed settings from the claude.ai admin console",
+          "A managed-settings.json file pushed to every laptop by MDM",
+          "A deny rule in each repository's .claude/settings.json",
+          "A line in the managed policy CLAUDE.md telling Claude never to read .env"
+        ],
+        "answer": 0,
+        "explain": "Server-managed settings reach both local sessions and cloud sessions, and managed deny rules can't be removed by lower layers. A device file or MDM profile never reaches a cloud session, a repo file can be edited by anyone with a checkout, and CLAUDE.md is guidance Claude can decide doesn't apply."
+      },
+      {
+        "q": "A teammate's hooks and MCP servers seem to misbehave, and the problem goes away when they start claude --safe-mode. What is the most useful next step?",
+        "options": [
+          "Reinstall Claude Code, since safe mode proves the binary is broken",
+          "Report it with /bug immediately, because safe mode rules out their own configuration",
+          "Check /context, /mcp and /hooks in a normal session and re-enable customizations one at a time until the problem returns",
+          "Delete ~/.claude and ~/.claude.json and start over"
+        ],
+        "answer": 2,
+        "explain": "Safe mode turns off customizations such as CLAUDE.md, skills, plugins, hooks and MCP servers, so the cause is one of them, not the install. Narrow it down with the inspection commands and by re-enabling items one at a time. Deleting configuration destroys the evidence and the setup."
+      },
+      {
+        "q": "You're adding an AI assistant to an internal web app. It must show each proposed file edit to the user for approval in the app's UI and keep one conversation per support ticket. What should you build on?",
+        "options": [
+          "A shell script around claude -p with --output-format stream-json, storing the text output per ticket",
+          "The Agent SDK, using a canUseTool callback for approvals and session IDs with resume for each ticket",
+          "The VS Code extension, shared with support staff",
+          "claude -p with --dangerously-skip-permissions so no prompts block the web app"
+        ],
+        "answer": 1,
+        "explain": "Approvals decided in your own UI and resumable per-ticket conversations are what the Agent SDK's canUseTool callback and session resume are for. claude -p suits scripts and CI that run one task and exit, and skipping permissions removes exactly the approval step the app needs."
+      }
+    ]
+  }
+}

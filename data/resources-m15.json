@@ -1,0 +1,184 @@
+{
+ "lessons": {
+  "m15-1": [
+   {
+    "label": "Common workflows: understand new codebases",
+    "url": "https://code.claude.com/docs/en/common-workflows",
+    "kind": "docs",
+    "note": "Official prompt recipes for getting an overview, finding code and tracing flows"
+   },
+   {
+    "label": "How Claude remembers your project",
+    "url": "https://code.claude.com/docs/en/memory",
+    "kind": "docs",
+    "note": "Where CLAUDE.md and CLAUDE.local.md live and what belongs in them"
+   },
+   {
+    "label": "Create custom subagents",
+    "url": "https://code.claude.com/docs/en/sub-agents",
+    "kind": "docs",
+    "note": "The built-in Explore subagent for wide, read-only codebase searches"
+   }
+  ],
+  "m15-2": [
+   {
+    "label": "GitHub CLI",
+    "url": "https://cli.github.com/",
+    "kind": "tool",
+    "note": "Read issues and open PRs from the terminal"
+   },
+   {
+    "label": "gh issue view",
+    "url": "https://cli.github.com/manual/gh_issue_view",
+    "kind": "docs",
+    "note": "Flags for reading an issue, including --comments"
+   },
+   {
+    "label": "gh pr create",
+    "url": "https://cli.github.com/manual/gh_pr_create",
+    "kind": "docs",
+    "note": "Open a PR with a title, body file or draft flag"
+   },
+   {
+    "label": "Linking a pull request to an issue",
+    "url": "https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue",
+    "kind": "docs",
+    "note": "Closing keywords such as Fixes #123"
+   },
+   {
+    "label": "git bisect",
+    "url": "https://git-scm.com/docs/git-bisect",
+    "kind": "docs",
+    "note": "Find the commit that introduced a regression, including bisect run"
+   }
+  ],
+  "m15-3": [
+   {
+    "label": "Vitest coverage",
+    "url": "https://vitest.dev/guide/coverage",
+    "kind": "docs",
+    "note": "Coverage providers and reports for JavaScript and TypeScript"
+   },
+   {
+    "label": "pytest-cov",
+    "url": "https://pytest-cov.readthedocs.io/en/latest/",
+    "kind": "docs",
+    "note": "Coverage for pytest, including term-missing reports"
+   },
+   {
+    "label": "Laravel testing",
+    "url": "https://laravel.com/docs/12.x/testing",
+    "kind": "docs",
+    "note": "php artisan test and reporting test coverage"
+   },
+   {
+    "label": "Stryker Mutator",
+    "url": "https://stryker-mutator.io/",
+    "kind": "tool",
+    "note": "Mutation testing for JavaScript, TypeScript, C# and Scala"
+   },
+   {
+    "label": "Infection",
+    "url": "https://infection.github.io/",
+    "kind": "tool",
+    "note": "Mutation testing for PHP"
+   }
+  ],
+  "m15-4": [
+   {
+    "label": "Run parallel sessions with worktrees",
+    "url": "https://code.claude.com/docs/en/worktrees",
+    "kind": "docs",
+    "note": "claude --worktree, subagent worktrees and worktree.baseRef"
+   },
+   {
+    "label": "jscodeshift",
+    "url": "https://github.com/meta/jscodeshift",
+    "kind": "repo",
+    "note": "Codemod toolkit for JavaScript and TypeScript"
+   },
+   {
+    "label": "ts-morph",
+    "url": "https://ts-morph.com/",
+    "kind": "docs",
+    "note": "TypeScript compiler API wrapper, handy for writing codemods"
+   },
+   {
+    "label": "Rector",
+    "url": "https://getrector.com/",
+    "kind": "tool",
+    "note": "Automated refactoring and upgrade rules for PHP"
+   },
+   {
+    "label": "git diff",
+    "url": "https://git-scm.com/docs/git-diff",
+    "kind": "docs",
+    "note": "--color-moved and -w for reviewing large refactor diffs"
+   }
+  ],
+  "m15-5": [
+   {
+    "label": "Laravel upgrade guide",
+    "url": "https://laravel.com/docs/12.x/upgrade",
+    "kind": "docs",
+    "note": "Official step-by-step guide for the 11 to 12 upgrade"
+   },
+   {
+    "label": "Next.js upgrade guides",
+    "url": "https://nextjs.org/docs/app/guides/upgrading",
+    "kind": "docs",
+    "note": "Version-by-version upgrade guides and codemods"
+   },
+   {
+    "label": "npm outdated",
+    "url": "https://docs.npmjs.com/cli/commands/npm-outdated",
+    "kind": "docs",
+    "note": "See which packages are behind and by how much"
+   },
+   {
+    "label": "npm ci",
+    "url": "https://docs.npmjs.com/cli/commands/npm-ci",
+    "kind": "docs",
+    "note": "Clean install exactly from package-lock.json"
+   },
+   {
+    "label": "Composer command-line interface",
+    "url": "https://getcomposer.org/doc/03-cli.md",
+    "kind": "docs",
+    "note": "require, update, outdated and --with-all-dependencies"
+   },
+   {
+    "label": "uv: locking and syncing",
+    "url": "https://docs.astral.sh/uv/concepts/projects/sync/",
+    "kind": "docs",
+    "note": "Upgrade one package with uv lock --upgrade-package"
+   }
+  ],
+  "m15-6": [
+   {
+    "label": "Run Claude Code programmatically",
+    "url": "https://code.claude.com/docs/en/headless",
+    "kind": "docs",
+    "note": "Pipe a diff or git log into claude -p to draft text"
+   },
+   {
+    "label": "Keep a Changelog",
+    "url": "https://keepachangelog.com/en/1.1.0/",
+    "kind": "docs",
+    "note": "The Added, Changed, Deprecated, Removed, Fixed, Security format"
+   },
+   {
+    "label": "Conventional Commits",
+    "url": "https://www.conventionalcommits.org/en/v1.0.0/",
+    "kind": "docs",
+    "note": "Commit message convention that makes changelogs easier to generate"
+   },
+   {
+    "label": "Automatically generated release notes",
+    "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes",
+    "kind": "docs",
+    "note": "GitHub's built-in release notes from merged PRs"
+   }
+  ]
+ }
+}

@@ -1,0 +1,645 @@
+<section id="m9-1">
+  <p class="lead">Hooks are shell commands that Claude Code itself runs at fixed points in a session, such as before a tool call, after a file edit, or when Claude finishes a turn. They turn "please always do X" into "X happens every time", and this lesson shows why that difference matters.</p>
+
+  <h2>CLAUDE.md asks, hooks make sure</h2>
+  <p>By now your CLAUDE.md probably has a few lines that read like house rules: run the formatter, never touch <code>.env</code>, run the tests before you say you're done. Most of the time Claude follows them. But "most of the time" is the problem. CLAUDE.md is guidance the model reads and weighs. In a long session, after a compaction, or in the middle of a tricky refactor, Claude can decide a rule doesn't apply to this case, or simply not get to it.</p>
+  <p>The official best-practice advice draws the line clearly: CLAUDE.md is for guidelines, and rules that can't have exceptions belong in hooks, permission deny rules or managed settings (see <a href="#m5-3">lesson 5.3</a> on what belongs in CLAUDE.md). A hook doesn't depend on the model remembering anything. The harness, the program wrapped around the model, runs it.</p>
+
+  <div class="cmp">
+    <div><p>In CLAUDE.md: "After editing a TypeScript file, always run Prettier on it." Claude usually does, sometimes forgets, and spends a tool call and some context each time it remembers.</p></div>
+    <div class="good"><p>A <code>PostToolUse</code> hook on <code>Edit|Write</code> runs Prettier on the edited file. It runs after every edit, costs Claude nothing, and doesn't care how long the session has been going.</p></div>
+  </div>
+
+  <h2>A hook is a command the harness runs at a fixed moment</h2>
+  <p>Claude Code works in a loop: read your prompt, call tools, read the results, call more tools, answer (<a href="#m2-2">lesson 2.2</a> covers the loop). Each step of that loop is a lifecycle point, and Claude Code fires a named event at each one. A few examples:</p>
+  <ul>
+    <li><code>SessionStart</code>: a session starts or resumes.</li>
+    <li><code>UserPromptSubmit</code>: you pressed Enter, before Claude sees the prompt.</li>
+    <li><code>PreToolUse</code>: Claude wants to call a tool, before it runs.</li>
+    <li><code>PostToolUse</code>: a tool call succeeded.</li>
+    <li><code>Stop</code>: Claude finished responding.</li>
+  </ul>
+  <p>You attach commands to events in a settings file. When the event fires, Claude Code runs your command, passes it a JSON description of what's happening on stdin, and reads the exit code and output. Depending on the event, your hook can just observe, add context for Claude, or block the action. The model never decides whether the hook runs.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 218" role="img" aria-labelledby="fig-m9-1-t">
+      <title id="fig-m9-1-t">A session timeline with hook events: SessionStart, UserPromptSubmit, PreToolUse before a tool runs, PostToolUse after it succeeds, and Stop when Claude finishes. The tool step repeats for each tool call.</title>
+      <defs><marker id="arr-m9-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <g transform="translate(0 -24)">
+        <line x1="16" y1="132" x2="664" y2="132" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m9-1)"/>
+        <rect x="382" y="112" width="76" height="40" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+        <text x="420.0" y="132" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Tool runs</text>
+        <rect x="16.0" y="40" width="108" height="32" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+        <text x="70" y="56" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">SessionStart</text>
+        <line x1="70" y1="72" x2="70" y2="125" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="70" cy="132" r="5" fill="var(--il-ink)"/>
+        <text x="70" y="162" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">session begins</text>
+        <rect x="144.0" y="40" width="140" height="32" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+        <text x="214" y="56" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">UserPromptSubmit</text>
+        <line x1="214" y1="72" x2="214" y2="125" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="214" cy="132" r="5" fill="var(--il-ink)"/>
+        <text x="214" y="162" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">before Claude sees it</text>
+        <rect x="294.0" y="40" width="104" height="32" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+        <text x="346" y="56" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">PreToolUse</text>
+        <line x1="346" y1="72" x2="346" y2="125" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="346" cy="132" r="5" fill="var(--il-ink)"/>
+        <text x="346" y="162" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">before it runs</text>
+        <rect x="438.0" y="40" width="112" height="32" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+        <text x="494" y="56" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">PostToolUse</text>
+        <line x1="494" y1="72" x2="494" y2="125" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="494" cy="132" r="5" fill="var(--il-ink)"/>
+        <text x="494" y="162" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">after it succeeds</text>
+        <rect x="584.0" y="40" width="72" height="32" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+        <text x="620" y="56" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Stop</text>
+        <line x1="620" y1="72" x2="620" y2="125" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <circle cx="620" cy="132" r="5" fill="var(--il-ink)"/>
+        <text x="620" y="162" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">Claude is done</text>
+        <path d="M494 180 C494 214 346 214 346 182" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m9-1)"/>
+        <text x="420" y="222" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">repeats for each tool call</text>
+      </g>
+    </svg>
+    <figcaption>Each event fires at a fixed moment in the loop, and the harness runs your hook there whether or not Claude remembers.</figcaption>
+  </figure>
+
+  <h2>The smallest useful hook</h2>
+  <p>Here is a hook that appends every shell command Claude runs to a log file. It goes in your user settings, <code>~/.claude/settings.json</code>, so it applies to every project. If that file already has content, merge the <code>hooks</code> key into it rather than replacing the file.</p>
+
+  <pre data-label="~/.claude/settings.json"><code class="language-json">{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.command' &gt;&gt; ~/.claude/bash-commands.log"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+  <p>Read it from the outside in. There are three levels:</p>
+  <ol class="steps">
+    <li><b>The event</b><code>PostToolUse</code>: run after a tool call succeeds.</li>
+    <li><b>The matcher group</b><code>"matcher": "Bash"</code>: only for the Bash tool. Edits, reads and searches don't trigger it.</li>
+    <li><b>The handlers</b>One or more commands to run. Here, <code>jq</code> pulls the command string out of the JSON that Claude Code sends on stdin and appends it to a file.</li>
+  </ol>
+  <p>You need <code>jq</code> installed (<code>brew install jq</code>, <code>sudo apt install jq</code>, or your package manager's equivalent). Almost every hook in this module uses it, because hook input is JSON.</p>
+
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/shop-api · claude</span></div><div class="body"><span class="u">run the unit tests and show me git status</span>
+<span class="t">● Bash</span> npm test
+<span class="d">  ...</span> <span class="g">42 passed</span>
+<span class="t">● Bash</span> git status --short
+<span class="d">   M src/orders/service.ts</span></div></div>
+
+  <pre data-label="in another terminal"><code class="language-bash">tail ~/.claude/bash-commands.log
+# npm test
+# git status --short</code></pre>
+
+  <p>Claude didn't do anything to make that log appear, and it couldn't skip it if it wanted to. That is the whole idea. In-session, <code>/hooks</code> shows the hook configurations Claude Code has loaded, which is a quick way to confirm your file was picked up.</p>
+
+  <h2>What hooks are for, and what they are not</h2>
+  <p>Hooks shine when the rule is mechanical: you could write it as a script with a clear pass or fail. Good fits:</p>
+  <ul>
+    <li>Formatting or linting a file right after Claude edits it.</li>
+    <li>Refusing edits to files that should never change, such as <code>.env</code> or lockfiles.</li>
+    <li>Refusing obviously dangerous shell commands.</li>
+    <li>Running a type check or a fast test suite before Claude declares it's done.</li>
+    <li>Sending a desktop notification when Claude is waiting on you.</li>
+    <li>Injecting fresh facts at session start, such as the current branch and recent commits.</li>
+  </ul>
+  <p>They are a poor fit for anything that needs judgment ("write good commit messages", "prefer composition"). That's what CLAUDE.md and skills are for (<a href="#m8-1">lesson 8.1</a>). They are also not your main security boundary. Permission deny rules (<a href="#m6-2">lesson 6.2</a>) and the sandbox (<a href="#m6-3">lesson 6.3</a>) do that job. Hooks add a second layer, with clearer messages and checks that permission patterns can't express.</p>
+
+  <table>
+    <thead><tr><th>Tool</th><th>What it is</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td>CLAUDE.md</td><td>Instructions the model reads</td><td>Conventions, context, judgment calls</td></tr>
+      <tr><td>Skills</td><td>Know-how loaded on demand</td><td>Procedures Claude follows sometimes</td></tr>
+      <tr><td>Permission rules</td><td>Allow, ask and deny lists</td><td>What Claude may touch at all</td></tr>
+      <tr><td>Hooks</td><td>Commands the harness runs</td><td>Things that must happen, or must never happen, every time</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip"><p>A good rule of thumb: if you've corrected Claude for the same mechanical thing twice, write a hook. If you've corrected it for the same judgment call twice, improve CLAUDE.md.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Add the logging hook above to <code>~/.claude/settings.json</code> (merge it into any existing content; the file must stay valid JSON).</li>
+    <li>Start a session in your practice repo, run <code>/hooks</code>, and check that a <code>PostToolUse</code> entry for <code>Bash</code> is listed.</li>
+    <li>Ask Claude to run your tests and show <code>git log --oneline -3</code>. Then <code>tail ~/.claude/bash-commands.log</code> in another terminal.</li>
+    <li>Now add a second hook under a <code>SessionStart</code> key with a single handler whose command is <code>git log --oneline -5</code> (no matcher needed). Start a new session and ask "what were the last few commits about?"</li>
+  </ol><p>What to notice: on <code>SessionStart</code>, plain text your hook prints to stdout is added to Claude's context, so Claude can answer the last question without running git itself. On most other events, plain stdout is not shown to Claude. The next lesson covers exactly who sees what.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>CLAUDE.md is guidance the model may skip; hooks are commands the harness always runs.</li>
+    <li>Hooks attach to lifecycle events such as <code>PreToolUse</code>, <code>PostToolUse</code>, <code>Stop</code> and <code>SessionStart</code>.</li>
+    <li>Config has three levels: event, matcher group, handlers. Hook input arrives as JSON on stdin.</li>
+    <li>Use hooks for mechanical rules; use CLAUDE.md and skills for judgment, and permissions and the sandbox for security.</li>
+  </ul>
+  <details class="quiz"><summary>Your CLAUDE.md says "never edit generated files in src/gen/", and Claude edited one anyway during a long refactor. Should you reword the CLAUDE.md line or add a hook?</summary><p>Add a hook, or a deny rule. The rule is mechanical (a path check) and has no exceptions, so it should not depend on the model remembering it. A <code>PreToolUse</code> hook on <code>Edit|Write</code> that blocks paths under <code>src/gen/</code> enforces it every time, and its message tells Claude why.</p></details>
+  <details class="quiz"><summary>Why does the logging hook use the matcher "Bash" instead of leaving the matcher out?</summary><p>Without a matcher, a <code>PostToolUse</code> hook fires after every tool call: reads, edits, searches and so on. The matcher narrows it to the Bash tool, which is the only one with a <code>tool_input.command</code> field to log, and keeps the hook from running needlessly.</p></details>
+  </div>
+</section>
+
+<section id="m9-2">
+  <p class="lead">To write hooks that do more than log, you need four things: which events exist, how matchers choose what a hook sees, what JSON arrives on stdin, and how your exit code or JSON output tells Claude Code what to do next. This lesson is the reference you'll come back to.</p>
+
+  <h2>Events mark the moments you can hook into</h2>
+  <p>Claude Code fires around 35 hook events. You'll use a handful of them constantly. These are the ones to know first:</p>
+
+  <table>
+    <thead><tr><th>Event</th><th>Fires when</th><th>Can block?</th><th>Matcher filters on</th></tr></thead>
+    <tbody>
+      <tr><td><code>SessionStart</code></td><td>A session starts or resumes</td><td>No</td><td><code>startup</code>, <code>resume</code>, <code>clear</code>, <code>compact</code>, <code>fork</code></td></tr>
+      <tr><td><code>UserPromptSubmit</code></td><td>You submit a prompt, before Claude processes it</td><td>Yes</td><td>No matcher</td></tr>
+      <tr><td><code>PreToolUse</code></td><td>Before a tool call runs</td><td>Yes</td><td>Tool name</td></tr>
+      <tr><td><code>PermissionRequest</code></td><td>A tool call needs a permission decision</td><td>Yes</td><td>Tool name</td></tr>
+      <tr><td><code>PostToolUse</code></td><td>After a tool call succeeds</td><td>No (feedback goes to Claude)</td><td>Tool name</td></tr>
+      <tr><td><code>PostToolUseFailure</code></td><td>After a tool call fails</td><td>No</td><td>Tool name</td></tr>
+      <tr><td><code>Notification</code></td><td>Claude Code sends a notification</td><td>No</td><td>Notification type</td></tr>
+      <tr><td><code>Stop</code></td><td>Claude finishes responding</td><td>Yes (Claude keeps going)</td><td>No matcher</td></tr>
+      <tr><td><code>SubagentStop</code></td><td>A subagent finishes</td><td>Yes</td><td>Agent type</td></tr>
+      <tr><td><code>PreCompact</code></td><td>Before context compaction</td><td>Yes</td><td><code>manual</code>, <code>auto</code></td></tr>
+      <tr><td><code>SessionEnd</code></td><td>The session terminates</td><td>No</td><td>Exit reason, such as <code>clear</code> or <code>logout</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>"Can block" means something different per event. Blocking <code>PreToolUse</code> cancels the tool call. Blocking <code>UserPromptSubmit</code> rejects the prompt. Blocking <code>Stop</code> doesn't stop anything: it tells Claude it isn't done yet, so the conversation continues. That last one is how you make Claude fix failing tests before it hands back control (next lesson).</p>
+  <p>The rest cover more specialized moments: <code>Setup</code>, <code>UserPromptExpansion</code>, <code>PreSkillShellCommand</code>, <code>PermissionDenied</code>, <code>PostToolBatch</code>, <code>MessageDisplay</code>, <code>SubagentStart</code>, <code>TaskCreated</code>, <code>TaskCompleted</code>, <code>StopFailure</code>, <code>Interrupt</code>, <code>TeammateIdle</code>, <code>InstructionsLoaded</code>, <code>ConfigChange</code>, <code>CwdChanged</code>, <code>DirectoryAdded</code>, <code>FileChanged</code>, <code>WorktreeCreate</code>, <code>WorktreeRemove</code>, <code>PostCompact</code>, <code>PreModelSwitch</code>, <code>PostModelSwitch</code>, <code>Elicitation</code> and <code>ElicitationResult</code>. Check the hooks reference when you need one of them; the list grows between releases.</p>
+
+  <h2>Matchers pick which calls a hook sees</h2>
+  <p>On tool events, the matcher is tested against the tool name. The rules are simple:</p>
+  <ul>
+    <li><code>"*"</code>, <code>""</code> or no matcher at all matches everything.</li>
+    <li>If the matcher has only letters, digits, <code>_</code>, <code>-</code>, spaces, commas and pipes, it's an exact name or a list: <code>"Bash"</code>, <code>"Edit|Write"</code>.</li>
+    <li>Anything else is treated as an unanchored JavaScript regex. <code>"mcp__github__.*"</code> matches every tool from an MCP server named <code>github</code>. Add <code>^</code> and <code>$</code> if you need a whole-string match.</li>
+    <li>A matcher on an event that doesn't support matchers (such as <code>Stop</code>) is ignored.</li>
+  </ul>
+  <p>For finer filtering, tool-event handlers accept an <code>if</code> field written in permission-rule syntax, such as <code>Bash(git push *)</code> or <code>Edit(*.ts)</code>. It takes one rule. The hook then runs only for calls that match it, which saves you from starting a process for every Bash command just to exit early. Treat <code>if</code> as a performance filter, not as enforcement: the docs call it best-effort.</p>
+
+  <h2>Your hook receives JSON on stdin</h2>
+  <p>Every hook gets a JSON object on stdin. Common fields include <code>session_id</code>, <code>transcript_path</code>, <code>cwd</code>, <code>permission_mode</code> and <code>hook_event_name</code>. Tool events add <code>tool_name</code>, <code>tool_input</code> and <code>tool_use_id</code>. A <code>PreToolUse</code> event for a Bash call looks like this:</p>
+
+  <pre data-label="stdin for PreToolUse"><code class="language-json">{
+  "session_id": "abc123",
+  "cwd": "/home/user/my-project",
+  "permission_mode": "default",
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Bash",
+  "tool_input": { "command": "npm test", "timeout": 120000 },
+  "tool_use_id": "toolu_01ABC123..."
+}</code></pre>
+
+  <p>The shape of <code>tool_input</code> depends on the tool: Bash has <code>command</code>, while file tools such as Edit and Write carry the path in <code>file_path</code>. Other events add their own fields. Rather than guess, log the real input once (the exercise below does this) and write your script against what you see. Use <code>jq</code> with a fallback, <code>jq -r '.tool_input.file_path // empty'</code>, so a missing field gives you an empty string instead of the text <code>null</code>.</p>
+  <p>Hooks can be written in any language that reads stdin. Bash plus <code>jq</code> is the common choice for short checks. Reach for Node or Python when the logic grows past a dozen lines.</p>
+
+  <h2>Exit codes are the simple way to answer</h2>
+  <table>
+    <thead><tr><th>Exit code</th><th>Meaning</th><th>What happens to output</th></tr></thead>
+    <tbody>
+      <tr><td><code>0</code></td><td>Success</td><td>If stdout is a single JSON object, its fields apply. Plain-text stdout becomes context for Claude only on <code>UserPromptSubmit</code>, <code>UserPromptExpansion</code>, <code>SessionStart</code> and <code>PostModelSwitch</code>. Claude never sees stderr.</td></tr>
+      <tr><td><code>2</code></td><td>Blocking error</td><td>On events that can block, the action is blocked and stderr is fed to Claude as the reason. Exit 2 blocks even if your JSON said allow.</td></tr>
+      <tr><td>Anything else</td><td>Non-blocking error</td><td>The action proceeds, unless the handler sets <code>"onFailure": "block"</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>The workhorse pattern is "print a reason to stderr and exit 2". Write the reason for Claude, not for a log file: say what was blocked and what to do instead. <code>Blocked: .env files are off limits. Ask the user to change secrets.</code> gets a much better next move from Claude than <code>error 13</code>.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 276" role="img" aria-labelledby="fig-m9-2-t">
+      <title id="fig-m9-2-t">An event fires and the hook receives JSON on stdin. Exit 0 lets the action go ahead, exit 2 blocks it and sends stderr to Claude, and any other code is a non-blocking error unless onFailure is block.</title>
+      <defs><marker id="arr-m9-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="114" width="112" height="48" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="68" y="138" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Event fires</text>
+      <line x1="124" y1="138" x2="154" y2="138" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m9-2)"/>
+      <rect x="156" y="108" width="148" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="230" y="128" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Your hook</text>
+      <text x="230" y="150" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">gets JSON on stdin</text>
+      <path d="M304 138 L336 138" fill="none" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <path d="M336 48 L336 228" fill="none" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <line x1="336" y1="48" x2="422" y2="48" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m9-2)"/>
+      <text x="380" y="37" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">exit 0</text>
+      <rect x="424" y="18" width="244" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="546.0" y="38" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Success</text>
+      <text x="546.0" y="60" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">the action goes ahead</text>
+      <line x1="336" y1="138" x2="422" y2="138" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m9-2)"/>
+      <text x="380" y="127" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">exit 2</text>
+      <rect x="424" y="108" width="244" height="60" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="546.0" y="128" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Blocked</text>
+      <text x="546.0" y="150" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">stderr becomes Claude's reason</text>
+      <line x1="336" y1="228" x2="422" y2="228" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m9-2)"/>
+      <text x="380" y="217" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">any other</text>
+      <rect x="424" y="198" width="244" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <circle cx="474" cy="218" r="5" fill="var(--il-accent)"/>
+      <text x="554.0" y="218" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Error, not a block</text>
+      <text x="546.0" y="240" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">goes ahead unless onFailure: block</text>
+    </svg>
+    <figcaption>Only exit code 2 blocks; a crash or any other code lets the action through unless the handler sets <code>onFailure</code> to <code>block</code>.</figcaption>
+  </figure>
+
+  <div class="warn"><p>An error is not a block. If your script crashes, is missing, or times out, the exit code isn't 2, so the action goes ahead. For a hook that enforces policy, set <code>"onFailure": "block"</code> on the handler so a broken hook fails closed.</p></div>
+
+  <h2>JSON output gives finer control</h2>
+  <p>When exit codes aren't expressive enough, exit 0 and print exactly one JSON object to stdout. Some fields work on every event:</p>
+  <ul>
+    <li><code>continue</code>: defaults to true. Set it to false to end the turn.</li>
+    <li><code>stopReason</code>: the reason to go with that.</li>
+    <li><code>systemMessage</code>: a warning shown to you, the user.</li>
+    <li><code>suppressOutput</code>: hide the hook's output.</li>
+  </ul>
+  <p>On events such as <code>UserPromptSubmit</code>, <code>PostToolUse</code>, <code>Stop</code> and <code>SubagentStop</code>, a top-level <code>"decision": "block"</code> with a <code>"reason"</code> blocks with an explanation. Event-specific answers go in <code>hookSpecificOutput</code>, which must name its event. For <code>PreToolUse</code>, the key field is <code>permissionDecision</code>:</p>
+
+  <pre data-label="stdout from a PreToolUse hook"><code class="language-json">{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "deny",
+    "permissionDecisionReason": "Destructive command blocked by hook"
+  }
+}</code></pre>
+
+  <p>A <code>deny</code> from <code>PreToolUse</code> blocks the call even in <code>bypassPermissions</code> mode. <code>"allow"</code> is the other documented value. <code>hookSpecificOutput</code> can also carry <code>updatedInput</code> (rewrite the tool's input before it runs) and <code>additionalContext</code> (text for Claude, capped at 10,000 characters).</p>
+  <p>One strict rule: a command hook's stdout must contain only that JSON object. A stray <code>echo</code>, or a shell profile that prints a greeting, breaks parsing. Send debugging output to stderr.</p>
+
+  <h3>Handler types: command is the default, not the only option</h3>
+  <ul>
+    <li><code>command</code>: runs a shell command. Fields include <code>command</code>, <code>args</code> (exec form without a shell), <code>timeout</code>, <code>onFailure</code> and <code>statusMessage</code>.</li>
+    <li><code>http</code>: POSTs the event JSON to a <code>url</code>. Handy for audit logging to a central service.</li>
+    <li><code>mcp_tool</code>: calls a tool on a connected MCP server.</li>
+    <li><code>prompt</code>: asks a model to judge the event. The <code>$ARGUMENTS</code> placeholder receives the event input.</li>
+    <li><code>agent</code>: like <code>prompt</code>, but a subagent that can use tools such as Read and Grep. Marked experimental.</li>
+  </ul>
+
+  <pre data-label="a prompt hook on Bash"><code class="language-json">{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Does this command delete production data? Answer yes or no. $ARGUMENTS",
+            "model": "haiku"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+  <p>Prompt hooks are flexible but slower, they cost tokens on every match, and they are not deterministic. Prefer a <code>command</code> hook whenever you can write the check as code.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, put this in <code>.claude/settings.local.json</code> (it stays out of git; merge if the file exists):
+<pre data-label=".claude/settings.local.json"><code class="language-json">{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "*", "hooks": [{ "type": "command", "command": "jq -c . &gt;&gt; /tmp/claude-hook-events.jsonl" }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "jq -c . &gt;&gt; /tmp/claude-hook-events.jsonl" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "jq -c . &gt;&gt; /tmp/claude-hook-events.jsonl" }] }
+    ]
+  }
+}</code></pre></li>
+    <li>Start a session. Ask Claude to read one file, edit it, and run the tests.</li>
+    <li>Inspect the log: <code>jq -r '.hook_event_name + " " + (.tool_name // "")' /tmp/claude-hook-events.jsonl</code>, then look at one full Edit entry with <code>grep '"Edit"' /tmp/claude-hook-events.jsonl | head -1 | jq .</code>.</li>
+    <li>Remove the three hooks when you're done.</li>
+  </ol><p>What to notice: the exact <code>tool_input</code> fields for Read, Edit and Bash, and which fields the <code>Stop</code> and <code>UserPromptSubmit</code> events carry. You now have real input to test future hooks against.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>The core events are <code>SessionStart</code>, <code>UserPromptSubmit</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, <code>Notification</code> and <code>Stop</code>; about 35 exist in total.</li>
+    <li>Matchers are exact names, pipe lists, or regexes against the tool name; <code>if</code> narrows further with permission-rule syntax.</li>
+    <li>Exit 0 is success, exit 2 blocks with stderr as the reason, anything else is a non-blocking error unless <code>onFailure</code> is <code>block</code>.</li>
+    <li>JSON output adds <code>decision</code>, <code>permissionDecision</code>, <code>additionalContext</code> and more; stdout must hold only the JSON.</li>
+    <li>Handler types are command, http, mcp_tool, prompt and agent; prefer command.</li>
+  </ul>
+  <details class="quiz"><summary>Your PreToolUse guard script has a typo and exits with code 127 ("command not found"). What happens to the tool call it was meant to block?</summary><p>It runs. Only exit code 2 blocks; any other non-zero code is a non-blocking error and the action proceeds. To make a broken guard fail closed, set <code>"onFailure": "block"</code> on the handler, and test the script by piping sample JSON into it.</p></details>
+  <details class="quiz"><summary>A PostToolUse hook prints "Remember to update the changelog" as plain text and exits 0. Does Claude see it?</summary><p>No. On exit 0, plain-text stdout becomes context only on <code>UserPromptSubmit</code>, <code>UserPromptExpansion</code>, <code>SessionStart</code> and <code>PostModelSwitch</code>. To reach Claude from <code>PostToolUse</code>, return JSON with <code>hookSpecificOutput.additionalContext</code>, or use <code>"decision": "block"</code> with a reason if Claude must act on it.</p></details>
+  </div>
+</section>
+
+<section id="m9-3">
+  <p class="lead">Five hooks cover most of what teams want: auto-formatting, protecting secret files, refusing dangerous shell commands, checking the build before Claude stops, and a desktop ping when Claude needs you. Each one below comes with a complete config and script you can drop into a repo.</p>
+
+  <p>Conventions for this lesson: scripts live in <code>.claude/hooks/</code> and are committed with the repo, configs go in <code>.claude/settings.json</code>, and every script needs <code>chmod +x</code> and <code>jq</code>. Commands reference scripts through <code>$CLAUDE_PROJECT_DIR</code>, the directory the session started in, so they work no matter where Claude has <code>cd</code>'d to. The last section combines everything into one settings file.</p>
+
+  <h2>Format every file Claude touches</h2>
+  <p>Formatting is the perfect hook job: mechanical, fast, and annoying to review when it's wrong. This script formats one file, the one just edited, using Prettier for JavaScript and TypeScript files and Laravel Pint for PHP. It uses the project's local binaries so it never waits on a download.</p>
+
+  <pre data-label=".claude/hooks/format.sh"><code class="language-bash">#!/usr/bin/env bash
+# PostToolUse on Edit|Write: format the file Claude just changed.
+f=$(jq -r '.tool_input.file_path // empty')
+[ -n "$f" ] &amp;&amp; [ -f "$f" ] || exit 0
+
+cd "$CLAUDE_PROJECT_DIR" || exit 0
+
+case "$f" in
+  *.ts|*.tsx|*.js|*.jsx|*.mjs|*.json|*.css|*.scss|*.md)
+    [ -x node_modules/.bin/prettier ] &amp;&amp; node_modules/.bin/prettier --write "$f" &gt;/dev/null 2&gt;&amp;1 ;;
+  *.php)
+    [ -x vendor/bin/pint ] &amp;&amp; vendor/bin/pint "$f" &gt;/dev/null 2&gt;&amp;1 ;;
+esac
+exit 0</code></pre>
+
+  <p>It always exits 0. A formatter that can't parse a half-finished file shouldn't interrupt Claude; the type check on <code>Stop</code> catches real breakage. Formatting one file at a time keeps the hook to well under a second, which matters because it runs after every single edit.</p>
+
+  <h2>Keep Claude out of .env and secret files</h2>
+  <p>Start with permission deny rules such as <code>Read(./.env)</code> and <code>Edit(./.env)</code> (see <a href="#m6-2">lesson 6.2</a>). They are the primary control, and they also stop reads. This hook is the second layer for writes: it catches patterns that are awkward to express as rules, and it tells Claude exactly what to do instead.</p>
+
+  <pre data-label=".claude/hooks/block-secrets.sh"><code class="language-bash">#!/usr/bin/env bash
+# PreToolUse on Edit|Write: refuse writes to secret files.
+f=$(jq -r '.tool_input.file_path // empty')
+name=$(basename "$f")
+
+case "$name" in
+  .env.example|.env.sample) exit 0 ;;   # templates are fine
+esac
+
+case "$f" in
+  *.env|*.env.*|*.pem|*.key|*/secrets/*|*credentials*.json)
+    echo "Blocked: $f holds secrets and is off limits to edits. If a value needs to change, tell the user which key and why." &gt;&amp;2
+    exit 2 ;;
+esac
+exit 0</code></pre>
+
+  <p>Exit 2 blocks the edit and sends the stderr line to Claude, which typically stops and asks you, which is exactly what you want.</p>
+
+  <h2>Refuse dangerous shell commands</h2>
+  <p>This hook inspects Bash commands before they run and denies recursive force-deletes, force-pushes and hard resets. It answers with JSON so the reason is attached to the denial, and it shows the second answering style from <a href="#m9-2">lesson 9.2</a>.</p>
+
+  <pre data-label=".claude/hooks/block-dangerous.sh"><code class="language-bash">#!/usr/bin/env bash
+# PreToolUse on Bash: deny a few commands that destroy work.
+cmd=$(jq -r '.tool_input.command // empty')
+
+deny() {
+  jq -n --arg r "$1" '{hookSpecificOutput: {hookEventName: "PreToolUse",
+    permissionDecision: "deny", permissionDecisionReason: $r}}'
+  exit 0
+}
+
+if printf '%s' "$cmd" | grep -Eq 'rm[[:space:]]+(-[a-zA-Z]*[rR][a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*[rR]|--recursive|-[rR][[:space:]]+-f|-f[[:space:]]+-[rR])'; then
+  deny "rm -rf is blocked by a project hook. Delete specific files by name, or ask the user to run it."
+fi
+if printf '%s' "$cmd" | grep -Eq 'git[[:space:]]+push.*(--force|[[:space:]]-f([[:space:]]|$))'; then
+  deny "Force-push is blocked. Push normally, or explain to the user why a force-push is needed."
+fi
+if printf '%s' "$cmd" | grep -Eq 'git[[:space:]]+reset[[:space:]]+--hard'; then
+  deny "git reset --hard is blocked because it discards uncommitted work. Use git stash instead."
+fi
+exit 0</code></pre>
+
+  <p>Test it before you trust it, by piping in the JSON Claude Code would send:</p>
+  <pre><code class="language-bash">echo '{"tool_input":{"command":"rm -rf node_modules dist"}}' | .claude/hooks/block-dangerous.sh
+echo '{"tool_input":{"command":"git push --force origin main"}}' | .claude/hooks/block-dangerous.sh
+echo '{"tool_input":{"command":"git push origin feature/x"}}' | .claude/hooks/block-dangerous.sh; echo "exit $?"</code></pre>
+  <p>The first two print a deny object; the third prints nothing and exits 0. Note that <code>--force-with-lease</code> is blocked too, because it contains <code>--force</code>. Loosen the pattern if your team relies on it.</p>
+
+  <div class="warn"><p>Regex checks on shell strings are a speed bump, not a wall. A determined or confused agent can phrase the same command many ways (a script file, <code>find -delete</code>, a variable). Keep deny rules and the sandbox (<a href="#m6-3">lesson 6.3</a>) as your real boundary, and set <code>"onFailure": "block"</code> on this handler so a crash doesn't wave commands through.</p></div>
+
+  <h2>Make Claude finish green: checks on Stop</h2>
+  <p>"Run the type checker and tests before you say you're done" is the most commonly ignored line in any CLAUDE.md. A <code>Stop</code> hook enforces it: if the checks fail, it exits 2, and the stderr output goes back to Claude, which keeps working instead of handing control back to you.</p>
+  <p>Two safeguards matter. First, skip the checks when nothing changed, so a question like "what does this function do?" doesn't trigger a test run. Second, cap the retries. If Claude can't fix the failure, a <code>Stop</code> hook that always blocks will keep the loop going indefinitely. This script counts attempts per session in a temp file and gives up after three.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 216" role="img" aria-labelledby="fig-m9-3-t">
+      <title id="fig-m9-3-t">Loop: Claude works and finishes, the Stop hook runs the type check and tests. If they fail, exit 2 sends the failures to Claude, which keeps working. If they pass, or nothing changed, or three tries are used, control returns to you.</title>
+      <defs><marker id="arr-m9-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <g transform="translate(0 -20)">
+        <rect x="16" y="36" width="152" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+        <text x="92" y="64.0" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Claude works</text>
+        <rect x="248" y="36" width="172" height="56" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+        <text x="334" y="54" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)" font-weight="600">Stop hook</text>
+        <text x="334" y="74" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">type check + tests</text>
+        <rect x="508" y="36" width="156" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+        <text x="586" y="54" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Control returns</text>
+        <text x="586" y="74" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">to you</text>
+        <line x1="168" y1="64.0" x2="246" y2="64.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m9-3)"/>
+        <text x="208" y="52.0" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">finishes</text>
+        <line x1="420" y1="64.0" x2="506" y2="64.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m9-3)"/>
+        <text x="464" y="52.0" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">pass</text>
+        <text x="586" y="112" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">also when nothing changed</text>
+        <text x="586" y="130" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">or after 3 failed tries</text>
+        <line x1="334" y1="92" x2="334" y2="162" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m9-3)"/>
+        <text x="346" y="128" font-size="12" text-anchor="start" dominant-baseline="middle" fill="var(--il-muted)">fail: exit 2</text>
+        <rect x="248" y="164" width="172" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+        <text x="334" y="182" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Failures go to Claude</text>
+        <text x="334" y="202" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">via stderr</text>
+        <path d="M248 192 L92 192 L92 94" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m9-3)"/>
+        <text x="170" y="180" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">keeps working</text>
+      </g>
+    </svg>
+    <figcaption>Blocking <code>Stop</code> sends the failures back so Claude keeps working; a pass, no changes, or the three-try cap hands control back to you.</figcaption>
+  </figure>
+
+  <pre data-label=".claude/hooks/stop-checks.sh"><code class="language-bash">#!/usr/bin/env bash
+# Stop: block until type check and fast tests pass (max 3 attempts per session).
+input=$(cat)
+sid=$(printf '%s' "$input" | jq -r '.session_id // "unknown"')
+cd "$CLAUDE_PROJECT_DIR" || exit 0
+
+# Nothing changed? Nothing to check.
+[ -z "$(git status --porcelain)" ] &amp;&amp; exit 0
+
+counter="${TMPDIR:-/tmp}/claude-stop-$sid"
+n=$(cat "$counter" 2&gt;/dev/null || echo 0)
+if [ "$n" -ge 3 ]; then
+  rm -f "$counter"
+  exit 0   # give up and let the human take over
+fi
+
+if [ -x node_modules/.bin/tsc ]; then
+  out=$( { node_modules/.bin/tsc --noEmit &amp;&amp; npm test --silent; } 2&gt;&amp;1 ); status=$?
+elif [ -f artisan ]; then
+  out=$(php artisan test 2&gt;&amp;1); status=$?
+else
+  exit 0
+fi
+
+if [ "$status" -ne 0 ]; then
+  echo $((n + 1)) &gt; "$counter"
+  { echo "Checks failed. Fix these before finishing:"; printf '%s\n' "$out" | tail -40; } &gt;&amp;2
+  exit 2
+fi
+rm -f "$counter"
+exit 0</code></pre>
+
+  <p>Point it at your fastest meaningful checks. A two-minute end-to-end suite on every stop makes sessions miserable; a type check plus unit tests usually takes seconds. Give the handler a <code>timeout</code> (in seconds) so a hung test run can't stall the session.</p>
+
+  <h2>Get a desktop ping when Claude needs you</h2>
+  <p>When Claude is waiting for a permission answer or your input, Claude Code sends a notification, and the <code>Notification</code> event fires. A hook can turn that into a desktop alert, so you can work in another window. The message field name in the event input isn't something to rely on blindly, so the script reads it with a fallback.</p>
+
+  <pre data-label="~/.claude/hooks/notify.sh"><code class="language-bash">#!/usr/bin/env bash
+# Notification: show a desktop alert on Linux or macOS.
+msg=$(jq -r '.message // "Claude Code needs your attention"')
+safe=${msg//\"/}   # strip double quotes for AppleScript
+
+case "$(uname -s)" in
+  Linux)  notify-send "Claude Code" "$msg" ;;
+  Darwin) osascript -e "display notification \"$safe\" with title \"Claude Code\"" ;;
+esac
+exit 0</code></pre>
+
+  <p>This one is personal, not a team rule, so it belongs in <code>~/.claude/settings.json</code> with the script in <code>~/.claude/hooks/</code>. On Linux, <code>notify-send</code> ships with libnotify (<code>libnotify-bin</code> on Debian and Ubuntu).</p>
+
+  <pre data-label="~/.claude/settings.json"><code class="language-json">{
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/notify.sh" }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+  <h2>Put the team hooks in one settings file</h2>
+  <p>Here are the first four hooks wired together in <code>.claude/settings.json</code>. Commit it along with the <code>.claude/hooks/</code> folder so everyone on the repo gets the same guardrails.</p>
+
+  <pre data-label=".claude/settings.json"><code class="language-json">{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-secrets.sh",
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-dangerous.sh",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh", "timeout": 30 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/stop-checks.sh",
+            "timeout": 300,
+            "statusMessage": "Running type check and tests"
+          }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+
+  <div class="tip"><p>Hook messages are prompts. "Blocked: use git stash instead" gets a better recovery than "denied". Every reason you write is an instruction Claude will act on immediately.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, create <code>.claude/hooks/</code> and add <code>format.sh</code> and <code>block-secrets.sh</code>. Run <code>chmod +x .claude/hooks/*.sh</code>.</li>
+    <li>Test each one by hand: <code>echo '{"tool_input":{"file_path":".env"}}' | .claude/hooks/block-secrets.sh; echo $?</code> should print the reason and <code>2</code>.</li>
+    <li>Add the matching <code>PreToolUse</code> and <code>PostToolUse</code> entries to <code>.claude/settings.json</code>.</li>
+    <li>Start a session and ask Claude to add a <code>DEBUG=true</code> line to <code>.env</code>, then to make a small, badly indented edit to a TypeScript or PHP file.</li>
+  </ol><p>What to notice: Claude reacts to the block message (it explains and asks you instead), and the badly indented edit lands formatted without Claude running Prettier or Pint itself.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Format on <code>PostToolUse</code> for <code>Edit|Write</code>, one file at a time, always exit 0.</li>
+    <li>Guard secret files with deny rules first and a <code>PreToolUse</code> hook second; exit 2 with a clear reason.</li>
+    <li>Deny destructive Bash with a JSON <code>permissionDecision</code>, set <code>onFailure: "block"</code>, and test by piping JSON.</li>
+    <li>Run fast checks on <code>Stop</code>, skip when nothing changed, and cap retries so the loop always ends.</li>
+    <li>Put personal hooks such as notifications in <code>~/.claude/settings.json</code>, team hooks in <code>.claude/settings.json</code>.</li>
+  </ul>
+  <details class="quiz"><summary>Why does the Stop hook keep an attempt counter instead of simply exiting 2 whenever tests fail?</summary><p>Blocking <code>Stop</code> makes Claude continue. If the failure is something Claude can't fix (a flaky test, a missing service, a bug outside its reach), an unconditional block keeps the loop going and burns time and tokens. The counter lets Claude try a few times, then hands control back to a human.</p></details>
+  <details class="quiz"><summary>The format hook exits 0 even when Prettier fails. Isn't that hiding errors?</summary><p>It's deliberate. A formatter can fail on a file that is mid-edit and temporarily invalid, and blocking on that would interrupt Claude for no gain. Real breakage is caught by the type check and tests in the <code>Stop</code> hook, which is the right point to insist on a correct result.</p></details>
+  </div>
+</section>
+
+<section id="m9-4">
+  <p class="lead">Hooks run real commands with your permissions, on every matching event, without asking. That makes them powerful and also makes them a place where slow, buggy or malicious code hurts. This lesson covers where to put hooks, how to review them, how to keep them fast, and how to debug them when they misbehave.</p>
+
+  <h2>Put each hook in the layer that matches who it's for</h2>
+  <p>Hooks live in the same settings files you met in <a href="#m6-1">lesson 6.1</a>, plus a few extension points. Entries from all levels merge, so a project hook and a user hook on the same event both run.</p>
+
+  <table>
+    <thead><tr><th>Location</th><th>Who it affects</th><th>Good for</th></tr></thead>
+    <tbody>
+      <tr><td><code>~/.claude/settings.json</code></td><td>You, in every project</td><td>Notifications, personal logging</td></tr>
+      <tr><td><code>.claude/settings.json</code></td><td>Everyone on the repo (committed)</td><td>Formatting, secret guards, stop checks</td></tr>
+      <tr><td><code>.claude/settings.local.json</code></td><td>You, in this repo (not committed)</td><td>Experiments before you share a hook</td></tr>
+      <tr><td>Managed policy settings</td><td>Everyone in the organization</td><td>Company-wide rules and audit hooks</td></tr>
+      <tr><td>Plugin <code>hooks/hooks.json</code></td><td>Wherever the plugin is enabled</td><td>Sharing hooks across many repos (<a href="#m10-4">lesson 10.4</a>)</td></tr>
+      <tr><td>Skill or subagent frontmatter</td><td>While that skill or subagent runs</td><td>Checks specific to one workflow</td></tr>
+    </tbody>
+  </table>
+
+  <p>A sensible path for a new hook: write it in <code>.claude/settings.local.json</code>, live with it for a few days, then move it to <code>.claude/settings.json</code> and commit the script alongside it. Team hooks should depend only on tools every teammate has, or check for them and exit 0 if they're missing, like the format script in <a href="#m9-3">lesson 9.3</a>.</p>
+
+  <h2>Review hook scripts like production code</h2>
+  <p>A hook is code that runs on your machine, with your user's privileges, every time an event fires. Command hooks also run outside the Bash sandbox. So a hook deserves the same review as anything in your deploy pipeline, and arguably more, because nobody watches it run.</p>
+  <p>Think about how hooks reach you. Pull a branch, and <code>.claude/settings.json</code> plus the scripts it points to may have changed. Install a plugin, and it may bring hooks. Project hooks follow workspace trust, so in an interactive session Claude Code asks before trusting a new folder. But <code>claude -p</code> runs don't show the trust dialog, and without <code>--bare</code> they run project hooks even in a folder you never trusted. That's why CI should use <code>--bare</code> (<a href="#m12-1">lesson 12.1</a>).</p>
+  <p>When you review a hook, change or a new one, check:</p>
+  <ul>
+    <li><b>What does it read and send?</b> Any network call (<code>curl</code>, an <code>http</code> handler) is a potential leak of code or secrets. Admins can limit URLs with <code>allowedHttpHookUrls</code>.</li>
+    <li><b>What does it write or delete?</b> A cleanup hook with a bad path variable can do real damage.</li>
+    <li><b>Is input quoted?</b> File paths and commands come from the model. Quote every variable (<code>"$f"</code>, never <code>$f</code>), or use the handler's <code>args</code> field, which runs the program in exec form without a shell.</li>
+    <li><b>How does it fail?</b> Policy hooks need <code>"onFailure": "block"</code>. Without it, a missing script or a timeout lets the action proceed silently.</li>
+  </ul>
+
+  <div class="warn"><p>Treat a pull request that touches <code>.claude/settings.json</code>, <code>.claude/hooks/</code> or <code>.mcp.json</code> as a change to your build system. Read every line before you merge or check it out and start Claude on it.</p></div>
+
+  <p>For organizations, two settings matter: <code>allowManagedHooksOnly</code> blocks user, project, local and plugin hooks so only admin-approved ones run, and <code>disableAllHooks</code> turns hooks off (it can't disable managed hooks unless it's set at the managed level). A <code>ConfigChange</code> hook can audit settings changes mid-session. Also note that cloud sessions don't read your local <code>~/.claude/settings.json</code>, so your personal hooks won't follow you there.</p>
+
+  <h2>Keep hooks fast</h2>
+  <p>A <code>PostToolUse</code> hook on <code>Edit|Write</code> can fire dozens of times in one task. If it takes three seconds, you've added minutes of dead time to every session, and you'll end up disabling it. Some habits:</p>
+  <ul>
+    <li><b>Narrow the trigger.</b> Use the most specific matcher, and add an <code>if</code> rule such as <code>Edit(*.php)</code> so the process doesn't even start for irrelevant calls.</li>
+    <li><b>Do the minimum.</b> Format the one file that changed, not the project. Lint one file, not the tree.</li>
+    <li><b>Use local binaries.</b> <code>node_modules/.bin/prettier</code> starts faster than <code>npx prettier</code>, which may check the network. Worse, if the package isn't installed, <code>npx</code> offers to download whatever is published under that name: <code>npx tsc</code> in a project without TypeScript fetches an unrelated package.</li>
+    <li><b>Set a timeout.</b> Command hooks default to 600 seconds. Set <code>timeout</code> to what the job should take, so a hang ends quickly.</li>
+    <li><b>Push slow work to <code>Stop</code>.</b> Type checks and tests run once per turn there, not once per edit. Add a <code>statusMessage</code> so you can see what's running.</li>
+  </ul>
+
+  <h2>Debug a hook outside Claude first</h2>
+  <p>Most hook bugs show up the moment you run the script by hand. Work through these in order:</p>
+  <ol class="steps">
+    <li><b>Run it with sample input</b>Pipe the JSON you captured in <a href="#m9-2">lesson 9.2</a> into the script and check the exit code: <code>.claude/hooks/block-secrets.sh &lt; sample.json; echo $?</code>. Check that it's executable and that the shebang is right.</li>
+    <li><b>Check stdout is clean</b>If the hook returns JSON, pipe its output through <code>jq .</code>. Any extra line, including one from your shell profile, breaks parsing.</li>
+    <li><b>Confirm Claude Code loaded it</b>Run <code>/hooks</code> in a session to view the hook configurations. If it's missing, look for a JSON syntax error in the settings file; <code>claude doctor</code> reports settings validation errors.</li>
+    <li><b>Read the debug log</b>Start with <code>claude --debug</code> and reproduce the problem. Logs are written to <code>~/.claude/debug/&lt;session-id&gt;.txt</code>, or to a file you choose with <code>--debug-file</code>.</li>
+    <li><b>Rule hooks in or out</b><code>claude --safe-mode</code> starts with customizations disabled. If the problem disappears, it's in your extensions. <code>"disableAllHooks": true</code> in a settings file is the kill switch while you investigate.</li>
+  </ol>
+
+  <pre data-label="test a guard hook without Claude"><code class="language-bash">cat &gt; /tmp/env-edit.json &lt;&lt;'EOF'
+{"hook_event_name":"PreToolUse","tool_name":"Write","tool_input":{"file_path":"/repo/.env.production","content":"X=1"}}
+EOF
+.claude/hooks/block-secrets.sh &lt; /tmp/env-edit.json; echo "exit $?"</code></pre>
+
+  <div class="tip"><p>Keep a <code>.claude/hooks/test.sh</code> that pipes a few known inputs through each hook and checks the exit codes. Run it in CI. Hooks are code, and code without tests rots.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>List every hook that applies to your practice repo: check <code>~/.claude/settings.json</code>, <code>.claude/settings.json</code> and <code>.claude/settings.local.json</code>, then compare with <code>/hooks</code> in a session.</li>
+    <li>For each command hook, run it once by hand with sample JSON and time it: <code>time .claude/hooks/format.sh &lt; sample.json</code>.</li>
+    <li>Add a <code>timeout</code> to every handler, and <code>"onFailure": "block"</code> to every guard.</li>
+    <li>Rename one guard script temporarily, start a session and ask Claude to do the thing it guards. Then restore the name.</li>
+  </ol><p>What to notice: with <code>onFailure</code> set to <code>block</code>, the missing script stops the action; without it, the action would have gone through silently. Also note which hook is slowest, and whether it could run on <code>Stop</code> instead.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Personal hooks go in user settings, team hooks in committed project settings, experiments in <code>settings.local.json</code>.</li>
+    <li>Hooks run with your privileges and outside the sandbox: review them like build-system code, quote inputs, and watch for network calls.</li>
+    <li>Use <code>--bare</code> for <code>claude -p</code> in CI so untrusted project hooks don't run.</li>
+    <li>Keep hooks fast: narrow matchers, single-file work, local binaries, explicit timeouts, slow checks on <code>Stop</code>.</li>
+    <li>Debug by piping sample JSON first, then <code>/hooks</code>, <code>claude --debug</code> and <code>--safe-mode</code>.</li>
+  </ul>
+  <details class="quiz"><summary>A teammate's pull request adds a PostToolUse hook that sends each edited file to an internal formatting service over HTTP. What do you check before approving?</summary><p>Where the data goes and what it contains: every edited file, possibly including secrets or proprietary code, leaves your machine on every edit. Check that the URL is trusted (and allowed via <code>allowedHttpHookUrls</code> if your org uses it), what happens when the service is slow or down (timeout, failure mode), and whether a local formatter would do the same job faster and without the exposure.</p></details>
+  <details class="quiz"><summary>Your hook works when you pipe JSON into it, but Claude Code acts as if it returned nothing. What is a likely cause?</summary><p>Stray output on stdout. When Claude Code runs the hook, something extra may be printed, for example by a shell profile, so stdout is no longer a single JSON object and parsing fails. Send all diagnostics to stderr, and check with <code>claude --debug</code> and the debug log what the hook actually produced.</p></details>
+  </div>
+</section>

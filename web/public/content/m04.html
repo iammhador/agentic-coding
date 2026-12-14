@@ -1,0 +1,527 @@
+<section id="m4-1">
+  <p class="lead">You can get a lot done by typing requests and seeing what comes back. You get more done, with fewer nasty surprises, by working through the same short sequence of stages every time. This lesson makes the case for that sequence before the rest of the module teaches it.</p>
+
+  <h2>Ad-hoc prompting works until it doesn't</h2>
+  <p>Here is a familiar story. You type <code>add CSV export to the reports page</code>. Claude reads a few files, picks a CSV library you don't use, writes an export service, adds a route, changes a shared table component so it can render a download button, and tells you it's done. Twelve files changed. The tests for the table component now fail. The export loads every row into memory, which will fall over on your biggest customer. You are twenty minutes in, staring at a large diff, and the cheapest option might be to throw it all away.</p>
+  <p>Nothing in that story is Claude being bad at code. Each decision was reasonable taken alone. The problem is that every one of them was made without you, and you only saw them at the end, all at once, tangled together.</p>
+
+  <h2>A workflow makes the agent predictable</h2>
+  <p>A repeatable workflow means the same stages, in the same order, every time: understand the code, agree on an approach, build it, prove it works. When you work that way:</p>
+  <ul>
+    <li><b>You know what's coming.</b> The first thing you see is an explanation, then a plan, then changes, then evidence. Surprises show up at the stage where they are cheap to fix.</li>
+    <li><b>Claude knows what's expected.</b> A prompt that says "explore and explain, don't change anything" gets a different and more useful response than one that mixes investigation and implementation.</li>
+    <li><b>You can hand work off.</b> A teammate can pick up from "plan approved, step 2 of 4 done, tests green" in a way they can't from a long chat log.</li>
+  </ul>
+
+  <h2>Reviewable steps beat one big diff</h2>
+  <p>Reviewing a fifteen-line plan takes a minute. Reviewing a 600-line diff that implements the wrong plan takes much longer, and you still have to throw it away. A workflow moves your attention to the moments where it has the most effect:</p>
+  <table>
+    <thead><tr><th>Review point</th><th>What you check</th><th>Cost of a mistake caught here</th></tr></thead>
+    <tbody>
+      <tr><td>After exploring</td><td>Did Claude understand the code correctly?</td><td>One reply</td></tr>
+      <tr><td>After planning</td><td>Is this the right approach and scope?</td><td>A revised plan</td></tr>
+      <tr><td>During building</td><td>Is each step going where the plan said?</td><td>One step's work</td></tr>
+      <tr><td>After verifying</td><td>Does the evidence show it works?</td><td>A targeted fix</td></tr>
+    </tbody>
+  </table>
+  <p>Compare that with finding the problem in code review a day later, or in production a week later.</p>
+
+  <h2>Catch the wrong direction early</h2>
+  <p>The most expensive agent mistake isn't a bug. It's a wrong direction followed with enthusiasm: the wrong library, the wrong layer, a misread requirement. Every minute Claude spends going the wrong way adds code you will have to read and delete, and adds noise to the context window (<a href="#m3-1">lesson 3.1</a>) that makes the next attempt worse.</p>
+  <p>The workflow gives you two cheap places to catch it. The plan review is the first. The second is simply watching the first minute of execution: if Claude opens a file you didn't expect or runs a command you didn't expect, press <code>Esc</code> and ask why. <a href="#m4-4">Lesson 4.4</a> covers this.</p>
+
+  <h2>Scale the process to the task</h2>
+  <p>None of this means a planning session for a typo. A workflow is a default you scale down, not a ritual. Fixing a misspelled label: just ask. Adding a field to a form that already has ten like it: a quick look and a build. A feature that touches the database, the API and the UI: the whole sequence. <a href="#m4-2">Lesson 4.2</a> gives you a rule of thumb for which is which.</p>
+  <div class="note"><p>The workflow in this module is this course's framing. Claude Code's own documentation recommends the same building blocks (explore first, plan before editing, give Claude a check to run) without packaging them as one named method.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick a small feature you'd like in your practice repo, something that touches two or three files.</li>
+    <li>Before prompting, write down which files you expect to change and roughly how.</li>
+    <li>Ask Claude: <code>Describe how you would implement &lt;feature&gt;: which files you'd change and why. Don't change anything yet.</code></li>
+    <li>Compare its answer with your notes.</li>
+  </ol><p>What to notice: any difference between your expectation and Claude's approach. Each one is a decision that would otherwise have been made silently in the middle of a diff.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Ad-hoc prompting hides many small decisions inside one large diff.</li>
+    <li>A repeatable workflow makes Claude's behavior predictable and the work easy to hand off.</li>
+    <li>Reviewing a plan is far cheaper than reviewing, then discarding, a wrong implementation.</li>
+    <li>The costliest mistake is a wrong direction; catch it at the plan or in the first minute.</li>
+    <li>Scale the workflow down for small changes; don't skip thinking, skip ceremony.</li>
+  </ul>
+  <details class="quiz"><summary>Why does following a wrong direction for twenty minutes hurt the next attempt, not just waste the twenty minutes?</summary><p>The failed work stays in the context window as stale material that can mislead Claude, and you have a large diff to understand and undo before starting again.</p></details>
+  <details class="quiz"><summary>Which review point catches a misread requirement most cheaply?</summary><p>The plan review (or even the explore step), before any code is written. Fixing it there means revising a few lines of plan rather than discarding an implementation.</p></details>
+  </div>
+</section>
+
+<section id="m4-2">
+  <p class="lead">The core loop of this course is explore, plan, build, verify, then commit. This lesson walks through each stage, what it produces and how you know it's finished, and when to skip stages.</p>
+
+  <h2>Five stages, each with a clear output</h2>
+  <ol class="steps">
+    <li><b>Explore</b>Claude reads the relevant code and explains it back. Output: an explanation you agree with, and a context window loaded with the right files. Exit when Claude's summary matches your understanding, or teaches you something you check and accept.</li>
+    <li><b>Plan</b>Claude proposes an approach: files to change, the order of work, tests to add, what is out of scope. Output: a plan you have reviewed and approved. Exit when you would be happy for a colleague to implement that plan.</li>
+    <li><b>Build</b>Claude implements the plan in small steps. Output: code changes that follow the plan. Exit when every step is done or you have stopped to replan.</li>
+    <li><b>Verify</b>Claude runs tests, linters and type checks, and checks behavior; you read the diff. Output: evidence that it works. Exit when the checks pass and the diff reads well.</li>
+    <li><b>Commit</b>Save a known-good state in git. Output: a commit with a clear message. This is your rollback point for whatever comes next.</li>
+  </ol>
+  <p>Explore and plan are cheap. Build is where the tokens and your attention go. Verify is what lets you trust the result. Commit is what makes the next mistake cheap to undo (<a href="#m4-6">lesson 4.6</a>).</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 150" role="img" aria-labelledby="fig-m4-2-t">
+      <title id="fig-m4-2-t">The core loop: explore, plan, build, verify, commit, each with its own output, then clear before the next loop</title>
+      <defs><marker id="arr-m4-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="24" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="68.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Explore</text>
+      <text x="68.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">explanation</text>
+      <rect x="148" y="24" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="204.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Plan</text>
+      <text x="204.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">approved plan</text>
+      <line x1="124" y1="52" x2="144" y2="52" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-2)"/>
+      <rect x="284" y="24" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Build</text>
+      <text x="340.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">code changes</text>
+      <line x1="260" y1="52" x2="280" y2="52" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-2)"/>
+      <rect x="420" y="24" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="476.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Verify</text>
+      <text x="476.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">evidence</text>
+      <line x1="396" y1="52" x2="416" y2="52" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-2)"/>
+      <rect x="556" y="24" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="612.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Commit</text>
+      <text x="612.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">known-good state</text>
+      <line x1="532" y1="52" x2="552" y2="52" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-2)"/>
+      <path d="M612 80 V112 H68 V84" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-2)"/>
+      <text x="340" y="130" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">/clear, then the next loop</text>
+    </svg>
+    <figcaption>Each stage ends with something you can check; the commit is the known-good state the next loop starts from.</figcaption>
+  </figure>
+
+  <h2>One loop, start to finish</h2>
+  <p>Here is a compressed run on an Express API: add a <code>GET /projects/:id/members</code> endpoint.</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/team-api · claude</span></div><div class="body"><span class="u">Explore: how are project routes, auth checks and tests organized? Don't change anything.</span>
+<span class="t">● Read</span> src/routes/projects.ts
+<span class="t">● Read</span> src/middleware/requireProjectAccess.ts
+<span class="t">● Read</span> test/routes/projects.test.ts
+<span class="d">Routes live in src/routes, each guarded by requireProjectAccess(role).
+Tests use supertest with a seeded SQLite database ...</span>
+
+<span class="y">⏸ plan mode on</span>
+<span class="u">Plan GET /projects/:id/members. Viewers and above can call it. Return id, name, role. Include tests.</span>
+<span class="d">Plan: 1) add route in src/routes/projects.ts  2) add listMembers() to
+src/services/projects.ts  3) tests: 200 for viewer, 403 for non-member,
+404 for unknown project. Out of scope: pagination.</span>
+
+<span class="u">(approve plan)</span>
+<span class="t">● Update</span> src/services/projects.ts
+<span class="t">● Update</span> src/routes/projects.ts
+<span class="t">● Update</span> test/routes/projects.test.ts
+<span class="t">● Bash</span> npm test -- test/routes/projects.test.ts
+<span class="g">  3 passed</span>
+<span class="t">● Bash</span> npm run lint &amp;&amp; npx tsc --noEmit
+<span class="g">  no problems</span>
+
+<span class="u">Commit this with a message describing the change.</span>
+<span class="t">● Bash</span> git commit -am "Add endpoint to list project members"</div></div>
+  <p>Notice how little you typed and how many chances you had to intervene: after the explanation, at the plan (which explicitly put pagination out of scope), and on the test output.</p>
+
+  <h2>Scale the loop to the task</h2>
+  <p>The full loop has a fixed overhead of a few minutes. For tiny changes that overhead is bigger than the change. Use this as a rule of thumb:</p>
+  <table>
+    <thead><tr><th>Task</th><th>Stages</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Typo, rename, one-line config change</td><td>Build, glance at diff, commit</td><td>You could describe the whole diff in one sentence</td></tr>
+      <tr><td>Bug with a known cause and a test that reproduces it</td><td>Build, verify, commit</td><td>The test is the plan</td></tr>
+      <tr><td>Change in code you don't know well</td><td>Explore, build, verify, commit</td><td>Understanding is the risky part</td></tr>
+      <tr><td>Feature touching several files or layers</td><td>The full loop</td><td>Approach and scope need agreement</td></tr>
+      <tr><td>Approach genuinely unclear</td><td>Brainstorm options, then the full loop</td><td>Pick a direction before planning one</td></tr>
+    </tbody>
+  </table>
+  <p>A useful test: if you could describe the full diff in one sentence, skip the plan. If you couldn't, plan.</p>
+
+  <h2>Keep stages separate in your prompts</h2>
+  <p>The most common way the loop breaks down is a prompt that asks for everything at once: <code>figure out how auth works and add SSO</code>. Claude will explore, but it will also start building before you've seen what it found. Separate prompts (or plan mode, which enforces the separation) keep each stage's output visible.</p>
+  <p>It also helps to clear between loops. When one feature is committed and you start the next, <code>/clear</code> (<a href="#m3-3">lesson 3.3</a>) gives the next explore stage a clean window.</p>
+  <div class="tip"><p>Some stages fit well in a subagent. A wide explore ("map every place that touches billing") can run in a subagent and return a summary, keeping your main window ready for planning. <a href="#m7-2">Lesson 7.2</a> covers when that's worth it.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Choose a small feature in your practice repo that touches at least two files.</li>
+    <li>Run each stage as its own prompt: explore (no changes), plan (use <code>/plan</code> or <code>Shift+Tab</code> into plan mode), build, verify (ask for test and lint output), commit.</li>
+    <li>At each stage, write one line in a scratch file: what you checked, and whether you changed anything.</li>
+  </ol><p>What to notice: at which stage you corrected Claude. That's the stage you'll want to keep even when you're in a hurry.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Explore, plan, build, verify, commit: each stage has an output and an exit criterion.</li>
+    <li>Explore and plan are cheap; they decide whether build is worth its cost.</li>
+    <li>Skip planning when you could describe the whole diff in one sentence.</li>
+    <li>Keep stages in separate prompts so each output is visible.</li>
+    <li>Commit at the end of each loop, and clear before the next unrelated one.</li>
+  </ul>
+  <details class="quiz"><summary>You have a failing test that reproduces a bug, and you know which function is wrong. Which stages do you run?</summary><p>Build, verify and commit. The test already defines the target and the cause is known, so a separate explore and plan stage would add overhead without reducing risk.</p></details>
+  <details class="quiz"><summary>What's the problem with the prompt "figure out how payments work and add refunds"?</summary><p>It merges explore and build, so Claude starts implementing before you've checked its understanding. Split it into an explore prompt and a plan or build prompt.</p></details>
+  </div>
+</section>
+
+<section id="m4-3">
+  <p class="lead">Plan mode lets Claude read and think but not edit files until you approve a plan. Used well, it is the cheapest quality control you have. This lesson covers how to enter it, what it does and doesn't block, and how to review and shape a plan.</p>
+
+  <h2>Plan mode stops file edits until you approve</h2>
+  <p>In plan mode Claude explores the codebase, reads files and writes a plan. Edits through its file tools are blocked until you approve that plan. The point is to separate thinking from doing: you see the whole approach before a single file changes.</p>
+  <p>One nuance matters. Plan mode blocks <em>file edits</em>, not every action. Shell commands go to the auto mode classifier if auto mode is available to you, or prompt you otherwise. So Claude may still run read-only commands like <code>git log</code> or a test run while planning, which is often useful. It's a planning mode, not a sandbox. <a href="#m2-4">Lesson 2.4</a> covers how plan mode fits with the other permission modes.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 232" role="img" aria-labelledby="fig-m4-3-t">
+      <title id="fig-m4-3-t">In plan mode Claude reads, explores and writes a plan; file edits are blocked until you approve, and shell commands go to the classifier or prompt you</title>
+      <defs><marker id="arr-m4-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="50" width="356" height="168" rx="12" fill="var(--il-bg)"/>
+      <text x="190" y="200" font-size="13" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Plan mode</text>
+      <rect x="32" y="66" width="156" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="110.0" y="88.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Read and explore</text>
+      <rect x="212" y="66" width="136" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="280.0" y="88.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Write a plan</text>
+      <line x1="188" y1="88" x2="208" y2="88" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-3)"/>
+      <rect x="32" y="128" width="156" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="110.0" y="146.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Shell commands</text>
+      <text x="110.0" y="163.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">classifier or prompt</text>
+      <rect x="212" y="128" width="136" height="52" rx="10" fill="var(--il-surface)" stroke="var(--il-accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="280.0" y="146.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">File edits</text>
+      <text x="280.0" y="163.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">blocked for now</text>
+      <rect x="400" y="66" width="128" height="44" rx="10" fill="var(--il-primary)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="464.0" y="88.0" font-size="14" fill="#fff" text-anchor="middle" dominant-baseline="middle">You approve</text>
+      <rect x="560" y="66" width="108" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="614.0" y="88.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Edits run</text>
+      <line x1="348" y1="88" x2="396" y2="88" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-3)"/>
+      <line x1="528" y1="88" x2="556" y2="88" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-3)"/>
+      <text x="614" y="128" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">with auto mode or</text>
+      <text x="614" y="146" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">manual approval</text>
+      <path d="M464 66 V34 H280 V62" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-3)"/>
+      <text x="372" y="22" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">No, keep planning</text>
+    </svg>
+    <figcaption>Plan mode separates thinking from doing: file edits wait behind your approval, and “No, keep planning” sends Claude back to revise.</figcaption>
+  </figure>
+
+  <h2>Three ways in</h2>
+  <ul>
+    <li><b>Shift+Tab</b> cycles permission modes. Press it until the status bar shows <code>⏸ plan mode on</code>.</li>
+    <li><b><code>/plan</code></b> enters plan mode. <code>/plan add soft deletes to projects</code> enters it and starts planning that task immediately.</li>
+    <li><b><code>claude --permission-mode plan</code></b> starts the whole session in plan mode, handy for a planning-only session on a big change.</li>
+  </ul>
+  <p>Claude can also suggest plan mode itself when the approach looks unclear. Don't rely on that: you know better than Claude which changes are risky.</p>
+
+  <h2>Let Claude interview you first</h2>
+  <p>A plan built on guesses is a confident-looking wrong plan. For anything with real ambiguity, ask Claude to question you before it plans:</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/billing · claude</span></div><div class="body"><span class="y">⏸ plan mode on</span>
+<span class="u">We need per-seat billing for team accounts. Before you plan, read the billing code and ask me whatever you need to know about requirements and edge cases. Ask one batch of questions, then wait.</span>
+<span class="t">● Read</span> app/Services/Billing/SubscriptionService.php
+<span class="t">● Read</span> app/Models/Team.php
+<span class="d">Questions:
+1. When a member is added mid-cycle, prorate now or bill next cycle?
+2. Do pending invitations count as seats?
+3. Is there a minimum seat count?
+4. Should removing a member issue a credit?</span></div></div>
+  <p>Those four questions would otherwise have been four silent assumptions. Answer them, then ask for the plan. This works without plan mode too, but plan mode guarantees nothing gets built while you are still deciding.</p>
+
+  <h2>Review the plan like a design doc</h2>
+  <p>When Claude finishes, it presents the plan for approval. Read it the way you'd read a colleague's design doc. Check:</p>
+  <ul>
+    <li><b>Files and layers.</b> Is it touching what you expected? A plan that edits a shared component for a one-page feature deserves a question.</li>
+    <li><b>Approach.</b> Does it follow existing patterns, or invent new ones? Is it adding a dependency?</li>
+    <li><b>Scope.</b> Is anything there you didn't ask for? Is anything missing, such as a migration, a feature flag or docs?</li>
+    <li><b>Tests.</b> Which tests will prove it works? A plan without a verification step is incomplete.</li>
+    <li><b>Order.</b> Can you stop halfway and still have a working state?</li>
+  </ul>
+  <p>If the plan needs changes, choose <code>No, keep planning</code> and say what to change: <code>Use the existing InvoiceMailer instead of a new notification class, and add a step for the migration rollback.</code> Claude revises and presents it again.</p>
+  <p>For edits that are easier to make than to describe, press <code>Ctrl+G</code> to open the plan in your text editor. Rewrite it directly, save, and close.</p>
+
+  <h2>Approve, and choose how edits run next</h2>
+  <p>The approval prompt offers options like these (the first one depends on which modes are available to you):</p>
+  <table>
+    <thead><tr><th>Option</th><th>What happens next</th></tr></thead>
+    <tbody>
+      <tr><td><code>Yes, and use auto mode</code> (or <code>Yes, auto-accept edits</code>)</td><td>Claude starts building with fewer prompts</td></tr>
+      <tr><td><code>Yes, manually approve edits</code></td><td>Claude starts building and asks before each edit</td></tr>
+      <tr><td><code>No, keep planning</code></td><td>Stay in plan mode and revise</td></tr>
+    </tbody>
+  </table>
+  <p>To leave plan mode without approving, press <code>Esc</code> at the approval prompt, then <code>Shift+Tab</code> with no prompt open.</p>
+  <h3>Plans are saved as files</h3>
+  <p>Plans are written to <code>~/.claude/plans/</code> by default; the <code>plansDirectory</code> setting changes the location. The approved plan is also reloaded after compaction, so a long build session doesn't lose it. If you want the plan in the repository, for a pull request description or for a teammate, ask for it as the first build step: <code>Before you start, save this plan to docs/plans/per-seat-billing.md.</code> For larger features that need a proper written spec, see <a href="#m11-1">module 11</a>.</p>
+  <div class="tip"><p>If a plan comes back wrong twice, the problem is probably your brief, not the plan. Go back to the interview step, or <code>/clear</code> and write a sharper first prompt.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick a feature in your practice repo with at least one open question (an edge case, a choice between two approaches).</li>
+    <li>Run <code>/plan</code> and ask Claude to read the relevant code and interview you before planning.</li>
+    <li>Answer its questions, then let it write the plan.</li>
+    <li>Reject the first plan with at least one concrete change using <code>No, keep planning</code>, or edit it with <code>Ctrl+G</code>.</li>
+    <li>Approve the revised plan with <code>Yes, manually approve edits</code> and stop after the first edit.</li>
+  </ol><p>What to notice: how many of Claude's questions covered things you hadn't thought about yet.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Plan mode blocks file edits until you approve; shell commands still go to the classifier or prompt.</li>
+    <li>Enter with <code>Shift+Tab</code>, <code>/plan [description]</code> or <code>--permission-mode plan</code>.</li>
+    <li>Ask Claude to interview you when requirements are ambiguous.</li>
+    <li>Review files, approach, scope, tests and order; revise with <code>No, keep planning</code> or <code>Ctrl+G</code>.</li>
+    <li>Plans live in <code>~/.claude/plans/</code> and survive compaction; ask Claude to copy one into the repo if you need it there.</li>
+  </ul>
+  <details class="quiz"><summary>Is plan mode a guarantee that nothing on your machine changes while Claude plans?</summary><p>No. It blocks edits through Claude's file tools, but shell commands still go to the auto mode classifier or prompt you. It separates planning from editing; it isn't a sandbox.</p></details>
+  <details class="quiz"><summary>Why ask Claude to interview you before planning, rather than just asking for a plan?</summary><p>Without answers, Claude fills ambiguity with silent assumptions and writes a confident plan built on them. Questions surface those assumptions while they are still cheap to settle.</p></details>
+  </div>
+</section>
+
+<section id="m4-4">
+  <p class="lead">An approved plan isn't the end of your job. This lesson covers how to choose the right level of oversight, build in small steps, interrupt early when something looks off, and use the task checklist to keep Claude on the plan.</p>
+
+  <h2>Approving is a decision about oversight</h2>
+  <p>When you approve a plan you also choose how the build runs (<a href="#m4-3">lesson 4.3</a>). Match the choice to the risk, not to your patience:</p>
+  <ul>
+    <li><b>Auto mode or auto-accept edits</b> for well-understood work in code you'll review afterward: a CRUD endpoint, a component that follows an existing pattern, test additions.</li>
+    <li><b>Manually approve edits</b> for code where a wrong edit is expensive or hard to spot: auth, money, migrations, anything concurrent, or a codebase you don't know yet.</li>
+  </ul>
+  <p>You can switch mid-build with <code>Shift+Tab</code>. Starting manual and moving to auto once the first couple of edits look right is a good pattern on unfamiliar code. <a href="#m2-4">Lesson 2.4</a> covers the modes themselves.</p>
+
+  <h2>Build in small, checkable steps</h2>
+  <p>A plan with five steps can be executed as one long run or as five short ones. Short is better whenever the steps build on each other:</p>
+  <pre data-label="Step-by-step execution"><code class="language-markdown">Implement step 1 of the plan only (the migration and model changes).
+Run php artisan test --filter=Team and show me the result. Then stop.</code></pre>
+  <p>After each step you get a working state, a test result and a natural commit point (<a href="#m4-6">lesson 4.6</a>). If step 3 goes wrong, you lose step 3, not the whole feature. For long but low-risk plans you can let Claude run all steps, as long as it runs the checks after each one: <code>After each step, run the tests for that area and fix failures before moving on.</code></p>
+  <p>For work with a clear finish line, <code>/goal</code> keeps Claude working across turns until a condition is met, for example <code>/goal all tests in tests/Feature/Billing pass</code>. Use it when the condition really defines done, and keep an eye on the first few turns.</p>
+
+  <h2>Watch the first minute, and interrupt early</h2>
+  <p>The first minute of execution tells you most of what you need to know. Is Claude opening the files the plan named? Running the commands you expected? If something looks off, press <code>Esc</code>. That interrupts Claude mid-turn and keeps the work done so far, so you can redirect without losing anything:</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/storefront · claude</span></div><div class="body"><span class="t">● Update</span> src/components/ProductCard.tsx
+<span class="t">● Update</span> src/components/ui/Button.tsx
+<span class="d">  (Esc pressed)</span>
+<span class="u">Stop. The plan didn't include changing the shared Button. Revert that edit and add the variant locally in ProductCard instead.</span>
+<span class="t">● Update</span> src/components/ui/Button.tsx
+<span class="d">  Reverted to previous version.</span>
+<span class="t">● Update</span> src/components/ProductCard.tsx</div></div>
+  <p>A ten-second interruption here saves a review comment, a broken component elsewhere and a confusing diff. You don't always have to interrupt: if you think of something while Claude works, type it. The message is queued and sent when the current turn ends.</p>
+  <p>Know when to stop correcting. If you have redirected Claude twice on the same point and it still isn't right, the context is now full of failed attempts. Rewind (<a href="#m4-6">lesson 4.6</a>) or <code>/clear</code> and start from a better prompt (<a href="#m3-3">lesson 3.3</a>).</p>
+
+  <h2>Use the task checklist to keep Claude on the plan</h2>
+  <p>On multi-step work Claude keeps a task checklist and ticks items off as it goes. Press <code>Ctrl+T</code> to show or hide it. It's the quickest way to answer "where is it up to?" without scrolling.</p>
+  <p>Compare the checklist with the plan you approved. Watch for:</p>
+  <ul>
+    <li><b>New items you didn't agree to</b>, such as "refactor the date helpers". Ask why before it happens.</li>
+    <li><b>Plan items that vanished</b>, often tests or docs. Ask for them back.</li>
+    <li><b>An item stuck for a long time.</b> Usually a sign Claude is fighting a failing test or a wrong assumption. Interrupt and ask what's blocking it.</li>
+  </ul>
+  <p>(The checklist is different from <code>/tasks</code>, which lists background shells and subagents.)</p>
+
+  <h3>When the plan turns out to be wrong</h3>
+  <p>Sometimes building reveals that the plan was wrong: the API you planned around doesn't support what you need, or the "simple" migration touches a table with ten million rows. Don't let Claude improvise a new design in the middle of the build. Stop, switch back to plan mode with <code>Shift+Tab</code>, and ask for a revised plan that accounts for what you just learned. Then approve it again.</p>
+  <div class="warn"><p>Watch for scope creep that looks helpful: renamed variables, "while I was here" refactors, reformatted files. Each is small, but together they bury the real change in noise and make review harder. A line in your prompt or CLAUDE.md like "don't refactor code outside the plan" prevents most of it.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Take a plan with at least three steps (reuse the one from lesson 4.3, or make a new one).</li>
+    <li>Approve it with <code>Yes, manually approve edits</code> and ask Claude to implement step 1 only, run the relevant tests, and stop.</li>
+    <li>Press <code>Ctrl+T</code> to see the checklist, and compare it with the plan.</li>
+    <li>For step 2, switch to auto mode with <code>Shift+Tab</code>. Watch the first minute and press <code>Esc</code> at least once to ask what Claude is doing and why.</li>
+  </ol><p>What to notice: how much more confident you feel about the result when you've seen a test pass after each step, compared with one run at the end.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Pick auto or manual approval based on risk, and switch with <code>Shift+Tab</code> as trust builds.</li>
+    <li>Execute in small steps with a check after each one.</li>
+    <li><code>Esc</code> interrupts and keeps the work so far; queue thoughts by typing while Claude works.</li>
+    <li><code>Ctrl+T</code> shows the task checklist; compare it with the approved plan.</li>
+    <li>If the plan proves wrong, go back to plan mode rather than improvising.</li>
+  </ul>
+  <details class="quiz"><summary>Claude's checklist suddenly includes "update shared date utilities", which wasn't in the plan. What do you do?</summary><p>Interrupt with <code>Esc</code> and ask why it's needed. If it isn't essential, tell Claude to stay within the plan; if it is, decide consciously whether to expand the plan (possibly by replanning).</p></details>
+  <details class="quiz"><summary>Why execute a four-step plan as four short runs with tests in between, rather than one long run?</summary><p>Each step ends in a verified, committable state, so a failure costs one step, not the whole feature, and you catch problems before later steps build on them.</p></details>
+  </div>
+</section>
+
+<section id="m4-5">
+  <p class="lead">"Done" means proven, not claimed. This lesson shows how to give Claude checks it can run itself (tests, linters, type checks, screenshots) and how to do your own review of the diff before you accept anything.</p>
+
+  <h2>Give Claude a check that returns pass or fail</h2>
+  <p>An agent that can check its own work behaves very differently from one that can't. With a check, Claude runs it, reads the failure, fixes and runs again until it passes. Without one, it stops at "I've updated the function," and you become the test suite.</p>
+  <p>The best checks are objective and quick: a test that passes or fails, a build that exits zero, a type checker with no errors, a screenshot that matches a mock. Name them in the prompt, and ask for the evidence, not a summary:</p>
+  <div class="cmp">
+    <div><p><code>Fix the bug and make sure all tests pass.</code></p></div>
+    <div class="good"><p><code>Fix the bug, then run npm test and npx tsc --noEmit and paste the final lines of each output.</code></p></div>
+  </div>
+  <p>"All tests pass" is a claim. The last lines of the test runner's output are evidence. Ask for evidence.</p>
+
+  <h2>Tests are the oracle, so write them first</h2>
+  <p>For bug fixes and well-defined features, ask for the test before the code:</p>
+  <pre data-label="Test-first prompt"><code class="language-markdown">Write a test in tests/Feature/CouponTest.php that reproduces the bug:
+a 10% coupon on a $50 order should give a $45 total, but we get $50.
+Run it and confirm it fails for that reason. Don't fix anything yet.</code></pre>
+  <p>Then, once you have seen the failure: <code>Now fix it. Don't change the test.</code></p>
+  <p>Two things make this work. Seeing the test fail first proves it actually tests the bug, so a test that passes before the fix is worthless. And "don't change the test" closes the most tempting shortcut. Without it, an agent under pressure to make things green may adjust the expectation instead of the code.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 158" role="img" aria-labelledby="fig-m4-5-t">
+      <title id="fig-m4-5-t">Test first: write a test that reproduces the bug, see it fail, fix the code without changing the test, run the checks, then read the diff</title>
+      <defs><marker id="arr-m4-5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="24" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="68.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Write a test</text>
+      <text x="68.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">before the fix</text>
+      <rect x="148" y="24" width="112" height="56" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="204.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Run it</text>
+      <text x="204.0" y="61.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">see it fail</text>
+      <line x1="124" y1="52" x2="144" y2="52" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-5)"/>
+      <rect x="284" y="24" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="340.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Fix the code</text>
+      <text x="340.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">test unchanged</text>
+      <line x1="260" y1="52" x2="280" y2="52" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-5)"/>
+      <rect x="420" y="24" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="476.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Run checks</text>
+      <text x="476.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">lint, types, tests</text>
+      <line x1="396" y1="52" x2="416" y2="52" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-5)"/>
+      <rect x="556" y="24" width="112" height="56" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="612.0" y="44.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Read the diff</text>
+      <text x="612.0" y="61.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">your own review</text>
+      <line x1="532" y1="52" x2="552" y2="52" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-5)"/>
+      <path d="M476 80 V112 H340 V84" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m4-5)"/>
+      <text x="408" y="130" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">still failing: fix again</text>
+    </svg>
+    <figcaption>Seeing the test fail first proves it tests the bug; then the fix has to change the code, not the test.</figcaption>
+  </figure>
+
+  <h3>Run the full set of checks</h3>
+  <p>Tests aren't the only oracle. Most projects have three or four checks that should all pass before a change is done:</p>
+  <pre data-label="Typical checks, Node/TypeScript"><code class="language-bash">npm run lint
+npx tsc --noEmit
+npm test</code></pre>
+  <pre data-label="Typical checks, Laravel"><code class="language-bash">./vendor/bin/pint --test
+./vendor/bin/phpstan analyse
+php artisan test</code></pre>
+  <p>Put your project's exact commands in CLAUDE.md (<a href="#m5-3">lesson 5.3</a>) so Claude knows them without being told each time. If something must run every time without exception, such as formatting after every edit, that's a job for a hook (<a href="#m9-1">module 9</a>), not a reminder.</p>
+
+  <h2>Ask for a second look</h2>
+  <p>Claude reviewing its own diff catches more than you'd expect, especially if you aim it at something: <code>Review your diff for unhandled edge cases: empty lists, null users, concurrent requests. List anything you find before fixing it.</code></p>
+  <p>A fresh reviewer catches more, because it doesn't share the assumptions of the session that wrote the code. Claude Code ships several review commands (see <a href="#m2-5">lesson 2.5</a> for the basics):</p>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>/code-review</code> (alias <code>/review</code>)</td><td>Reviews the current diff, a PR, branch or path for bugs</td></tr>
+      <tr><td><code>/simplify</code></td><td>Reviews changed code for cleanup and applies fixes (quality, not bugs)</td></tr>
+      <tr><td><code>/security-review</code></td><td>Security review of the branch's changes against the default branch</td></tr>
+      <tr><td><code>/verify</code></td><td>Builds, runs and observes the app to confirm a change works</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Read the diff yourself</h2>
+  <p>Automated checks prove the code does what the tests say. They don't prove the tests say the right thing, or that the code is something your team wants to maintain. That part is still your job. Use <code>/diff</code> to review working-tree changes inside the session, or <code>git diff</code> in another terminal.</p>
+  <p>Read with a few agent-specific failure patterns in mind:</p>
+  <ul>
+    <li>Tests that were deleted, skipped, or had their expectations changed.</li>
+    <li>Broad <code>try</code>/<code>catch</code> blocks that swallow the error instead of fixing it.</li>
+    <li>Values hardcoded to match a test case.</li>
+    <li>New dependencies you didn't agree to.</li>
+    <li>Changes outside the planned files.</li>
+    <li>Plausible-looking calls to functions or options that don't exist in your library version (the type checker catches some, not all).</li>
+  </ul>
+  <div class="warn"><p>If a test changed in the same diff as the code it tests, read that test change first. It's the most common way a "fix" turns out to be a rewritten expectation.</p></div>
+
+  <h3>Visual changes need visual checks</h3>
+  <p>For UI work, tests and type checks miss the things users notice: spacing, overflow, a button hidden on mobile. Close the loop visually. Paste a screenshot of the result next to the design (<code>Ctrl+V</code> or drag and drop, see <a href="#m3-2">lesson 3.2</a>) and ask Claude to list the differences. Better still, let Claude take its own screenshots with a browser tool such as Playwright MCP (<a href="#m10-3">lesson 10.3</a>), so it can iterate without you, or run <code>/verify</code> to have it run and observe the app.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Find a small bug in your practice repo (or introduce one on a branch, such as an off-by-one in a loop).</li>
+    <li>Ask Claude to write a test that reproduces it, run it and show the failure, without fixing anything.</li>
+    <li>Then ask for the fix with "don't change the test", and for the output of your lint, type check and test commands.</li>
+    <li>Run <code>/diff</code> and review it against the checklist above. Then run <code>/code-review</code> and compare its findings with yours.</li>
+  </ol><p>What to notice: whether the fresh review found anything you or the original session missed.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Give Claude objective checks (tests, linters, type checks, screenshots) and ask for evidence, not claims.</li>
+    <li>Write the failing test first, confirm it fails, then fix without changing the test.</li>
+    <li>Put your project's check commands in CLAUDE.md.</li>
+    <li>Use self-review and fresh reviewers like <code>/code-review</code>; use <code>/verify</code> to run the app.</li>
+    <li>Always read the diff yourself, starting with any changed tests.</li>
+  </ul>
+  <details class="quiz"><summary>Why confirm that a new test fails before asking for the fix?</summary><p>A test that already passes doesn't reproduce the bug, so it can't prove the fix works. Seeing it fail for the expected reason shows it actually tests the problem.</p></details>
+  <details class="quiz"><summary>All checks are green. What can still be wrong?</summary><p>The tests may have been changed or weakened, the code may hardcode test values or swallow errors, it may touch files outside the plan, or a UI change may look wrong. That's why you read the diff and check visual changes visually.</p></details>
+  </div>
+</section>
+
+<section id="m4-6">
+  <p class="lead">Claude Code takes a checkpoint at every prompt so you can rewind its file edits, its conversation, or both. Checkpoints are convenient, but they have clear limits. Git is the safety net that actually holds.</p>
+
+  <h2>Every prompt creates a checkpoint</h2>
+  <p>Each prompt that starts a turn creates a checkpoint: a restore point for the files Claude edits with its file tools, tied to that point in the conversation. Snapshots are kept for the 100 most recent checkpoints in a session. Snapshot files are deleted in a cleanup sweep about 30 days after the session last saved one; the <code>cleanupPeriodDays</code> setting extends that.</p>
+  <p>You don't do anything to create them. You only need to know how to use them, and when not to rely on them.</p>
+
+  <h2>Rewind code, conversation or both</h2>
+  <p>Open the rewind menu with <code>/rewind</code> (aliases <code>/checkpoint</code> and <code>/undo</code>) or press <code>Esc Esc</code> with an empty prompt. Pick the point you want to return to, then an action:</p>
+  <table>
+    <thead><tr><th>Action</th><th>Files</th><th>Conversation</th></tr></thead>
+    <tbody>
+      <tr><td>Restore code and conversation</td><td>Rewound</td><td>Rewound</td></tr>
+      <tr><td>Restore conversation</td><td>Kept as they are now</td><td>Rewound</td></tr>
+      <tr><td>Restore code</td><td>Rewound</td><td>Kept</td></tr>
+      <tr><td>Summarize from here / up to here</td><td>Unchanged</td><td>Compressed (<a href="#m3-3">lesson 3.3</a>)</td></tr>
+    </tbody>
+  </table>
+  <p>Each has its use:</p>
+  <ul>
+    <li><b>Code and conversation</b>: Claude went down the wrong path. Go back to before it started and send a better prompt. The failed attempt leaves your context too, which matters (<a href="#m3-1">lesson 3.1</a>).</li>
+    <li><b>Conversation only</b>: the code is fine, but the discussion went somewhere unhelpful. Drop the detour and keep the work.</li>
+    <li><b>Code only</b>: you want the edits undone but want Claude to remember what was tried and why it failed, so the next attempt avoids it.</li>
+  </ul>
+  <p>If you <code>/clear</code> by mistake, the rewind menu shows a <code>/resume</code> entry for the previous session until you exit.</p>
+
+  <h2>What rewind does not undo</h2>
+  <p>Checkpoints track edits made through Claude's file tools. That leaves real gaps:</p>
+  <ul>
+    <li><b>Bash side effects.</b> Files created, changed or deleted by shell commands (a code generator, <code>npm install</code>, <code>rm</code>, a database migration) are not tracked. The exception: if Claude's file tools already edited a file earlier in the conversation, later Bash changes to that file are reverted. Files touched only by Bash are not.</li>
+    <li><b>Subagent edits</b>, in most cases.</li>
+    <li><b>External edits</b>: changes you or another session made to a file Claude also edited after the checkpoint. Commit or copy your work first.</li>
+    <li><b>Symlinked or hard-linked files</b>, which are skipped with a warning.</li>
+    <li><b>Anything outside your machine</b>: a pushed branch, a sent request, a row written to a shared database.</li>
+  </ul>
+  <div class="warn"><p>Rewind is an undo button for the editor, not version control. It can't restore a dropped table, an overwritten file Claude never edited, or a force-pushed branch. Treat it as a convenience on top of git, never as a replacement.</p></div>
+
+  <h2>Git is the real safety net</h2>
+  <p>Git tracks every file regardless of which tool changed it, survives across sessions, and is something your whole team understands. A few habits make it a reliable net under agent work:</p>
+  <ol class="steps">
+    <li><b>Start on a branch</b>Never let an agent work directly on <code>main</code>. A branch per task (your <code>claude-practice</code> branch from <a href="#m1-4">lesson 1.4</a> is the training version) makes "throw it all away" a one-line command.</li>
+    <li><b>Commit at every verified step</b>The commit stage of the loop (<a href="#m4-2">lesson 4.2</a>) isn't a formality. Each commit is a known-good state you can return to with ordinary git, whatever happens next.</li>
+    <li><b>Let Claude write the commit, then read it</b><code>Commit this with a message describing the change</code> usually produces a better message than a tired human. Check that only the intended files are staged.</li>
+    <li><b>Commit before risky operations</b>About to let Claude run a code generator, a large rename or a migration? Commit first, because Bash changes aren't checkpointed.</li>
+    <li><b>Squash later if you want</b>Lots of small commits on a feature branch cost nothing. Squash when you merge if your team prefers a tidy history.</li>
+  </ol>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 264" role="img" aria-labelledby="fig-m4-6-t">
+      <title id="fig-m4-6-t">Git covers every file whatever changed it; rewind checkpoints cover only edits made with Claude’s file tools, not Bash side effects, most subagent edits or external edits</title>
+      <defs><marker id="arr-m4-6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="16" width="656" height="236" rx="12" fill="var(--il-bg)"/>
+      <text x="32" y="40" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="start" dominant-baseline="middle">Git commits: every file, whatever changed it</text>
+      <rect x="32" y="64" width="276" height="172" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="48" y="86" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="start" dominant-baseline="middle">Rewind (checkpoints)</text>
+      <rect x="52" y="112" width="236" height="104" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="170.0" y="156.0" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">Edits made with</text>
+      <text x="170.0" y="173.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Claude’s file tools</text>
+      <text x="494" y="86" font-size="13" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Not undone by rewind</text>
+      <rect x="340" y="104" width="308" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="494.0" y="122.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Bash side effects</text>
+      <rect x="340" y="152" width="308" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="494.0" y="170.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Most subagent edits</text>
+      <rect x="340" y="200" width="308" height="36" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="494.0" y="218.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">External edits</text>
+    </svg>
+    <figcaption>Rewind sits inside git’s coverage: it only undoes Claude’s file-tool edits, while git tracks every file whatever changed it.</figcaption>
+  </figure>
+  <p>Auto mode adds a layer here: its classifier blocks destructive git operations such as force pushes and <code>git reset --hard</code> by default (<a href="#m2-4">lesson 2.4</a>). That reduces risk, but it's not a reason to skip commits. For running several agents at once on separate branches, see git worktrees in <a href="#m13-2">lesson 13.2</a>.</p>
+  <div class="tip"><p>A simple rule: rewind for the last few minutes, git for everything else. If you'd be upset to lose it, it should be in a commit.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>On your practice branch, commit any pending work so you start clean.</li>
+    <li>Ask Claude to make a small edit to an existing file. Then press <code>Esc Esc</code> on an empty prompt, pick the checkpoint before that prompt, and choose <b>Restore code and conversation</b>. Confirm with <code>git status</code> that the file is back.</li>
+    <li>Now ask Claude to create a file using a shell command, for example <code>Run: echo "scratch" &gt; scratch.txt</code>. Rewind past that prompt the same way.</li>
+    <li>Run <code>git status</code> again. Clean up with <code>git clean -n</code> (dry run) and then delete the file yourself.</li>
+  </ol><p>What to notice: the file edit was undone, but the file created by Bash survived the rewind. That gap is exactly what git covers.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Every prompt creates a checkpoint; open the rewind menu with <code>/rewind</code> or <code>Esc Esc</code> on an empty prompt.</li>
+    <li>You can restore code, conversation or both, or summarize part of the conversation.</li>
+    <li>Rewind doesn't undo Bash side effects, most subagent edits, external edits or anything outside your machine.</li>
+    <li>Work on a branch, commit at every verified step, and commit before risky commands.</li>
+    <li>Rewind for the last few minutes, git for everything else.</li>
+  </ul>
+  <details class="quiz"><summary>Claude ran a code generator that created 30 files, and you want them gone. Will rewinding to before that prompt remove them?</summary><p>No. Files created by shell commands aren't tracked by checkpoints. Use git: if you committed before the generator ran, <code>git status</code> and <code>git clean</code> (after a dry run) or a checkout will get you back.</p></details>
+  <details class="quiz"><summary>When would you choose "Restore code" but keep the conversation?</summary><p>When you want the edits undone but want Claude to remember what it tried and why it failed, so its next attempt takes a different approach.</p></details>
+  </div>
+</section>

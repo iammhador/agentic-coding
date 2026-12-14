@@ -1,0 +1,370 @@
+<section id="m3-1">
+  <p class="lead">Everything Claude knows during a session lives in one place: the context window. Once you know what goes into it and what happens as it fills, a lot of odd agent behavior stops being mysterious.</p>
+
+  <h2>The context window is Claude's working memory</h2>
+  <p>A model has no memory of its own between requests. On every turn, Claude Code sends the model a single bundle of text: its instructions, your project notes, the files it has read, the output of the commands it ran, and the whole conversation so far. That bundle is the context window. If something isn't in it, Claude doesn't know it on that turn. If something is in it, Claude can use it, whether or not it still matters.</p>
+  <p>Every session starts with a fresh window. Close the terminal, start <code>claude</code> again, and yesterday's conversation is gone unless you resume it (see <a href="#m2-3">lesson 2.3</a>). This is why project knowledge you want in <em>every</em> session belongs in a file Claude loads automatically, which is what <a href="#m5-1">module 5</a> covers.</p>
+  <p>The window is measured in tokens, chunks of text a few characters long. Current default models have a window of about a million tokens. That sounds bottomless. It isn't, for two reasons: a lot of it fills up on its own, and the quality of Claude's work changes long before the window is technically full.</p>
+
+  <h2>Part of it is full before you type</h2>
+  <p>Before your first prompt, Claude Code has already loaded several things:</p>
+  <table>
+    <thead><tr><th>Loaded at start</th><th>What it is</th><th>Where you control it</th></tr></thead>
+    <tbody>
+      <tr><td>System prompt and output style</td><td>Claude Code's own instructions</td><td><a href="#m2-5">/output-style</a></td></tr>
+      <tr><td>Environment info</td><td>Facts about the machine and project Claude is running in</td><td>Not directly</td></tr>
+      <tr><td>CLAUDE.md files</td><td><code>~/.claude/CLAUDE.md</code> and the project's CLAUDE.md</td><td><a href="#m5-1">Module 5</a></td></tr>
+      <tr><td>Auto memory index</td><td>The first 200 lines (or 25 KB) of <code>MEMORY.md</code></td><td><code>/memory</code></td></tr>
+      <tr><td>MCP tool names and skill descriptions</td><td>Short entries so Claude knows what it can call</td><td><a href="#m8-1">Module 8</a>, <a href="#m10-1">module 10</a></td></tr>
+    </tbody>
+  </table>
+  <p>The practical point: everything you install has a standing cost. A 600-line CLAUDE.md, a dozen MCP servers and forty skills are all paid for in every session, on every turn, before you have asked for anything. None of that is a reason to avoid them. It is a reason to keep each one lean.</p>
+
+  <h2>Work fills the rest</h2>
+  <p>As the session runs, the window grows with:</p>
+  <ul>
+    <li>Every file Claude reads, in full or in part.</li>
+    <li>Tool output: test runs, build logs, <code>git diff</code>, search results.</li>
+    <li>Rules and nested CLAUDE.md files that load when Claude touches matching paths.</li>
+    <li>Hook output, invoked skill bodies, and full MCP tool definitions when they are used.</li>
+    <li>Your prompts and Claude's own replies.</li>
+  </ul>
+  <p>Some of these are much bigger than they look. A verbose test run can be thousands of lines. Reading a 2,000-line legacy controller to change one method costs the whole file. A failed approach that you abandoned is still sitting there, every edit and every error message of it.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 300" role="img" aria-labelledby="fig-m3-1-t">
+      <title id="fig-m3-1-t">The context window as stacked layers: system prompt, CLAUDE.md, auto memory and tool descriptions load before you type; files read, tool output and the conversation fill the rest</title>
+      <defs><marker id="arr-m3-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="180" y="16" width="300" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="330.0" y="36" font-size="14" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Free space</text>
+      <rect x="180" y="64" width="300" height="224" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <path d="M180 160 H480 V278 a10 10 0 0 1 -10 10 H190 a10 10 0 0 1 -10 -10 Z" fill="var(--il-bg)"/>
+      <rect x="180" y="64" width="300" height="224" rx="10" fill="none" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="330.0" y="80" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Your prompts and Claude’s replies</text>
+      <line x1="180" y1="96" x2="480" y2="96" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="330.0" y="112" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Tool output: tests, logs, diffs</text>
+      <line x1="180" y1="128" x2="480" y2="128" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="330.0" y="144" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Files Claude has read</text>
+      <line x1="180" y1="160" x2="480" y2="160" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="330.0" y="176" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">MCP tool names, skill descriptions</text>
+      <line x1="180" y1="192" x2="480" y2="192" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="330.0" y="208" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Auto memory index</text>
+      <line x1="180" y1="224" x2="480" y2="224" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="330.0" y="240" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">CLAUDE.md files</text>
+      <line x1="180" y1="256" x2="480" y2="256" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="330.0" y="272" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">System prompt, environment info</text>
+      <path d="M492 64 H500 V156 H492" fill="none" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="512" y="101.0" font-size="13" fill="var(--il-ink)" text-anchor="start" dominant-baseline="middle">Fills as you work</text>
+      <text x="512" y="119.0" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">reads, output, chat</text>
+      <path d="M492 164 H500 V284 H492" fill="none" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="512" y="215.0" font-size="13" fill="var(--il-ink)" text-anchor="start" dominant-baseline="middle">Loaded before you type</text>
+      <text x="512" y="233.0" font-size="12" fill="var(--il-muted)" text-anchor="start" dominant-baseline="middle">paid on every turn</text>
+      <rect x="12" y="150" width="100" height="48" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="62.0" y="174.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">The model</text>
+      <line x1="176" y1="174" x2="116" y2="174" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m3-1)"/>
+      <text x="146" y="160" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">each turn</text>
+    </svg>
+    <figcaption>The bottom layers are loaded before you type and paid for on every turn; your work stacks on top until the window fills.</figcaption>
+  </figure>
+
+  <h2>A fuller window is a noisier window</h2>
+  <p>The model attends to everything in the window on every turn. As the window fills, the material that matters for the current step has to compete with material that no longer does. You will notice it as drift rather than a sudden failure:</p>
+  <ul>
+    <li>An instruction you gave early on ("use the repository pattern, not raw queries") stops being followed.</li>
+    <li>Claude refers to a version of a file from before its own edits.</li>
+    <li>An approach you rejected twenty minutes ago creeps back in.</li>
+    <li>Answers get longer and less sharp, because there is more to reconcile.</li>
+  </ul>
+  <p>Stale content is the worst kind. A file Claude read before changing it, a log from a bug you already fixed, a plan you later replaced: all of it still looks like evidence. The fix is rarely a cleverer prompt. It is a cleaner window, which is what <a href="#m3-3">lesson 3.3</a> is about.</p>
+
+  <h2>Auto-compaction keeps long sessions going, at a cost</h2>
+  <p>When a session approaches its auto-compact window, Claude Code summarizes the conversation automatically and carries on with the summary instead of the full history. You can change the threshold with <code>/autocompact</code>, for example <code>/autocompact 500k</code>, and restore the model default with <code>/autocompact auto</code>.</p>
+  <p>Compaction is not a full reset. Some things are reloaded or kept afterward:</p>
+  <ul>
+    <li>The project-root CLAUDE.md and unscoped rules, reloaded from disk.</li>
+    <li>Auto memory and skill descriptions.</li>
+    <li>The plan from plan mode.</li>
+    <li>Up to five recently modified files.</li>
+    <li>Background commands and subagents, which keep running.</li>
+  </ul>
+  <p>Path-scoped rules and nested CLAUDE.md files come back only when Claude touches those paths again. Everything else in the conversation becomes a summary. That is where detail goes missing: the exact error text, the reason you chose one library over another, the constraint you mentioned once in passing.</p>
+  <div class="note"><p>If a rule must survive every compaction, put it in the project-root CLAUDE.md, not in a message you typed an hour ago. Conversation is temporary; files on disk are reloaded.</p></div>
+  <p>A word on proportion. With million-token windows and automatic compaction, you don't need to watch the token count all day. Your main habits are simple: start a new conversation for unrelated work, keep standing context lean, and avoid flooding the window with output nobody needs. The next two lessons turn those into concrete moves.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Start a fresh session in your practice repo and run <code>/context</code>. Note the categories and roughly how much is used before you have asked anything.</li>
+    <li>Ask: <code>Read the largest source file in this repo and summarize what it does in five bullets.</code></li>
+    <li>Run <code>/context</code> again and compare.</li>
+    <li>Ask Claude to run your full test suite, then check <code>/context</code> a third time.</li>
+  </ol><p>What to notice: which step grew the window most. For many projects it is the test output, not the file read, which hints at where filtering pays off.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>The context window is everything Claude sees on a turn; anything outside it, Claude doesn't know.</li>
+    <li>CLAUDE.md, auto memory, MCP tool names and skill descriptions load before you type, so keep them lean.</li>
+    <li>File reads, command output and the conversation itself fill the rest.</li>
+    <li>Quality drifts as the window fills with stale or irrelevant material.</li>
+    <li>Auto-compaction summarizes the conversation; root CLAUDE.md and the plan come back, conversational detail does not.</li>
+  </ul>
+  <details class="quiz"><summary>You told Claude "never use the legacy billing client" early in a long session. After a compaction it uses it. Why, and what is the durable fix?</summary><p>The instruction lived only in the conversation, which compaction turned into a summary that may have dropped it. Put the rule in the project-root CLAUDE.md, which is reloaded from disk after compaction.</p></details>
+  <details class="quiz"><summary>Why can a file Claude read earlier in the session mislead it later?</summary><p>The old contents stay in the window even after Claude or you change the file. That stale copy still looks like evidence and competes with the current state.</p></details>
+  </div>
+</section>
+
+<section id="m3-2">
+  <p class="lead">What Claude produces depends on what's in front of it. This lesson covers how to give it the right material (files, examples, tests, screenshots, docs) without burying the useful parts under noise.</p>
+
+  <h2>Point at files instead of describing them</h2>
+  <p>Typing <code>@</code> in a prompt opens file path autocomplete; Tab accepts the suggestion. <code>@path/to/file</code> includes that file's contents, and <code>@path/to/dir</code> includes a listing of the directory. It is faster than describing where something lives, and it removes a whole category of mistakes where Claude edits the wrong file with a similar name.</p>
+  <div class="cmp">
+    <div><p><code>The invoice total is wrong when there's a discount. Fix it.</code></p></div>
+    <div class="good"><p><code>@app/Services/InvoiceCalculator.php returns the pre-discount total when a percentage coupon is applied. The coupon model is @app/Models/Coupon.php. Fix the calculation.</code></p></div>
+  </div>
+  <p>Use <code>@</code> when you know the relevant files. When you don't, don't guess. Say what you are looking for and let Claude search: it is good at <code>grep</code>-style exploration, and a wrong <code>@</code> fills the window with the wrong file.</p>
+
+  <h2>Show, don't describe</h2>
+  <p>A concrete artifact beats a paragraph of description almost every time.</p>
+  <h3>Examples from your own codebase</h3>
+  <p>If there is already a controller, component or migration that does things the way you like, name it: <code>Build the team endpoint the same way as @src/routes/projects.ts: same validation, same error shape, same test layout.</code> Claude copies patterns well. One good reference beats a list of style rules.</p>
+  <h3>Tests</h3>
+  <p>A failing test is the most precise spec you can give. It states inputs, expected output and the exact check, and it tells Claude when it is done. Point at it (<code>make @tests/Feature/CouponTest.php pass without changing the test</code>) or ask Claude to write it first. <a href="#m4-5">Lesson 4.5</a> goes deeper.</p>
+  <h3>Screenshots</h3>
+  <p>For UI work, paste the image straight into the prompt: drag and drop it, or paste with <code>Ctrl+V</code> (in iTerm2 on macOS use <code>Cmd+V</code>; on Windows and WSL, <code>Alt+V</code> if <code>Ctrl+V</code> is intercepted). It shows up as an <code>[Image #1]</code> chip. You can also give a file path. A screenshot of the broken layout plus the design mock is worth more than any description of "the spacing looks off".</p>
+  <h3>Docs and issues</h3>
+  <p>Paste a link to the library's documentation page and Claude can fetch it, subject to your permission settings. For an issue on GitHub, have Claude read it directly with the <code>gh</code> CLI: <code>Read issue 482 with gh issue view 482, then find the code it refers to.</code> That gets the full text and comments instead of your paraphrase.</p>
+
+  <h2>Tell Claude what it cannot see</h2>
+  <p>Claude can read the repo. It can't read your head, your team's chat or your production dashboard. Spell out the things that only you know:</p>
+  <ul>
+    <li>Constraints: <code>This runs on PHP 8.2 in production; no 8.3 features.</code></li>
+    <li>Boundaries: <code>Don't touch the public API response shape; mobile clients depend on it.</code></li>
+    <li>What done means: <code>Done when the export works for 50k rows without timing out locally.</code></li>
+    <li>Context from outside the repo: <code>Support says this only happens for accounts created before March.</code></li>
+  </ul>
+
+  <h2>Let Claude explore before it acts</h2>
+  <p>On unfamiliar code, the best first prompt often asks for no changes at all:</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/shop-api · claude</span></div><div class="body"><span class="u">Read how authentication works in this app: login, session creation and the middleware. Explain the flow and list the files involved. Don't change anything yet.</span>
+<span class="t">● Search</span> pattern: "session" in src/
+<span class="t">● Read</span> src/middleware/requireAuth.ts
+<span class="t">● Read</span> src/routes/auth.ts
+<span class="t">● Read</span> src/lib/session.ts
+<span class="d">Login posts to /auth/login, which verifies the password hash and
+creates a row in sessions via createSession() ...</span></div></div>
+  <p>This fills the window on purpose, with exactly the material the next step needs, and it lets you check Claude's understanding before it edits anything. If the explanation is wrong, you've caught the problem for the price of one reply. <a href="#m4-3">Plan mode</a> turns this into a formal step.</p>
+  <p>For a wide search ("find every place we call the payments provider"), the reads can be large. Asking Claude to use a subagent keeps those reads out of your main window; <a href="#m3-3">lesson 3.3</a> shows how.</p>
+
+  <h2>Filter output, don't dump it</h2>
+  <p>A 20,000-line log pasted into the prompt is the single fastest way to fill a window with noise. Claude has to wade through all of it, and it stays there for the rest of the session. Give it the slice that matters.</p>
+  <div class="cmp">
+    <div><p>Pasting all of <code>storage/logs/laravel.log</code> and writing <code>why is checkout failing?</code></p></div>
+    <div class="good"><p><code>Checkout fails since this morning's deploy. Search storage/logs/laravel.log for errors mentioning CheckoutController in the last 200 lines and tell me the root cause.</code></p></div>
+  </div>
+  <p>A few habits that help:</p>
+  <ul>
+    <li>Paste the stack trace and the 20 lines around it, not the whole log.</li>
+    <li>Let Claude run the command and filter it (<code>tail</code>, <code>grep</code>, a test filter) instead of you pasting raw output.</li>
+    <li>Run the narrow test, not the whole suite: <code>npx vitest run src/lib/cart.test.ts</code> or <code>php artisan test --filter=CouponTest</code>.</li>
+    <li>Remember that <code>!</code> shell mode (<a href="#m2-7">lesson 2.7</a>) adds the command's output to the session. <code>! tail -n 50 app.log</code> is fine; <code>! cat app.log</code> on a big file is not.</li>
+  </ul>
+  <div class="tip"><p>For one-off questions about a big file, a separate non-interactive call keeps it out of your working session entirely: <code>grep ERROR app.log | tail -n 100 | claude -p "group these errors by cause"</code>. <a href="#m12-1">Lesson 12.1</a> covers <code>claude -p</code>.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Pick a small real change in your practice repo that resembles existing code (a new endpoint, component or test).</li>
+    <li>Write the prompt with at least one <code>@</code> reference to an existing example and one sentence of context Claude can't see (a constraint or a definition of done).</li>
+    <li>Before that, ask Claude to explain the relevant area without changing anything, and correct it if anything is wrong.</li>
+    <li>Then send the change prompt and look at how closely the result follows your reference.</li>
+  </ol><p>What to notice: how much less back-and-forth you need when Claude starts from a concrete example and an agreed understanding.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Use <code>@file</code> when you know where things are; let Claude search when you don't.</li>
+    <li>Examples from your codebase, failing tests, screenshots and doc links beat descriptions.</li>
+    <li>State what Claude can't see: constraints, boundaries, definitions of done.</li>
+    <li>Ask Claude to explore and explain before it edits unfamiliar code.</li>
+    <li>Filter logs and command output; never paste a huge dump.</li>
+  </ul>
+  <details class="quiz"><summary>Why is a failing test often a better instruction than a written description of the behavior?</summary><p>It is unambiguous about inputs and expected output, and it gives Claude a pass/fail check, so both of you know exactly when the work is done.</p></details>
+  <details class="quiz"><summary>Your session is about to involve a 15 MB log. What's a better approach than pasting it?</summary><p>Have Claude (or you) filter it with <code>grep</code>/<code>tail</code> down to the relevant errors, or ask a one-off question with <code>claude -p</code> outside the main session so the bulk never enters your working window.</p></details>
+  </div>
+</section>
+
+<section id="m3-3">
+  <p class="lead">Three commands do most of the work of keeping a session's context healthy: <code>/context</code> to see it, <code>/compact</code> to shrink it, and <code>/clear</code> to start over. Add subagents and you can keep big side jobs out of the window altogether.</p>
+
+  <h2>/context shows where the space went</h2>
+  <p><code>/context</code> draws a colored grid of how the window is being used, broken down by category, with suggestions for reducing it. <code>/context all</code> adds per-file detail in a fullscreen view.</p>
+  <p>You don't need it every few minutes. Reach for it when:</p>
+  <ul>
+    <li>A session starts feeling sluggish or forgetful and you want to know why.</li>
+    <li>You have just added MCP servers, skills or a big CLAUDE.md and want to see the standing cost.</li>
+    <li>You are deciding between compacting and clearing.</li>
+  </ul>
+  <p>The most useful finding is usually a surprise in the fixed costs: an MCP server you forgot about, or memory files much larger than you thought. Those cost you in every session, so fixing them pays off every day.</p>
+
+  <h2>/compact summarizes now, on your terms</h2>
+  <p>Auto-compaction (<a href="#m3-1">lesson 3.1</a>) happens when Claude Code decides. <code>/compact</code> does the same thing when <em>you</em> decide, and it accepts focus instructions that tell the summary what to keep:</p>
+  <pre data-label="Compact with a focus"><code class="language-bash">/compact focus on the auth bug fix: keep the failing test name, the root cause and the files changed</code></pre>
+  <p>Without guidance, a summary treats everything as roughly equally important. With it, you protect the details you will need next. Good moments to compact are natural breakpoints within one task: you finished investigating and are about to implement, or the first half of a refactor is done and verified.</p>
+  <p>For finer control, open the rewind menu (<code>/rewind</code>, or <code>Esc Esc</code> with an empty prompt), pick a message, and choose <b>Summarize from here</b> or <b>Summarize up to here</b>. That compresses only part of the conversation; there is an optional field for guidance text. Summaries don't change any files on disk.</p>
+  <div class="warn"><p>A summary is lossy. Before compacting a long debugging session, ask Claude to write its findings to a file: <code>Write what we know so far (reproduction steps, root cause, what we ruled out) to notes/checkout-bug.md.</code> The file survives anything; the summary might not keep the detail you need.</p></div>
+
+  <h2>/clear between unrelated tasks</h2>
+  <p><code>/clear</code> starts a new conversation with an empty context. The old session isn't deleted: you can return to it with <code>/resume</code>. Give it a name as you leave and it is easy to find later:</p>
+  <pre data-label="Name the session you are leaving"><code class="language-bash">/clear oauth-migration</code></pre>
+  <p>The rule of thumb: <b>new task, new context</b>. Finished the CSV export and moving on to a flaky test? Clear. The CSV details would only be noise in the next task. Teams that skip this end up with day-long sessions where Claude is reasoning over half a dozen unrelated jobs at once.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 262" role="img" aria-labelledby="fig-m3-3-t">
+      <title id="fig-m3-3-t">A long session can be compacted into a summary to continue the same task, or cleared to an empty context for a new task while the old session stays resumable</title>
+      <defs><marker id="arr-m3-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="24" width="168" height="206" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <line x1="12" y1="140" x2="180" y2="140" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="96" y="74" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Early history</text>
+      <text x="96" y="94" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">investigation, dead ends</text>
+      <text x="96" y="178" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Recent work</text>
+      <text x="96" y="198" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">what you need next</text>
+      <text x="96" y="248" font-size="13" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">A long session</text>
+      <line x1="180" y1="64" x2="436" y2="64" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m3-3)"/>
+      <text x="308" y="48" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">/compact [focus]</text>
+      <text x="308" y="82" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">same task: summarize, keep going</text>
+      <rect x="440" y="24" width="228" height="84" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <path d="M440 56 V34 a10 10 0 0 1 10 -10 H658 a10 10 0 0 1 10 10 V56 Z" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="554" y="40" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Summary</text>
+      <text x="554" y="82" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">room to continue</text>
+      <line x1="180" y1="190" x2="436" y2="190" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m3-3)"/>
+      <text x="308" y="174" font-size="14" fill="var(--il-ink)" font-weight="600" text-anchor="middle" dominant-baseline="middle">/clear [name]</text>
+      <text x="308" y="208" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">new task: start empty</text>
+      <rect x="440" y="150" width="228" height="80" rx="10" fill="var(--il-surface)" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="554.0" y="190.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Empty context</text>
+      <text x="554" y="248" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">old session kept for /resume</text>
+    </svg>
+    <figcaption>/compact keeps working on the same task from a summary; /clear starts the next task with an empty window and keeps the old session for /resume.</figcaption>
+  </figure>
+  <p>The second reason to clear is a session that has gone wrong. If you have corrected Claude twice on the same issue and it still isn't right, a third correction rarely helps. The window is now full of failed attempts. Clear it, and write a better first prompt using what you learned. That usually takes less time than arguing with a polluted session.</p>
+
+  <h3>Continue, compact or clear?</h3>
+  <table>
+    <thead><tr><th>Situation</th><th>Move</th></tr></thead>
+    <tbody>
+      <tr><td>Same task, window is fine, things are going well</td><td>Continue</td></tr>
+      <tr><td>Same task, long history, the early detail is no longer needed</td><td><code>/compact</code> with focus instructions</td></tr>
+      <tr><td>Different, unrelated task</td><td><code>/clear</code> (name the old session)</td></tr>
+      <tr><td>Two failed corrections in a row</td><td><code>/clear</code> and rewrite the prompt</td></tr>
+      <tr><td>Picking up yesterday's multi-day task</td><td><code>claude --resume &lt;name&gt;</code> (<a href="#m2-3">lesson 2.3</a>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Side trips without pollution</h2>
+  <p>Two tools let you get an answer without dragging the whole journey into your main context.</p>
+  <h3>/btw for quick questions</h3>
+  <p><code>/btw what does the --frozen-lockfile flag do?</code> asks a side question that doesn't join the conversation history. Use it for the small "wait, what is this?" questions that otherwise interrupt a task.</p>
+  <h3>Subagents for big reads</h3>
+  <p>A subagent is a separate Claude instance with its own context window. It does a delegated job, perhaps reading forty files, and returns a short result to your main session. All the reading happens in its window, not yours.</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/shop-api · claude</span></div><div class="body"><span class="u">Use a subagent to find every place we call the Stripe SDK directly instead of going through src/lib/payments.ts. Report file paths and line numbers only.</span>
+<span class="t">● Agent</span> Explore: find direct Stripe SDK calls
+<span class="d">  ... reads files in its own context ...</span>
+<span class="g">Found 4 direct calls:</span> src/routes/refunds.ts:41, src/jobs/retryCharge.ts:18, ...</div></div>
+  <p>Your main window gains four lines instead of forty files. Subagents cost tokens of their own, so they aren't free, but they are the right tool when the search is wide and the answer is short. <a href="#m7-1">Module 7</a> covers them properly.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In a session that has done some real work, run <code>/context</code> and note the total.</li>
+    <li>Run <code>/compact</code> with a focus sentence describing what you'd need to continue. Check <code>/context</code> again.</li>
+    <li>Ask Claude a question that depends on a detail from before the compaction, and see whether the summary kept it.</li>
+    <li>Run <code>/clear practice-session</code>, then <code>/resume</code> and find the session by name.</li>
+  </ol><p>What to notice: what the summary kept and what it dropped, and how your focus instruction shaped that.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li><code>/context</code> shows usage by category; <code>/context all</code> adds per-file detail.</li>
+    <li><code>/compact [focus]</code> summarizes on your terms; the rewind menu can summarize part of a conversation.</li>
+    <li><code>/clear</code> between unrelated tasks; the old session stays available through <code>/resume</code>.</li>
+    <li>After two failed corrections, clear and write a better prompt.</li>
+    <li><code>/btw</code> and subagents keep side questions and wide searches out of your main window.</li>
+  </ul>
+  <details class="quiz"><summary>You've spent an hour investigating a bug and are about to implement the fix in the same session. Compact or clear, and why?</summary><p>Compact with focus instructions (and ideally write findings to a file first). It's the same task, so you need the conclusions, but not the hour of exploration that led to them. Clearing would throw away the conclusions too.</p></details>
+  <details class="quiz"><summary>Why does asking a subagent to search the codebase help your main session's context?</summary><p>The subagent reads files in its own separate context window and returns only a short result, so the bulk of the reading never enters your main window.</p></details>
+  </div>
+</section>
+
+<section id="m3-4">
+  <p class="lead">Most disappointing results trace back to the prompt. This lesson puts weak and strong prompts side by side and ends with a short checklist you can run through before you hit Enter.</p>
+
+  <h2>A good prompt answers four questions</h2>
+  <p>You don't need prompt-engineering tricks. You need the same things a capable new colleague would ask for before starting a ticket:</p>
+  <ol class="steps">
+    <li><b>What</b>The task or symptom, stated concretely. "Users can't log in" is a symptom; "fix auth" is not.</li>
+    <li><b>Where</b>The files, modules or entry points involved, with <code>@</code> references when you know them.</li>
+    <li><b>Constraints</b>What must not change, which patterns to follow, what is out of scope.</li>
+    <li><b>Done</b>How you and Claude will know it worked: a test, a command, a screenshot.</li>
+  </ol>
+  <p>Not every prompt needs all four in full. A one-line rename doesn't need constraints. But when a result disappoints, one of these four was almost always missing.</p>
+
+  <h2>Vague versus specific</h2>
+  <p>Vague prompts aren't short prompts. They are prompts that leave Claude to guess, and it will guess confidently.</p>
+  <div class="cmp">
+    <div><p><code>Make the dashboard faster.</code></p></div>
+    <div class="good"><p><code>The /dashboard page takes about 4 seconds to load for accounts with many projects. I suspect N+1 queries in @app/Http/Controllers/DashboardController.php. Confirm with the query log, fix it with eager loading, and keep the response shape identical.</code></p></div>
+  </div>
+  <div class="cmp">
+    <div><p><code>Add tests for the cart.</code></p></div>
+    <div class="good"><p><code>Add unit tests for @src/lib/cart.ts covering: empty cart, quantity updates to zero, and mixed-currency items (which should throw). Follow the style of @src/lib/pricing.test.ts. Don't mock the currency helper.</code></p></div>
+  </div>
+  <p>Notice that the strong versions include a hypothesis where you have one ("I suspect N+1 queries"). Sharing your suspicion saves exploration time. Claude will still check, and it should tell you if you were wrong.</p>
+
+  <h2>Say how to verify</h2>
+  <p>Claude's default ending is "I've made the change." Unless you ask for proof, that's all you will get. Give it a check that returns pass or fail, and ask to see the result.</p>
+  <div class="cmp">
+    <div><p><code>Fix the date formatting bug in the invoice PDF.</code></p></div>
+    <div class="good"><p><code>Invoice PDFs show dates as 2026-12-01 instead of 01/12/2026 for UK customers. Write a failing test in @tests/Unit/InvoiceFormatterTest.php for a UK locale first, then fix the formatter. Run php artisan test --filter=InvoiceFormatterTest and show me the output.</code></p></div>
+  </div>
+  <div class="cmp">
+    <div><p><code>Update the signup form styles to match the new design.</code></p></div>
+    <div class="good"><p><code>Update the signup form to match [Image #1]. When done, run npm run lint and npm run typecheck, then take a screenshot of /signup and compare it with the mock. List any differences you couldn't fix.</code></p></div>
+  </div>
+  <p>(Taking a screenshot needs browser tooling such as the Playwright MCP server from <a href="#m10-3">lesson 10.3</a>; without it, ask Claude for the lint and type-check output and check the page yourself.)</p>
+  <p>The second half of each strong prompt changes Claude's behavior: it now runs things and looks at the results, instead of declaring success. <a href="#m4-5">Lesson 4.5</a> builds a whole habit around this.</p>
+
+  <h2>Scope the ask</h2>
+  <p>One giant prompt invites one giant diff that is hard to review and easy to get wrong in ways you notice late.</p>
+  <div class="cmp">
+    <div><p><code>Add team accounts: invitations, roles, billing per seat, an admin page, and migrate existing users into personal teams.</code></p></div>
+    <div class="good"><p><code>We're adding team accounts. Step 1 only: design the database schema for teams, memberships and roles, and show me the migration plan for existing users. Don't write code yet. We'll do invitations, billing and the admin page as separate steps.</code></p></div>
+  </div>
+  <p>Scoped steps give you a review point after each one, a clean commit to roll back to, and a smaller context per step. Big features still get built, one verified slice at a time. <a href="#m4-2">Module 4</a> turns this into a workflow, and <a href="#m11-1">module 11</a> shows how a written spec helps with features that span many steps.</p>
+
+  <h3>Other patterns worth stealing</h3>
+  <ul>
+    <li><b>Ask for options when the approach is open.</b> <code>Give me two or three ways to add rate limiting here, with trade-offs. Don't implement yet.</code></li>
+    <li><b>Give the reproduction.</b> <code>Run npm test -- auth.test.ts; the "refresh token expiry" case fails intermittently.</code></li>
+    <li><b>Fence off what to leave alone.</b> <code>Don't change any file under src/legacy/.</code></li>
+    <li><b>Ask for questions.</b> <code>If anything here is ambiguous, ask me before starting.</code></li>
+  </ul>
+  <p>For hard reasoning problems, see <a href="#m2-6">lesson 2.6</a> on effort levels rather than adding emphatic phrasing to your prompt.</p>
+
+  <h2>A reusable prompt checklist</h2>
+  <p>Keep this somewhere you will see it for the first couple of weeks. After that it becomes habit.</p>
+  <pre data-label="Before you hit Enter"><code class="language-markdown">- [ ] What: did I state the task or symptom concretely?
+- [ ] Where: did I name the files or entry points (@path) I know about?
+- [ ] Example: is there existing code Claude should copy the pattern from?
+- [ ] Constraints: what must not change? What is out of scope?
+- [ ] Hidden context: anything Claude can't see (prod versions, user reports, deadlines)?
+- [ ] Done: which test, command or screenshot proves it works?
+- [ ] Size: is this one reviewable step, or should I split it?</code></pre>
+  <div class="tip"><p>Long prompts are easier to write in your editor. <code>Ctrl+G</code> opens the current prompt in your default text editor; save and close to bring it back.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Find a prompt from a recent session that gave you a mediocre result (scroll up, or use <code>claude --resume</code>).</li>
+    <li>Run it through the checklist and rewrite it, adding at least a "where" and a "done".</li>
+    <li>Start a fresh session (<code>/clear</code>) on your practice branch and send the rewritten prompt.</li>
+    <li>Compare the two results: number of follow-ups needed, size of diff, whether Claude verified its work.</li>
+  </ol><p>What to notice: which missing item made the biggest difference. For most people it is the "done" line.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Good prompts cover what, where, constraints and done.</li>
+    <li>Specific beats vague; share your hypothesis when you have one.</li>
+    <li>Always say how to verify, and ask to see the evidence.</li>
+    <li>Split big asks into reviewable steps.</li>
+    <li>Use the checklist until it becomes habit.</li>
+  </ul>
+  <details class="quiz"><summary>Why does adding "run the tests and show me the output" change more than just the end of the task?</summary><p>It gives Claude a pass/fail check to work against, so it iterates until the check passes instead of stopping at "I've made the change", and it gives you evidence instead of a claim.</p></details>
+  <details class="quiz"><summary>What do you gain by asking for "step 1 only: the schema" instead of the whole feature?</summary><p>A small reviewable diff, a chance to catch a wrong direction before it spreads, a clean commit to roll back to, and less context used per step.</p></details>
+  </div>
+</section>

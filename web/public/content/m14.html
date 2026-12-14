@@ -1,0 +1,1146 @@
+<section id="m14-1">
+  <p class="lead">Before you open a terminal, decide what you are building, what you are not building, and in what order. A one-page brief is the cheapest way to keep a capable agent from building the wrong thing well.</p>
+
+  <h2>Standup is small on purpose</h2>
+  <p>The capstone app is called Standup. Each member of a team posts a short daily entry with three fields: what they did yesterday, what they plan today, and anything blocking them. Everyone else reads the team feed for a given day, narrows it to one person, sees blocked entries at a glance, and exports a date range to CSV for a retro or a status report.</p>
+  <p>That is the whole product. It is small enough to finish in a weekend, but it has the parts real apps have: a form with server-side validation, a database with a uniqueness rule, a filtered list, a file download, a time zone bug waiting to happen, unit tests, browser tests and a deploy. You will use every module of the course on it, and you will make the same decisions you make at work, only with less at stake.</p>
+  <p>Keep the scope fixed. The most common way capstones fail is that "small" grows a login system, a Slack bot and a dark mode by Saturday afternoon. Write the brief, then treat it as a contract with yourself.</p>
+
+  <h2>User stories define done</h2>
+  <p>Six stories cover the product. Each one becomes at least one requirement in the spec (<a href="#m14-3">lesson 14.3</a>) and at least one test (<a href="#m14-5">lesson 14.5</a>).</p>
+  <ol>
+    <li>As a team member, I post today's entry (yesterday, today, blockers) in under a minute.</li>
+    <li>As a team member, I can correct my entry later the same day. Posting again for the same day replaces my earlier entry.</li>
+    <li>As anyone on the team, I see all entries for a chosen day, and the feed opens on today in the team's time zone.</li>
+    <li>As a lead, I narrow the day's feed to one person.</li>
+    <li>As a lead, entries with blockers carry a visible "Blocked" label so I can act on them first.</li>
+    <li>As a lead, I download a CSV of all entries between two dates.</li>
+  </ol>
+
+  <h3>Non-goals are part of the brief</h3>
+  <p>Write down what you will not build, so you can point Claude (and yourself) at it when the scope starts to creep:</p>
+  <ul>
+    <li>No accounts or login. You pick your name from a list. Before it leaves your machine, the app sits behind a VPN or the host's access protection (<a href="#m14-6">lesson 14.6</a>).</li>
+    <li>No notifications, chat integrations, comments or reactions.</li>
+    <li>No multiple teams, no admin screens. Team members come from a seed script.</li>
+    <li>No deleting entries and no edit history. Posting again replaces the entry.</li>
+    <li>No real-time updates. A page refresh is fine.</li>
+  </ul>
+
+  <h2>Every tech choice has a reason</h2>
+  <table>
+    <thead><tr><th>Choice</th><th>Why it fits Standup</th><th>What you give up</th></tr></thead>
+    <tbody>
+      <tr><td>Next.js (App Router) + TypeScript</td><td>UI, server actions and one route handler live in one codebase. No separate API to design.</td><td>Framework conventions you must learn (server vs client components)</td></tr>
+      <tr><td>SQLite via Prisma</td><td>The database is one file, so there is nothing to operate. Prisma gives typed queries and versioned migrations.</td><td>Single-server writes; serverless hosts need a different database</td></tr>
+      <tr><td>Vitest</td><td>Fast unit tests for the rules that matter: validation, dates, CSV escaping.</td><td>Nothing much at this size</td></tr>
+      <tr><td>Playwright</td><td>Real browser tests for the user flows. Playwright MCP uses the same engine to let Claude explore the UI.</td><td>Slower than unit tests, so keep them few</td></tr>
+      <tr><td>OpenSpec</td><td>A light, file-based spec that Claude can propose, implement against and archive.</td><td>A little ceremony per change</td></tr>
+    </tbody>
+  </table>
+  <p>Notice the pattern: business rules go into plain TypeScript functions that unit tests can reach, and the framework code stays thin. That is a fundamentals decision (<a href="#m1-3">lesson 1.3</a>), and it makes the agent's work much easier to verify.</p>
+
+  <h3>Two data decisions you make now</h3>
+  <p>First, a "day" is stored as a <code>YYYY-MM-DD</code> string in the team's time zone, not as a timestamp. A standup belongs to a calendar day, and storing an instant invites the classic bug where an entry posted at 6 p.m. in California lands on tomorrow's feed because the server computed the date in UTC. Second, there is at most one entry per member per day, enforced by a unique index in the database, not only by the UI.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 212" role="img" aria-labelledby="fig-m14-1-t">
+      <title id="fig-m14-1-t">Why Standup stores the day as a string in the team time zone: computing the date in UTC moves a 6 p.m. California post onto tomorrow's feed</title>
+      <defs><marker id="arr-m14-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="60" width="170" height="92" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="97" y="86.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Entry posted</text>
+      <text x="97" y="106.0" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">at 6 p.m.</text>
+      <text x="97" y="126.0" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">in California</text>
+      <rect x="234" y="28" width="220" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="344" y="48.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Server computes</text>
+      <text x="344" y="68.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">the date in UTC</text>
+      <rect x="234" y="124" width="220" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="344" y="144.0" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Day in team time zone</text>
+      <text x="344" y="164.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">stored as YYYY-MM-DD</text>
+      <line x1="184" y1="90" x2="232" y2="62" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-1)"/>
+      <line x1="184" y1="122" x2="232" y2="150" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-1)"/>
+      <rect x="506" y="28" width="162" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-accent)" stroke-width="1.5"/>
+      <text x="587" y="48.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Tomorrow's feed</text>
+      <text x="587" y="68.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">the classic bug</text>
+      <rect x="506" y="124" width="162" height="60" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="587" y="144.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Today's feed</text>
+      <text x="587" y="164.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">where it belongs</text>
+      <line x1="456" y1="58" x2="504" y2="58" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-1)"/>
+      <line x1="456" y1="154" x2="504" y2="154" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-1)"/>
+    </svg>
+    <figcaption>Store the day as a YYYY-MM-DD string in the team's time zone. Computing the date in UTC moves an evening post onto tomorrow's feed.</figcaption>
+  </figure>
+
+  <h2>The milestone plan maps to the course</h2>
+  <p>Five milestones, each ending in something you can run. The last column tells you which earlier lessons to reread if a step feels unfamiliar.</p>
+  <table>
+    <thead><tr><th>Milestone</th><th>Outcome</th><th>Lessons used</th><th>Rough time</th></tr></thead>
+    <tbody>
+      <tr><td>M0 Setup (<a href="#m14-2">14.2</a>)</td><td>Empty app in git, CLAUDE.md, permissions, format hook, reviewer subagent, interview skill, Playwright MCP</td><td><a href="#m2-1">2.1</a>, <a href="#m5-2">5.2</a>, <a href="#m5-3">5.3</a>, <a href="#m6-2">6.2</a>, <a href="#m7-4">7.4</a>, <a href="#m8-5">8.5</a>, <a href="#m9-3">9.3</a>, <a href="#m10-3">10.3</a></td><td>2 hours</td></tr>
+      <tr><td>M1 Spec and data model (<a href="#m14-3">14.3</a>)</td><td>Interviewed requirements, OpenSpec change, Prisma schema, first migration</td><td><a href="#m3-4">3.4</a>, <a href="#m4-3">4.3</a>, <a href="#m11-2">11.2</a>, <a href="#m11-3">11.3</a>, <a href="#m2-6">2.6</a></td><td>2 hours</td></tr>
+      <tr><td>M2 Core feature (<a href="#m14-4">14.4</a>)</td><td>Post, feed by day, filter by person, Blocked label, built test-first</td><td><a href="#m3-3">3.3</a>, <a href="#m4-3">4.3</a>, <a href="#m4-4">4.4</a>, <a href="#m4-6">4.6</a>, <a href="#m2-7">2.7</a></td><td>4 hours</td></tr>
+      <tr><td>M3 Test, review, PR, CSV (<a href="#m14-5">14.5</a>)</td><td>Unit and e2e tests, subagent review, PR, CSV export built in a parallel worktree</td><td><a href="#m4-5">4.5</a>, <a href="#m7-4">7.4</a>, <a href="#m10-3">10.3</a>, <a href="#m12-2">12.2</a>, <a href="#m12-3">12.3</a>, <a href="#m13-2">13.2</a>, <a href="#m13-4">13.4</a></td><td>4 hours</td></tr>
+      <tr><td>M4 Ship and retro (<a href="#m14-6">14.6</a>)</td><td>Deployed app, archived specs, release notes, retrospective</td><td><a href="#m11-4">11.4</a>, <a href="#m12-1">12.1</a>, <a href="#m5-4">5.4</a>, <a href="#m10-4">10.4</a></td><td>2 hours</td></tr>
+    </tbody>
+  </table>
+  <p>The times assume you review everything Claude writes. If you find yourself approving diffs you have not read, slow down: the point of the capstone is to practice the loop from <a href="#m4-2">lesson 4.2</a>, not to finish fast.</p>
+
+  <div class="tip"><p>Save this brief as <code>docs/brief.md</code> in the repo once it exists. You will reference it with <code>@docs/brief.md</code> in prompts, and it gives the requirements interview in lesson 14.3 a starting point.</p></div>
+
+  <h2>Rules of the road for the build</h2>
+  <ul>
+    <li><b>One slice at a time.</b> Each milestone is its own branch and pull request. Never ask for "the whole app".</li>
+    <li><b>Evidence over claims.</b> "Tests pass" means you saw the test summary, not that Claude said so (<a href="#m4-5">lesson 4.5</a>).</li>
+    <li><b>Clear between tasks.</b> Start each milestone with <code>/clear</code> and let CLAUDE.md and the spec carry the context (<a href="#m3-3">lesson 3.3</a>).</li>
+    <li><b>Write down every intervention.</b> Each time you stop Claude or correct it, add a line to a scratch file. That list becomes your retrospective in lesson 14.6.</li>
+  </ul>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Copy the six user stories and the non-goals into a file called <code>brief.md</code> in a new, empty folder.</li>
+    <li>Add one story of your own that your team would actually want, then decide honestly whether it is in scope for a weekend. If not, move it to the non-goals.</li>
+    <li>For each story, write one sentence describing how you would check it works in a browser.</li>
+    <li>Start <code>claude</code> in that folder in plan mode (<code>claude --permission-mode plan</code>) and ask: <code>Read @brief.md. List ambiguities and missing edge cases in these stories. Do not propose a solution.</code></li>
+  </ol><p>What to notice: the gaps Claude finds (time zones, duplicate posts, empty blockers, long text) are the same questions the requirements interview will ask. Finding them in the brief is cheaper than finding them in code.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Standup has six user stories and an explicit list of non-goals; the non-goals are as important as the stories.</li>
+    <li>Each tech choice has a reason and a cost, and business rules live in plain, testable functions.</li>
+    <li>A day is a <code>YYYY-MM-DD</code> string in the team time zone, and the database enforces one entry per member per day.</li>
+    <li>Five milestones, each a branch and a pull request, each mapped to the lessons it exercises.</li>
+  </ul>
+  <details class="quiz"><summary>Why store the standup day as a string instead of a timestamp?</summary><p>A standup belongs to a calendar day in the team's time zone. A timestamp records an instant, and converting it back to a day depends on which time zone does the converting, which is how evening entries end up on the wrong day. A <code>YYYY-MM-DD</code> string computed once, in the team time zone, removes that ambiguity and sorts correctly as text.</p></details>
+  <details class="quiz"><summary>What is the practical value of writing non-goals down before you start?</summary><p>They give you something concrete to point at when scope creeps, both for yourself and for Claude, which will happily build a login system if you hint at one. They also become the "out of scope" section of the spec, so the agent knows what not to build.</p></details>
+  </div>
+</section>
+
+<section id="m14-2">
+  <p class="lead">An hour of setup decides how the rest of the weekend goes. In this lesson you scaffold Standup, put it in git, and give Claude the project memory, permissions, hook, subagent, skill and browser access it will use in every later milestone.</p>
+
+  <h2>Scaffold the app and commit before Claude touches it</h2>
+  <p>Create the app yourself. Scaffolding is deterministic and you want a clean first commit to diff against.</p>
+  <pre data-label="terminal"><code class="language-bash">npx create-next-app@latest standup
+# accept TypeScript, ESLint, the App Router and the src/ directory when prompted
+cd standup
+git status   # create-next-app usually initializes git; if not:
+# git init &amp;&amp; git add -A &amp;&amp; git commit -m "chore: scaffold Next.js app"
+
+npm install -D prettier vitest tsx
+npm init playwright@latest   # choose TypeScript and an "e2e" tests folder</code></pre>
+  <p>Add the test scripts to <code>package.json</code>, next to the ones the scaffold wrote:</p>
+  <pre data-label="package.json (scripts to add)"><code class="language-json">{
+  "scripts": {
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:seed": "tsx prisma/seed.ts"
+  }
+}</code></pre>
+  <pre data-label="vitest.config.ts"><code class="language-typescript">import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: { include: ["src/**/*.test.ts"] },
+});</code></pre>
+  <p>Limiting Vitest to <code>src/</code> keeps it from picking up the Playwright specs in <code>e2e/</code>. Check that <code>.gitignore</code> covers <code>.env*</code>, then add <code>*.db</code> and <code>.claude/worktrees/</code> (you will need the last one in <a href="#m14-5">lesson 14.5</a>). Commit.</p>
+
+  <h2>Generate CLAUDE.md, then cut it in half</h2>
+  <p>Start <code>claude</code> in the repo and run <code>/init</code> (<a href="#m5-2">lesson 5.2</a>). On a fresh scaffold it will describe the stack and the folder layout, because that is all there is to see. Most of that is exactly what <a href="#m5-3">lesson 5.3</a> told you to delete: Claude can read <code>package.json</code> and the file tree itself. What it cannot see are your decisions from the brief.</p>
+  <div class="cmp">
+    <div><p>This is a Next.js project using TypeScript and the App Router. Source files are in <code>src/app</code>. Styles use CSS modules. Run <code>npm run dev</code> to start.</p></div>
+    <div class="good"><p>A "day" is a <code>YYYY-MM-DD</code> string in the team time zone (<code>TEAM_TZ</code>). Use <code>todayIn()</code> from <code>src/lib/day.ts</code>. Never use <code>toISOString().slice(0, 10)</code>; it gives the UTC date.</p></div>
+  </div>
+  <p>Here is the complete hand-trimmed file. Some lines describe code that does not exist yet. That is fine: CLAUDE.md is the brief a new senior hire would read before writing the first line.</p>
+  <pre data-label="CLAUDE.md"><code class="language-markdown"># Standup
+
+Team standup log. Members post yesterday / today / blockers for a day.
+The feed shows one day, can be filtered by person, flags blocked entries,
+and entries can be exported to CSV. Brief: @docs/brief.md
+
+## Commands
+- `npm run dev`: dev server on :3000
+- `npm test`: Vitest unit tests (`src/**/*.test.ts`)
+- `npm run test:e2e`: Playwright; starts its own dev server
+- `npm run lint`: must pass before every commit
+- `npx prisma migrate dev --name &lt;change&gt;` after any schema edit, then `npx prisma generate`
+- `npm run db:seed`: create the demo team
+
+## Conventions
+- Business rules live in `src/lib/` as plain functions with unit tests.
+  Server actions and route handlers stay thin: validate, call lib, revalidate.
+- Validate every form field on the server, even when the input is `required`.
+- One Prisma client: import `prisma` from `@/lib/db`. Never create another.
+- No new dependencies without asking first.
+
+## Gotchas
+- A "day" is a `YYYY-MM-DD` string in the team time zone (`TEAM_TZ`).
+  Use `todayIn()` from `src/lib/day.ts`. Never use `toISOString().slice(0, 10)`.
+- One entry per member per day (unique index). Posting again replaces it.
+- Never edit files in `prisma/migrations/`. Create a new migration instead.
+
+## Definition of done
+- Unit tests for new logic in `src/lib/`; a Playwright test for each new user flow.
+- `npm run lint &amp;&amp; npm test &amp;&amp; npm run test:e2e` pass. Show me the summary lines.</code></pre>
+  <p>Create <code>docs/brief.md</code> from the brief you wrote in <a href="#m14-1">lesson 14.1</a> so the import resolves. At about 35 lines, this file is cheap to load every session, and every line in it is something Claude would otherwise get wrong.</p>
+
+  <h2>Permissions and a format hook, committed for the team</h2>
+  <p>Shared rules go in <code>.claude/settings.json</code> (<a href="#m6-1">lesson 6.1</a>). Allow the commands Claude runs dozens of times a day, ask before anything that leaves your machine, and deny the few things that should never happen (<a href="#m6-2">lesson 6.2</a>).</p>
+  <pre data-label=".claude/settings.json"><code class="language-json">{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm test *)",
+      "Bash(npm run test:e2e *)",
+      "Bash(npm run lint *)",
+      "Bash(npx prisma migrate dev *)",
+      "Bash(npx prisma generate)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr create *)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./prisma/migrations/**)",
+      "Bash(npx prisma migrate reset *)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh" }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+  <p>Two details are worth a second look. <code>Edit(...)</code> rules also cover the Write tool, so the migrations deny stops hand-edits while still letting <code>prisma migrate dev</code> create new migration files through Bash. And deny rules apply in every permission mode, including auto mode, while project allow rules only take effect once you trust the folder.</p>
+  <p>The hook formats every file Claude edits, so you never review a diff that is half whitespace (<a href="#m9-3">lesson 9.3</a>). It needs <code>jq</code> on your PATH.</p>
+  <pre data-label=".claude/hooks/format.sh"><code class="language-bash">#!/usr/bin/env bash
+f=$(jq -r '.tool_input.file_path // empty')
+[ -n "$f" ] &amp;&amp; [ -f "$f" ] || exit 0
+case "$f" in
+  *.ts|*.tsx|*.js|*.json|*.css|*.md) npx prettier --write "$f" &gt;/dev/null 2&gt;&amp;1 ;;
+  *.prisma) npx prisma format &gt;/dev/null 2&gt;&amp;1 ;;
+esac
+exit 0</code></pre>
+  <p>Run <code>chmod +x .claude/hooks/format.sh</code>. The script always exits 0, so a formatter failure never blocks Claude; formatting is a convenience here, not a policy (<a href="#m9-4">lesson 9.4</a>).</p>
+
+  <h2>A reviewer subagent and an interview skill</h2>
+  <p>You built a reviewer in <a href="#m7-4">lesson 7.4</a>. This version is tuned to Standup's risks and kept read-only, so it can report but never "helpfully" fix.</p>
+  <pre data-label=".claude/agents/code-reviewer.md"><code class="language-markdown">---
+name: code-reviewer
+description: Reviews changed code in the Standup app for bugs, data integrity and missing tests. Use after a feature is implemented and before a pull request.
+tools: Read, Glob, Grep
+model: sonnet
+---
+
+You review a Next.js App Router + Prisma + SQLite app. You are given a list
+of changed files. Read them and the code they call. Check:
+
+- Every server action and route handler validates all input on the server.
+- Days are YYYY-MM-DD strings in TEAM_TZ, never derived from toISOString().
+- Prisma calls handle missing rows and unique-constraint cases.
+- Each new rule in src/lib/ has a unit test; each new flow has a Playwright test.
+- Nothing user-supplied reaches HTML, CSV or SQL unescaped.
+
+Report a numbered list. Each finding: file:line, severity (blocker,
+should-fix, nit), what goes wrong, and a concrete fix. If there are no
+blockers, say so. Do not edit files.</code></pre>
+  <p>The skill runs the requirements interview you will use in <a href="#m14-3">lesson 14.3</a>. It is user-invoked only, because you never want Claude to start interrogating you on its own (<a href="#m8-5">lesson 8.5</a>).</p>
+  <pre data-label=".claude/skills/interview-me/SKILL.md"><code class="language-markdown">---
+name: interview-me
+description: Interviews the user about a feature before any spec or code is written.
+argument-hint: [feature]
+disable-model-invocation: true
+---
+
+Interview me about $ARGUMENTS before anything is written.
+
+1. Read CLAUDE.md, docs/brief.md and anything in openspec/specs/ first.
+2. Ask one question at a time. Offer a recommended answer with each question.
+3. Cover: the user and their goal, the happy path, edge cases (empty input,
+   duplicates, time zones, long text), what is out of scope, and how we
+   will know it works.
+4. Stop after 12 questions or when I say "done". Then write a summary:
+   decisions, open questions, and acceptance criteria as WHEN/THEN pairs.
+
+Do not write code or create files.</code></pre>
+
+  <h2>Give Claude a browser with Playwright MCP</h2>
+  <p>Add Playwright MCP at project scope so the configuration is committed in <code>.mcp.json</code> and everyone on the repo gets the same server (<a href="#m10-3">lesson 10.3</a>). Options go before the server name, and the server command goes after <code>--</code>.</p>
+  <pre data-label="terminal"><code class="language-bash">claude mcp add --scope project playwright -- npx -y @playwright/mcp@latest
+claude mcp list    # the first run may report a failed connection while npx downloads; retry</code></pre>
+  <p>Project-scoped servers need your approval the next time you start a session. Restart <code>claude</code>, approve the server, and check it with <code>/mcp</code>.</p>
+
+  <h3>Check the setup before you build</h3>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="u">/status</span>
+<span class="d">  Setting sources: user, project ...</span>
+<span class="u">/skills</span>
+<span class="d">  interview-me  (project)</span>
+<span class="u">/mcp</span>
+<span class="d">  playwright</span>  <span class="g">connected</span>
+<span class="u">/context</span>
+<span class="d">  (grid of context usage: system prompt, memory files, MCP tools, skills ...)</span></div></div>
+  <p>The exact screens vary by version, but you are looking for three things: project settings are loaded, the skill is listed, and the MCP server is connected. Note the baseline in <code>/context</code>; Playwright MCP's tools take up room in every session. Then commit everything under <code>.claude/</code>, plus <code>.mcp.json</code>, <code>CLAUDE.md</code> and <code>docs/brief.md</code>. Your personal <code>.claude/settings.local.json</code> stays out of git.</p>
+
+  <div class="warn"><p>Do not set <code>"defaultMode": "auto"</code> or <code>"bypassPermissions"</code> in <code>.claude/settings.json</code>. Claude Code ignores those two values in project and local settings. Choose your mode per session, or set it in your user settings.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Scaffold the app, add the scripts and <code>vitest.config.ts</code>, and commit.</li>
+    <li>Run <code>/init</code>, then trim the result to match the file above. Count how many lines you deleted.</li>
+    <li>Add <code>.claude/settings.json</code>, the hook, the subagent and the skill. Commit.</li>
+    <li>Ask Claude to <code>add a comment to src/app/page.tsx with   badly   spaced   code</code> and confirm the hook reformats it. Then create a throwaway <code>.env</code> containing <code>FOO=bar</code>, ask Claude to read it, and confirm the deny rule stops it.</li>
+    <li>Add Playwright MCP and check it in <code>/mcp</code>.</li>
+  </ol><p>What to notice: each piece of setup replaces a sentence you would otherwise type in every prompt. That is the trade you are making: an hour now for hundreds of shorter prompts later.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>You scaffold and commit the app yourself, so every later diff has a clean base.</li>
+    <li>The trimmed CLAUDE.md holds commands, conventions, gotchas and the definition of done, not the stack or the folder tree.</li>
+    <li><code>.claude/settings.json</code> allows routine commands, asks before pushes and PRs, denies secrets and migration edits, and runs a format hook.</li>
+    <li>A read-only reviewer subagent, a user-invoked interview skill and project-scoped Playwright MCP are committed for the team.</li>
+  </ul>
+  <details class="quiz"><summary>Why does the format hook always exit 0, even if Prettier fails?</summary><p>Formatting is a convenience. If the script exited non-zero whenever Prettier failed, say on a file type it does not handle, every such edit would come back as a hook error, and with exit 2 the error text would be fed to Claude as if its edit were wrong. Exiting 0 keeps a formatter problem from turning into noise. Hooks that enforce policy are the opposite case: they exit 2 or use <code>onFailure: "block"</code>.</p></details>
+  <details class="quiz"><summary>The reviewer subagent has only Read, Glob and Grep. What do you lose, and why accept it?</summary><p>It cannot run <code>git diff</code> or the tests itself, so the main session has to tell it which files changed. In exchange it cannot edit files or run commands, which keeps its findings separate from fixes you have not approved and makes it safe to run at any time.</p></details>
+  </div>
+</section>
+
+<section id="m14-3">
+  <p class="lead">Now you turn the brief into an agreed specification and a database schema. You will let Claude interview you, capture the answers as an OpenSpec change in the current 2.x format, and only then write the Prisma schema and the first migration.</p>
+
+  <h2>Let Claude interview you before it writes anything</h2>
+  <p>The brief from <a href="#m14-1">lesson 14.1</a> leaves real questions open. You could guess the answers inside a prompt, but a prompt is the wrong place for decisions: they vanish with the next <code>/clear</code>. Run the skill you wrote in <a href="#m14-2">lesson 14.2</a> instead. Start a fresh session and keep it in plan mode, so nothing gets edited while you talk.</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="u">/interview-me daily entries</span>
+<span class="t">● Read</span> CLAUDE.md, docs/brief.md
+<span class="d">Q1. If Sam posts twice on the same day, should the second post replace the
+    first, be rejected, or add a second entry? Recommended: replace, because
+    the brief says people correct entries the same day.</span>
+<span class="u">replace</span>
+<span class="d">Q2. Whose clock decides what "today" is? Recommended: one team time zone in
+    an environment variable, since people on the team may travel.</span>
+<span class="u">one team zone, env var TEAM_TZ, default UTC</span>
+<span class="d">Q3. Can someone post for a past or future day?</span>
+<span class="u">any valid date. not worth a rule for v1</span>
+<span class="d">Q4. Is an entry "blocked" because of a checkbox, or because the blockers
+    field has text? Recommended: text, so there is one source of truth.</span>
+<span class="u">text</span>
+<span class="d">...</span>
+<span class="u">done</span>
+<span class="t">●</span> Summary: 6 decisions, 1 open question (max text length), 9 acceptance criteria</div></div>
+  <p>Answer the open question (1,000 characters per field is plenty), then copy the summary into <code>docs/decisions.md</code> or keep it on screen for the next step. Notice what the interview surfaced: the replace-on-repost rule, the time zone source and the definition of "blocked" are all things a coding agent would otherwise decide silently, differently in different files. Asking for one question at a time, with a recommended answer each time, keeps the session short (<a href="#m3-4">lesson 3.4</a>).</p>
+
+  <h2>Propose the change with OpenSpec</h2>
+  <p>Install OpenSpec and set it up at project scope, so its skills are committed with the repo rather than installed only for you (<a href="#m11-2">lesson 11.2</a>). Since 2.1, plain <code>openspec init --tools claude</code> installs skills globally, which is not what you want for a team project.</p>
+  <pre data-label="terminal"><code class="language-bash"># standalone installer (no Node needed), or: npm install -g @fission-ai/openspec@latest (Node 22.20+)
+curl -fsSL https://openspec.dev/cli/install.sh | sh
+
+openspec init --scope project --tools claude
+# skills land in .agents/skills/, with symlinks in .claude/skills/
+# project context lives in openspec/config.yaml</code></pre>
+  <p>Put the facts every artifact needs into <code>openspec/config.yaml</code>. Its <code>context</code> text is injected into each proposal, spec and task list.</p>
+  <pre data-label="openspec/config.yaml"><code class="language-yaml">schema: spec-driven
+context: |
+  Standup: Next.js App Router, TypeScript, SQLite via Prisma.
+  Unit tests with Vitest, end-to-end tests with Playwright.
+  A day is a YYYY-MM-DD string in the team time zone (TEAM_TZ).
+  No authentication: members pick their name from a list.
+rules:
+  proposal:
+    - Keep proposals under 300 words
+    - Copy relevant non-goals from docs/brief.md into Impact</code></pre>
+  <p>Run <code>/reload-skills</code> (or restart Claude) so the session sees the new skills, then propose the change. Pass the interview summary along with the name, so the proposal is built from decisions instead of guesses (<a href="#m11-3">lesson 11.3</a>).</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="u">/openspec-propose add-daily-entries. Capability name: daily-entries. Use the
+interview summary above. CSV export is a separate change; leave it out.</span>
+<span class="t">● Write</span> openspec/changes/add-daily-entries/proposal.md
+<span class="t">● Write</span> openspec/changes/add-daily-entries/specs/daily-entries/spec.md
+<span class="t">● Write</span> openspec/changes/add-daily-entries/tasks.md
+<span class="d">Skipped design.md: no cross-cutting or risky decisions beyond the spec.
+Stopping here for your review before implementation.</span></div></div>
+  <p>The skill stops before writing code, by design. Your job now is the review. Keeping CSV export out is deliberate: it becomes its own change in <a href="#m14-5">lesson 14.5</a>, built in a parallel worktree.</p>
+
+  <h2>Review the spec delta in the exact format</h2>
+  <p>This is a new capability, so the delta starts with a <code>## Purpose</code> section and lists everything under <code>## ADDED Requirements</code>. Requirements use SHALL or MUST. Every requirement has at least one scenario, and scenario headings use exactly four hashes. With three, the scenario is silently ignored.</p>
+  <pre data-label="openspec/changes/add-daily-entries/specs/daily-entries/spec.md"><code class="language-markdown">## Purpose
+
+Lets team members record a daily standup entry and lets the team read the
+entries for one day, by person, with blocked entries clearly marked.
+
+## ADDED Requirements
+
+### Requirement: Post a daily entry
+The system SHALL let a team member post an entry for a day with "yesterday"
+and "today" text, both required, and optional "blockers" text. Each text
+field SHALL be at most 1000 characters.
+
+#### Scenario: Valid entry is saved
+- **GIVEN** Sam has no entry for 2026-12-14
+- **WHEN** Sam submits yesterday and today text for 2026-12-14
+- **THEN** the entry is saved and appears in the feed for 2026-12-14
+
+#### Scenario: Missing required field
+- **WHEN** a member submits an entry with an empty "today" field
+- **THEN** nothing is saved and the form shows an error for "today"
+
+### Requirement: One entry per member per day
+The system SHALL keep at most one entry per member per day. Posting again for
+the same member and day SHALL replace the earlier entry.
+
+#### Scenario: Second post on the same day replaces the first
+- **GIVEN** Sam has an entry for 2026-12-14
+- **WHEN** Sam posts again for 2026-12-14 with different text
+- **THEN** the feed for 2026-12-14 shows only the new text for Sam
+
+### Requirement: Team feed by day
+The system SHALL show all entries for a selected day ordered by member name,
+and SHALL default to today in the team time zone.
+
+#### Scenario: Default day follows the team time zone
+- **GIVEN** TEAM_TZ is Pacific/Auckland and the time is 2026-12-14T12:00Z
+- **WHEN** a member opens the feed without choosing a day
+- **THEN** the feed shows entries for 2026-12-15
+
+### Requirement: Filter by person
+The system SHALL let a user narrow the feed for a day to a single member.
+
+#### Scenario: Filter to one member
+- **GIVEN** Sam and Priya both have entries for 2026-12-14
+- **WHEN** the user filters the feed for 2026-12-14 to Priya
+- **THEN** only Priya's entry is shown
+
+### Requirement: Blocked label
+The system SHALL show a visible "Blocked" label on every entry whose blockers
+text is not empty.
+
+#### Scenario: Entry with blockers is labeled
+- **WHEN** an entry has the blockers text "Waiting on API keys"
+- **THEN** the feed shows that entry with a "Blocked" label</code></pre>
+  <p>Read it the way you would read a teammate's design doc. Is every interview decision here? Is anything here you did not decide? In this run the Auckland scenario is the one to keep an eye on: it is concrete enough to become a unit test word for word. Then check the structure from the terminal:</p>
+  <pre data-label="terminal"><code class="language-bash">openspec validate add-daily-entries --strict
+openspec show add-daily-entries      # prints the proposal</code></pre>
+  <p>The proposal has four sections: <code>## Why</code>, <code>## What Changes</code>, <code>## Capabilities</code> (listing <code>daily-entries</code> under New Capabilities) and <code>## Impact</code>. The task list is what you will build from in <a href="#m14-4">lesson 14.4</a>. Ask for edits until each task names how it will be verified:</p>
+  <pre data-label="openspec/changes/add-daily-entries/tasks.md"><code class="language-markdown">## 1. Data
+- [ ] 1.1 Add Member and Entry models and src/lib/db.ts; run prisma migrate dev; verify the migration SQL has the unique index
+- [ ] 1.2 Seed script creates three members; verify with npm run db:seed
+## 2. Rules
+- [ ] 2.1 todayIn and isRealDay in src/lib/day.ts; verify unit tests pass
+- [ ] 2.2 validateEntry in src/lib/entries.ts; verify unit tests pass
+## 3. UI
+- [ ] 3.1 Entry form and upserting server action; verify the "post entry" Playwright test
+- [ ] 3.2 Feed with day and person filters and the Blocked label; verify the "filter" Playwright test</code></pre>
+  <p>Add one line to the Conventions section of CLAUDE.md: <code>Behavior changes start with /openspec-propose; specs live in openspec/.</code> That is memory maintenance in practice (<a href="#m5-4">lesson 5.4</a>).</p>
+
+  <h2>Derive the Prisma schema from the spec</h2>
+  <p>Data models are expensive to change later, so plan this one deliberately. Stay in plan mode, raise the effort for this turn with <code>/effort high</code> (<a href="#m2-6">lesson 2.6</a>), and ask Claude to propose the models from the spec, not from its imagination (<a href="#m4-3">lesson 4.3</a>):</p>
+  <p><code>Read @openspec/changes/add-daily-entries/specs/daily-entries/spec.md and CLAUDE.md. Propose Prisma models for SQLite. Explain how each requirement maps to a field or constraint. Do not install anything yet.</code></p>
+  <p>Push back on anything that adds state the spec does not need. A <code>blocked</code> boolean column, for example, would duplicate what the blockers text already says. After the plan is agreed, install Prisma. Its setup has changed between major versions (Prisma 7 and later, for example, connect to SQLite through a driver adapter, keep the connection URL in a Prisma config file rather than the schema, and no longer generate the client during <code>migrate dev</code>), so follow the official quickstart for the version you install and keep the <code>generator</code> and <code>datasource</code> blocks that <code>npx prisma init --datasource-provider sqlite</code> writes. Recent versions of <code>prisma init</code> may also add a set of Prisma agent skills under <code>.claude/skills/</code>. Run <code>/skills</code> and delete the ones you will not use, because every skill description costs context in every session (<a href="#m8-1">lesson 8.1</a>). The models themselves are the same in every version:</p>
+  <pre data-label="prisma/schema.prisma (models)"><code>model Member {
+  id      Int     @id @default(autoincrement())
+  name    String  @unique
+  entries Entry[]
+}
+
+model Entry {
+  id        Int      @id @default(autoincrement())
+  day       String   // YYYY-MM-DD in TEAM_TZ
+  yesterday String
+  today     String
+  blockers  String   @default("")
+  memberId  Int
+  member    Member   @relation(fields: [memberId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([memberId, day])
+  @@index([day])
+}</code></pre>
+  <p>The <code>@@unique([memberId, day])</code> line is the "one entry per member per day" requirement, enforced by the database. It also gives Prisma a compound key, <code>memberId_day</code>, that the server action will upsert on. The <code>day</code> index serves the feed query. Now create the migration:</p>
+  <pre data-label="terminal"><code class="language-bash">npx prisma migrate dev --name add_entries
+npx prisma generate     # harmless if your version already generated the client</code></pre>
+  <p>Open the new <code>prisma/migrations/&lt;timestamp&gt;_add_entries/migration.sql</code> and find <code>CREATE UNIQUE INDEX "Entry_memberId_day_key"</code>. Reading generated SQL takes thirty seconds and is the only way to know the constraint really exists. The shared client in <code>src/lib/db.ts</code> and the seed script are short; Claude writes them in the next lesson as the rest of tasks 1.1 and 1.2, with <code>db.ts</code> following the Prisma docs for your installed version.</p>
+
+  <div class="note"><p>The deny rule on <code>Edit(./prisma/migrations/**)</code> from lesson 14.2 means Claude can create migrations with <code>prisma migrate dev</code> but cannot hand-edit old ones. If a migration is wrong before it ships, delete it yourself and generate a new one.</p></div>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Run <code>/interview-me daily entries</code> and answer at least six questions. Save the summary.</li>
+    <li>Install OpenSpec, run <code>openspec init --scope project --tools claude</code>, and fill in <code>openspec/config.yaml</code>.</li>
+    <li>Run <code>/openspec-propose add-daily-entries</code> with the summary. Compare the generated spec with the one above and fix any scenario that uses three hashes or lacks a THEN step.</li>
+    <li>Run <code>openspec validate add-daily-entries --strict</code> until it passes.</li>
+    <li>Plan the schema in plan mode, install Prisma, run the migration, and find the unique index in the SQL.</li>
+  </ol><p>What to notice: when the spec is concrete, the schema discussion is short. Most of the questions Claude might ask about the model were already answered in the interview.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>The <code>interview-me</code> skill turns open questions into recorded decisions before any spec or code exists.</li>
+    <li>OpenSpec 2.x is skills only: <code>/openspec-propose</code> creates the proposal, spec delta and tasks, and stops for review.</li>
+    <li>A new capability's delta has <code>## Purpose</code>, <code>## ADDED Requirements</code>, SHALL/MUST text and <code>#### Scenario:</code> blocks with WHEN and THEN steps.</li>
+    <li>The Prisma schema maps each requirement to a field or constraint, and the migration SQL proves the unique index exists.</li>
+  </ul>
+  <details class="quiz"><summary>Why run the interview before <code>/openspec-propose</code> rather than letting the propose skill fill the gaps?</summary><p>The propose skill writes a plausible spec from whatever it has. Without your answers it will pick defaults for duplicates, time zones and the meaning of "blocked", and those defaults look just as confident as real decisions. The interview makes you decide, and the spec then records your decisions instead of the model's guesses.</p></details>
+  <details class="quiz"><summary>The spec says one entry per member per day. Why enforce it in the database and not only in the server action?</summary><p>Application checks can be bypassed by a race (two quick submits), a future code path, or a script. A unique index makes the rule hold no matter what code writes to the table, and it also gives Prisma the compound key the upsert needs.</p></details>
+  </div>
+</section>
+
+<section id="m14-4">
+  <p class="lead">This is where the code gets written. You will plan one slice at a time in plan mode, have Claude write failing tests before the implementation, step in the moment it drifts, and end with a working form, feed and filter you have checked yourself.</p>
+
+  <h2>Start each slice clean and in plan mode</h2>
+  <p>Create a branch for the milestone, then start from an empty context. Everything Claude needs is on disk: CLAUDE.md, the spec and the task list. A clean session also means the interview chatter from lesson 14.3 is not competing for attention (<a href="#m3-3">lesson 3.3</a>).</p>
+  <pre data-label="terminal"><code class="language-bash">git switch -c feat/daily-entries
+claude --permission-mode plan</code></pre>
+  <p>Ask for the first two task groups only: data and rules. A slice this size produces a diff you can read in one sitting (<a href="#m4-4">lesson 4.4</a>).</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="d">⏸ plan mode on</span>
+<span class="u">Implement task groups 1 and 2 of @openspec/changes/add-daily-entries/tasks.md.
+Tests first: write Vitest tests from the spec scenarios, run them and show me
+they fail, then implement. Follow CLAUDE.md. Tick the tasks you finish.
+Stop after group 2.</span>
+<span class="t">● Read</span> openspec/changes/add-daily-entries/specs/daily-entries/spec.md
+<span class="t">● Read</span> prisma/schema.prisma, package.json
+<span class="d">Plan
+  1. src/lib/db.ts: one PrismaClient, set up per the docs for the installed
+     Prisma version, reused across dev hot reloads
+  2. prisma/seed.ts: upsert Jordan, Priya and Sam
+  3. src/lib/day.test.ts from the Auckland scenario, plus impossible dates
+  4. src/lib/day.ts: todayIn(timeZone, now), isRealDay(s)
+  5. src/lib/entries.test.ts, then src/lib/entries.ts: validateEntry, isBlocked
+  6. npm test after each test/implementation pair; tick 1.1 to 2.2</span></div></div>
+  <p>Read the plan as a reviewer. It names files, it orders tests before code, and it maps back to the task list. If something is off, press <code>Ctrl+G</code> to edit the plan in your editor instead of arguing in chat. When it looks right, pick <code>Yes, manually approve edits</code> for this first slice. You will see each file as it is written, which is the right level of trust for code that everything else depends on (<a href="#m4-3">lesson 4.3</a>).</p>
+
+  <h2>Tests first: watch them fail, then pass</h2>
+  <p>Ask for the test before the implementation, and ask to see it fail. A test that has never failed has never proved anything. Here is the test Claude writes for the day helpers, taken straight from the spec's Auckland scenario:</p>
+  <pre data-label="src/lib/day.test.ts"><code class="language-typescript">import { describe, expect, it } from "vitest";
+import { isRealDay, todayIn } from "./day";
+
+describe("todayIn", () =&gt; {
+  const noonUtc = new Date("2026-12-14T12:00:00Z");
+
+  it("uses the team time zone, not UTC", () =&gt; {
+    expect(todayIn("Pacific/Auckland", noonUtc)).toBe("2026-12-15");
+    expect(todayIn("America/Los_Angeles", noonUtc)).toBe("2026-12-14");
+  });
+});
+
+describe("isRealDay", () =&gt; {
+  it("accepts real calendar days", () =&gt; {
+    expect(isRealDay("2028-02-29")).toBe(true);
+  });
+
+  it("rejects impossible or malformed days", () =&gt; {
+    for (const s of ["2026-02-31", "2026-13-01", "14/12/2026", ""]) {
+      expect(isRealDay(s)).toBe(false);
+    }
+  });
+});</code></pre>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="t">● Bash</span> npm test
+<span class="r">  FAIL  src/lib/day.test.ts</span>  <span class="d">cannot resolve "./day"</span>
+<span class="d">The test fails because day.ts does not exist yet. Writing it now.</span>
+<span class="t">● Write</span> src/lib/day.ts
+<span class="t">● Bash</span> npm test
+<span class="g">  ✓ src/lib/day.test.ts (3 tests)</span>
+<span class="d">  Test Files  1 passed (1)</span></div></div>
+  <pre data-label="src/lib/day.ts"><code class="language-typescript">const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Today as YYYY-MM-DD in an IANA time zone. en-CA formats dates that way. */
+export function todayIn(timeZone: string, now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone }).format(now);
+}
+
+/** True for a well-formed YYYY-MM-DD string that names a real calendar day. */
+export function isRealDay(s: string): boolean {
+  if (!DAY.test(s)) return false;
+  const [y, m, d] = s.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return (
+    date.getUTCFullYear() === y &amp;&amp;
+    date.getUTCMonth() === m - 1 &amp;&amp;
+    date.getUTCDate() === d
+  );
+}</code></pre>
+  <p>Two things to check in that diff. <code>todayIn</code> takes <code>now</code> as a parameter, which is what makes it testable without mocking the clock. And <code>isRealDay</code> rejects <code>2026-02-31</code>, which JavaScript's date parser would otherwise roll over to March 3 without complaint. The validator follows the same pattern, with its own tests (you will extend them in <a href="#m14-5">lesson 14.5</a>):</p>
+  <pre data-label="src/lib/entries.ts"><code class="language-typescript">import { isRealDay } from "./day";
+
+export type EntryInput = {
+  memberId: number;
+  day: string;
+  yesterday: string;
+  today: string;
+  blockers: string;
+};
+export type FieldErrors = Partial&lt;Record&lt;keyof EntryInput, string&gt;&gt;;
+export type FormState = { errors?: FieldErrors; saved?: boolean };
+
+const MAX = 1000;
+
+export function validateEntry(
+  form: FormData,
+): { ok: true; data: EntryInput } | { ok: false; errors: FieldErrors } {
+  const text = (key: string) =&gt; String(form.get(key) ?? "").trim();
+  const data: EntryInput = {
+    memberId: Number(form.get("memberId")),
+    day: text("day"),
+    yesterday: text("yesterday"),
+    today: text("today"),
+    blockers: text("blockers"),
+  };
+  const errors: FieldErrors = {};
+  if (!Number.isInteger(data.memberId) || data.memberId &lt; 1) {
+    errors.memberId = "Pick a team member";
+  }
+  if (!isRealDay(data.day)) errors.day = "Pick a real date";
+  if (!data.yesterday) errors.yesterday = "Required";
+  if (!data.today) errors.today = "Required";
+  for (const key of ["yesterday", "today", "blockers"] as const) {
+    if (data[key].length &gt; MAX) errors[key] = `At most ${MAX} characters`;
+  }
+  return Object.keys(errors).length &gt; 0
+    ? { ok: false, errors }
+    : { ok: true, data };
+}
+
+export const isBlocked = (entry: { blockers: string }) =&gt;
+  entry.blockers.trim() !== "";</code></pre>
+  <p>When group 2 is green, look at <code>tasks.md</code>: tasks 1.1 to 2.2 should now be ticked (<code>- [x]</code>). Commit the slice before you move on, so you have a clean point to return to.</p>
+
+  <h2>Course-correct the moment it drifts</h2>
+  <p>Start group 3, the UI, the same way: <code>/clear</code>, plan mode, plan, approve. This time, choose the auto-accept option if your plan offers it, because the risky decisions are already made and tested. Then watch the first minute anyway (<a href="#m2-4">lesson 2.4</a>).</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="t">● Write</span> src/app/actions.ts
+<span class="t">● Write</span> src/lib/queries.ts
+<span class="t">● Edit</span> src/app/page.tsx
+<span class="y">  + const day = params.day ?? new Date().toISOString().slice(0, 10);</span>
+<span class="d">(you press Esc)</span>
+<span class="u">Stop. CLAUDE.md says never derive the day from toISOString: it gives the UTC
+date. Use todayIn(process.env.TEAM_TZ ?? "UTC") from src/lib/day.ts. Check
+the other files you wrote in this turn for the same mistake.</span>
+<span class="t">● Edit</span> src/app/page.tsx
+<span class="t">● Grep</span> toISOString  src/
+<span class="d">Fixed page.tsx. No other uses in src/.</span></div></div>
+  <p><code>Esc</code> stops Claude mid-turn and keeps the work so far, so you can correct it with a sentence instead of starting over (<a href="#m2-7">lesson 2.7</a>). Asking it to check its other files matters as much as the fix: one wrong assumption usually shows up in more than one place.</p>
+  <p>If a drift is bigger, say Claude rewrote three files around a design you did not agree to, do not correct it piece by piece. Press <code>Esc</code> twice on an empty prompt (or run <code>/rewind</code>), restore code and conversation to before the prompt, and write a better one (<a href="#m4-6">lesson 4.6</a>). Remember that rewind only restores files changed by Claude's file tools. If it ran <code>npm install</code>, undo that with git.</p>
+  <div class="note"><p>Claude ignored a line that was in CLAUDE.md. That happens: CLAUDE.md is guidance, not enforcement. Write the incident in your interventions file. If the same mistake shows up again, it is a candidate for a lint rule or a hook, which you will decide in the retrospective (<a href="#m14-6">lesson 14.6</a>).</p></div>
+
+  <h2>The server action, the query and the page</h2>
+  <p>With the correction in, the core feature is three short files plus a client form. The server action stays thin, as CLAUDE.md asks: validate, upsert on the compound key from the schema, revalidate the page.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 244" role="img" aria-labelledby="fig-m14-4-t">
+      <title id="fig-m14-4-t">Standup's core feature: the client entry form calls the saveEntry server action, the feed page calls listEntries, and both reach SQLite through Prisma</title>
+      <defs><marker id="arr-m14-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="24" width="160" height="76" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="92" y="43.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">EntryForm</text>
+      <text x="92" y="62.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">client component</text>
+      <text x="92" y="81.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">entry-form.tsx</text>
+      <rect x="12" y="144" width="160" height="76" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="92" y="163.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Feed page</text>
+      <text x="92" y="182.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">server component</text>
+      <text x="92" y="201.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">page.tsx</text>
+      <rect x="204" y="24" width="180" height="76" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="294" y="43.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">saveEntry</text>
+      <text x="294" y="62.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">server action</text>
+      <text x="294" y="81.0" font-size="12" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">validate, upsert</text>
+      <rect x="204" y="144" width="180" height="76" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="294" y="163.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">listEntries</text>
+      <text x="294" y="182.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">query</text>
+      <text x="294" y="201.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">queries.ts</text>
+      <rect x="416" y="24" width="120" height="196" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="476" y="112.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Prisma</text>
+      <text x="476" y="132.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">typed queries</text>
+      <rect x="568" y="24" width="100" height="196" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="618" y="112.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">SQLite</text>
+      <text x="618" y="132.0" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">one file</text>
+      <line x1="174" y1="62.0" x2="202" y2="62.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-4)"/>
+      <line x1="174" y1="182.0" x2="202" y2="182.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-4)"/>
+      <line x1="386" y1="62.0" x2="414" y2="62.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-4)"/>
+      <line x1="386" y1="182.0" x2="414" y2="182.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-4)"/>
+      <line x1="538" y1="122.0" x2="566" y2="122.0" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-4)"/>
+    </svg>
+    <figcaption>Posting goes from the client form through a thin server action, and the feed page reads through a query function. Both reach SQLite only through Prisma.</figcaption>
+  </figure>
+  <pre data-label="src/app/actions.ts"><code class="language-typescript">"use server";
+
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/db";
+import { validateEntry, type FormState } from "@/lib/entries";
+
+export async function saveEntry(
+  _prev: FormState,
+  form: FormData,
+): Promise&lt;FormState&gt; {
+  const result = validateEntry(form);
+  if (!result.ok) return { errors: result.errors };
+
+  const { memberId, day, ...fields } = result.data;
+  await prisma.entry.upsert({
+    where: { memberId_day: { memberId, day } },
+    create: { memberId, day, ...fields },
+    update: fields,
+  });
+  revalidatePath("/");
+  return { saved: true };
+}</code></pre>
+  <pre data-label="src/lib/queries.ts"><code class="language-typescript">import { prisma } from "@/lib/db";
+
+export function listEntries(day: string, memberId?: number) {
+  return prisma.entry.findMany({
+    where: { day, ...(memberId ? { memberId } : {}) },
+    include: { member: true },
+    orderBy: { member: { name: "asc" } },
+  });
+}</code></pre>
+  <p>The page is a server component. In current Next.js, <code>searchParams</code> is a promise, so it is awaited. The filter is a plain GET form: no client state, the URL is shareable, and the browser's back button works.</p>
+  <pre data-label="src/app/page.tsx"><code class="language-typescript">import { prisma } from "@/lib/db";
+import { todayIn } from "@/lib/day";
+import { isBlocked } from "@/lib/entries";
+import { listEntries } from "@/lib/queries";
+import { EntryForm } from "./entry-form";
+
+type Props = { searchParams: Promise&lt;{ day?: string; member?: string }&gt; };
+
+export default async function Home({ searchParams }: Props) {
+  const params = await searchParams;
+  const day = params.day ?? todayIn(process.env.TEAM_TZ ?? "UTC");
+  const memberId = Number(params.member) || undefined;
+  const [members, entries] = await Promise.all([
+    prisma.member.findMany({ orderBy: { name: "asc" } }),
+    listEntries(day, memberId),
+  ]);
+
+  return (
+    &lt;main&gt;
+      &lt;EntryForm members={members} day={day} /&gt;
+      &lt;form&gt;
+        &lt;input type="date" name="day" defaultValue={day} aria-label="Feed day" /&gt;
+        &lt;select name="member" defaultValue={params.member ?? ""} aria-label="Person"&gt;
+          &lt;option value=""&gt;Everyone&lt;/option&gt;
+          {members.map((m) =&gt; (
+            &lt;option key={m.id} value={m.id}&gt;{m.name}&lt;/option&gt;
+          ))}
+        &lt;/select&gt;
+        &lt;button&gt;Show&lt;/button&gt;
+      &lt;/form&gt;
+      {entries.map((e) =&gt; (
+        &lt;article key={e.id}&gt;
+          &lt;h3&gt;{e.member.name} {isBlocked(e) &amp;&amp; &lt;strong&gt;Blocked&lt;/strong&gt;}&lt;/h3&gt;
+          &lt;p&gt;Yesterday: {e.yesterday}&lt;/p&gt;
+          &lt;p&gt;Today: {e.today}&lt;/p&gt;
+          {isBlocked(e) &amp;&amp; &lt;p&gt;Blockers: {e.blockers}&lt;/p&gt;}
+        &lt;/article&gt;
+      ))}
+    &lt;/main&gt;
+  );
+}</code></pre>
+  <p>The entry form is the only client component. <code>useActionState</code> wires it to the server action and gives you field errors and a pending flag:</p>
+  <pre data-label="src/app/entry-form.tsx"><code class="language-typescript">"use client";
+
+import { useActionState } from "react";
+import type { FormState } from "@/lib/entries";
+import { saveEntry } from "./actions";
+
+type Props = { members: { id: number; name: string }[]; day: string };
+
+export function EntryForm({ members, day }: Props) {
+  const [state, formAction, pending] = useActionState&lt;FormState, FormData&gt;(saveEntry, {});
+  const error = (field: keyof NonNullable&lt;FormState["errors"]&gt;) =&gt;
+    state.errors?.[field] &amp;&amp; &lt;p role="alert"&gt;{state.errors[field]}&lt;/p&gt;;
+
+  return (
+    &lt;form action={formAction}&gt;
+      &lt;label&gt;Member
+        &lt;select name="memberId" required&gt;
+          {members.map((m) =&gt; &lt;option key={m.id} value={m.id}&gt;{m.name}&lt;/option&gt;)}
+        &lt;/select&gt;
+      &lt;/label&gt;
+      &lt;label&gt;Day &lt;input type="date" name="day" defaultValue={day} required /&gt;&lt;/label&gt;
+      &lt;label&gt;Yesterday &lt;textarea name="yesterday" required maxLength={1000} /&gt;&lt;/label&gt;
+      {error("yesterday")}
+      &lt;label&gt;Today &lt;textarea name="today" required maxLength={1000} /&gt;&lt;/label&gt;
+      {error("today")}
+      &lt;label&gt;Blockers &lt;textarea name="blockers" maxLength={1000} /&gt;&lt;/label&gt;
+      &lt;button disabled={pending}&gt;Post entry&lt;/button&gt;
+      {state.saved &amp;&amp; &lt;p role="status"&gt;Saved&lt;/p&gt;}
+    &lt;/form&gt;
+  );
+}</code></pre>
+  <p>Notice that the inputs have <code>required</code> and <code>maxLength</code> for a quick browser hint, while the real rules run in <code>validateEntry</code> on the server. A request that skips the form is still validated.</p>
+
+  <h2>Verify it yourself, then commit</h2>
+  <p>Before you call the slice done, set <code>TEAM_TZ</code> in your <code>.env</code> (Claude is denied from reading that file, so edit it yourself), seed the database and use the app:</p>
+  <pre data-label="terminal"><code class="language-bash">printf '\nTEAM_TZ=Europe/Berlin\n' &gt;&gt; .env   # leading newline: the file may not end with one
+npm run db:seed
+npm run dev        # http://localhost:3000</code></pre>
+  <p>Post an entry as Sam with a blocker, post again with different text and confirm it replaced the first, switch the feed to Priya, and pick yesterday's date. Five minutes of clicking catches the class of bug unit tests cannot: a form field with the wrong <code>name</code>, a filter that ignores the day. You can also ask Claude to run <code>/verify</code>, which builds, runs and observes the app for you, but read what it reports rather than trusting the summary (<a href="#m4-5">lesson 4.5</a>). Then run <code>npm run lint &amp;&amp; npm test</code> and commit. The end-to-end tests come next.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>On a new branch, plan task groups 1 and 2 in plan mode and approve with manual edit approval.</li>
+    <li>Insist on seeing at least one failing test run before each implementation file is written.</li>
+    <li>Run group 3 with auto-accepted edits and watch the first minute. Interrupt with <code>Esc</code> at least once, even if only to ask Claude to explain a choice before it continues.</li>
+    <li>Use the app in the browser: post, repost, filter by person, change the day.</li>
+    <li>Add every intervention to your interventions file with one line on why you stepped in.</li>
+  </ol><p>What to notice: how much less you need to say once the spec, CLAUDE.md and the tests exist. Most of your prompts in this lesson are one or two sentences, and most corrections point at a file that already holds the answer.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Each slice starts with <code>/clear</code> and plan mode, and covers a task group small enough to review in one sitting.</li>
+    <li>Tests come first and must be seen failing; testable code takes its inputs (like <code>now</code>) as parameters.</li>
+    <li><code>Esc</code> corrects a small drift in place; <code>/rewind</code> is for drifts too big to patch, and git covers what rewind cannot.</li>
+    <li>Server actions stay thin: validate with a plain function, write with Prisma, revalidate.</li>
+    <li>You click through the feature yourself before calling it done.</li>
+  </ul>
+  <details class="quiz"><summary>Why approve the first slice with manual edit approval but the UI slice with auto-accepted edits?</summary><p>The first slice holds the rules everything else depends on (dates, validation, the database client), so you want to see each file as it lands. By the UI slice those rules are written and tested, the plan is agreed, and mistakes are cheap to spot in the browser, so you can trade per-edit approval for speed while still watching the first minute.</p></details>
+  <details class="quiz"><summary>Claude used <code>toISOString()</code> despite a CLAUDE.md line forbidding it. What are your options, in order of strength?</summary><p>Correct it in the session and ask it to check for the same mistake elsewhere. Make the CLAUDE.md line more specific if it was vague. If it recurs, enforce it mechanically: a lint rule that fails <code>npm run lint</code>, or a hook, since CLAUDE.md is guidance Claude can decide does not apply, while lint and hooks run every time.</p></details>
+  </div>
+</section>
+
+<section id="m14-5">
+  <p class="lead">The feature works on your machine. This lesson makes it trustworthy: unit tests for the rules, a Playwright test for the flow, a review by your subagent, a pull request, and then the CSV export built in a parallel worktree while the main checkout moves on.</p>
+
+  <h2>Unit tests pin down the rules</h2>
+  <p>The rules live in <code>src/lib/</code>, so they are cheap to test thoroughly. Ask Claude to fill the gaps against the spec, not against the code, or the tests will simply describe whatever the code already does: <code>Compare src/lib/entries.test.ts with the spec scenarios and the 1000-character limit. Add the missing cases. Do not change entries.ts.</code></p>
+  <pre data-label="src/lib/entries.test.ts"><code class="language-typescript">import { describe, expect, it } from "vitest";
+import { isBlocked, validateEntry } from "./entries";
+
+const form = (fields: Record&lt;string, string&gt;) =&gt; {
+  const f = new FormData();
+  for (const [key, value] of Object.entries(fields)) f.set(key, value);
+  return f;
+};
+
+const valid = {
+  memberId: "1",
+  day: "2026-12-14",
+  yesterday: "Fixed the login redirect",
+  today: "Start the feed page",
+  blockers: "",
+};
+
+describe("validateEntry", () =&gt; {
+  it("accepts a complete entry and trims text", () =&gt; {
+    const result = validateEntry(form({ ...valid, today: "  Start the feed page  " }));
+    expect(result).toEqual({ ok: true, data: { ...valid, memberId: 1 } });
+  });
+
+  it("requires yesterday and today", () =&gt; {
+    const result = validateEntry(form({ ...valid, yesterday: " ", today: "" }));
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(Object.keys(result.errors).sort()).toEqual(["today", "yesterday"]);
+  });
+
+  it("rejects impossible days and missing members", () =&gt; {
+    const result = validateEntry(form({ ...valid, day: "2026-02-31", memberId: "" }));
+    expect(result).toMatchObject({
+      ok: false,
+      errors: { day: expect.any(String), memberId: expect.any(String) },
+    });
+  });
+
+  it("caps each text field at 1000 characters", () =&gt; {
+    expect(validateEntry(form({ ...valid, blockers: "x".repeat(1000) })).ok).toBe(true);
+    expect(validateEntry(form({ ...valid, blockers: "x".repeat(1001) })).ok).toBe(false);
+  });
+});
+
+describe("isBlocked", () =&gt; {
+  it("is true only when blockers has visible text", () =&gt; {
+    expect(isBlocked({ blockers: "Waiting on API keys" })).toBe(true);
+    expect(isBlocked({ blockers: "   " })).toBe(false);
+  });
+});</code></pre>
+  <p>The last line of the prompt matters. If a new test fails, you want to hear about it and decide, not have Claude quietly "fix" the implementation to match its own test. Ask for the run output and read the summary line yourself (<a href="#m4-5">lesson 4.5</a>).</p>
+
+  <h2>Explore with Playwright MCP, then pin the flow in a test</h2>
+  <p>Before writing the end-to-end test, let Claude use the app the way a person would. With the dev server running, Playwright MCP gives it a real browser (<a href="#m10-3">lesson 10.3</a>):</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="u">Use the playwright MCP server. Open http://localhost:3000, post an entry as Sam
+with a blocker, post again with different text, then filter the feed to Priya.
+Report anything confusing or broken. Do not change code.</span>
+<span class="t">● playwright</span> <span class="d">(navigate, fill form, click, snapshot ...)</span>
+<span class="d">Findings:
+  1. After "Post entry" the form clears, but the Saved message is easy to miss.
+  2. The feed date and the entry date are separate inputs with similar labels.
+  3. Reposting replaced Sam's entry as expected.</span></div></div>
+  <p>Exploration finds usability problems no assertion would catch. Note the findings for the polish task later in this lesson. Then turn the happy path into a repeatable test. First make the Playwright config port-aware, because in a few minutes a second checkout will run its own dev server:</p>
+  <pre data-label="playwright.config.ts (the parts to change)"><code class="language-typescript">import { defineConfig } from "@playwright/test";
+
+const port = Number(process.env.PORT ?? 3000);
+
+export default defineConfig({
+  testDir: "./e2e",
+  use: { baseURL: `http://localhost:${port}` },
+  webServer: {
+    command: `npm run dev -- --port ${port}`,
+    url: `http://localhost:${port}`,
+    reuseExistingServer: !process.env.CI,
+  },
+});</code></pre>
+  <pre data-label="e2e/entries.spec.ts"><code class="language-typescript">import { expect, test } from "@playwright/test";
+
+test("post an entry, see it flagged, filter it out", async ({ page }) =&gt; {
+  const marker = `e2e ${Date.now()}`;
+  await page.goto("/");
+
+  await page.getByLabel("Member").selectOption({ label: "Sam" });
+  await page.getByLabel("Yesterday").fill("Reviewed the schema");
+  await page.getByLabel("Today").fill(marker);
+  await page.getByLabel("Blockers").fill("Waiting on API keys");
+  await page.getByRole("button", { name: "Post entry" }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved");
+
+  const card = page.getByRole("article").filter({ hasText: marker });
+  await expect(card).toBeVisible();
+  await expect(card.getByText("Blocked", { exact: true })).toBeVisible();
+
+  await page.getByLabel("Person").selectOption({ label: "Priya" });
+  await page.getByRole("button", { name: "Show" }).click();
+  await expect(page.getByRole("article").filter({ hasText: marker })).toHaveCount(0);
+});</code></pre>
+  <p>The test uses labels and roles, the same names a screen reader would announce, so it survives markup changes. A unique marker in the text means it does not depend on an empty database, and because posting again replaces the entry, rerunning it on the same day is safe. Run <code>npm run db:seed</code> once, then <code>npm run test:e2e</code>.</p>
+
+  <h2>Review with the subagent, then fix what matters</h2>
+  <p>Now get a second opinion from a context that has not seen you and Claude agree on everything for two hours (<a href="#m7-4">lesson 7.4</a>). The reviewer has no Bash, so the main session gathers the file list and hands it over:</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="u">Use the code-reviewer subagent on the files changed on this branch compared to main.</span>
+<span class="t">● Bash</span> git diff --name-only main...HEAD
+<span class="t">● code-reviewer</span> <span class="d">reviewing 11 files</span>
+<span class="d">  1. should-fix  src/app/actions.ts  memberId is only checked for being a
+     positive integer. An id with no member makes the upsert throw, so the
+     user sees an error page instead of a form error. Fix: look up the member.
+  2. should-fix  src/app/page.tsx  ?day= is used unvalidated; ?day=foo shows
+     an empty feed with no hint. Fix: fall back to today unless isRealDay().
+  3. nit  e2e/  No test for the "repost replaces" requirement.
+  No blockers.</span></div></div>
+  <p>Triage before you fix. Both should-fix findings are real and cheap. The nit points at a spec requirement with no end-to-end test, which is worth a second Playwright test. Ask for the fixes with tests where the logic allows it, keeping rules in <code>src/lib/</code>:</p>
+  <pre data-label="review fixes (excerpts)"><code class="language-typescript">// src/lib/day.ts: unit-tested fallback for the ?day= parameter
+export function resolveDay(param: string | undefined, timeZone: string, now = new Date()) {
+  return param &amp;&amp; isRealDay(param) ? param : todayIn(timeZone, now);
+}
+
+// src/app/actions.ts: after validation, before the upsert
+const member = await prisma.member.findUnique({ where: { id: memberId } });
+if (!member) return { errors: { memberId: "Unknown team member" } };</code></pre>
+  <p>The page then calls <code>resolveDay(params.day, process.env.TEAM_TZ ?? "UTC")</code>. Rerun the reviewer on the changed files if the fixes were large. If it starts producing only nits, you are done reviewing. A reviewer will always find something to say.</p>
+
+  <h2>Open the pull request, and optionally ask @claude</h2>
+  <p>Ask Claude to commit, push and open the PR. Your <code>ask</code> rules from <a href="#m14-2">lesson 14.2</a> mean you approve the push and the <code>gh</code> call yourself:</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="u">Commit the review fixes, push the branch and open a PR with gh. Body: what
+changed, a link to openspec/changes/add-daily-entries, and the test summary
+lines from npm test and npm run test:e2e.</span>
+<span class="t">● Bash</span> git push -u origin feat/daily-entries   <span class="y">(asks you)</span>
+<span class="t">● Bash</span> gh pr create --title "Daily entries: post, feed, filter, blocked label" --body-file ...   <span class="y">(asks you)</span>
+<span class="g">  https://github.com/you/standup/pull/1</span></div></div>
+  <p>If you set up the Claude GitHub App with <code>/install-github-app</code> (<a href="#m12-2">lesson 12.2</a>), you can ask for a review on the PR itself with a comment such as <code>@claude check this PR against openspec/changes/add-daily-entries/specs/daily-entries/spec.md and list any requirement without a test.</code> The automated review workflow from <a href="#m12-3">lesson 12.3</a> does the same on every push. Both are optional here; they cost usage on every run, and for a solo weekend project the local subagent already covers the ground. Either way, you read the diff and you merge. Auto mode blocks merging unapproved PRs by default, and that is the right default.</p>
+
+  <h2>Build the CSV export in a parallel worktree</h2>
+  <p>Merge the PR and pull <code>main</code>. Now there are two independent tasks: the CSV export, and polishing the UI from the Playwright MCP findings. They touch different files, so they can run side by side (<a href="#m13-2">lesson 13.2</a>). Claude's worktrees branch from the remote default branch unless you change <code>worktree.baseRef</code>, which is one reason to merge first. Copy the gitignored <code>.env</code> into new worktrees with a <code>.worktreeinclude</code> file at the repo root:</p>
+  <pre data-label="terminal (main checkout)"><code class="language-bash">git switch main &amp;&amp; git pull
+printf '.env\n' &gt; .worktreeinclude &amp;&amp; git add .worktreeinclude &amp;&amp; git commit -m "chore: copy .env into worktrees"
+claude --worktree csv-export     # .claude/worktrees/csv-export on branch worktree-csv-export</code></pre>
+  <p>A new worktree has tracked files only, so it needs its own install and its own database. With a relative <code>DATABASE_URL</code> such as <code>file:./dev.db</code>, the migration creates a separate SQLite file inside the worktree, so the two checkouts never share data. Use the <code>!</code> prefix to run these from inside the session:</p>
+  <pre data-label="inside the csv-export session"><code class="language-bash">!npm install
+!npx prisma migrate dev
+!npx prisma generate
+!npm run db:seed</code></pre>
+  <p>Then repeat the loop from lesson 14.3 at a smaller size: <code>/openspec-propose add-csv-export</code>, review the spec delta (one requirement: export entries between two days, inclusive, with a 400 for bad input), <code>/clear</code>, and <code>/openspec-apply-change add-csv-export</code>. The rule lives in a pure function with tests, and the route handler stays thin:</p>
+  <pre data-label="src/lib/csv.ts"><code class="language-typescript">export const CSV_COLUMNS = ["day", "member", "yesterday", "today", "blockers"] as const;
+export type CsvRow = Record&lt;(typeof CSV_COLUMNS)[number], string&gt;;
+
+function cell(value: string): string {
+  // A leading = + - @ makes spreadsheets treat the cell as a formula.
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+}
+
+export function toCsv(rows: CsvRow[]): string {
+  const lines = [
+    CSV_COLUMNS.join(","),
+    ...rows.map((row) =&gt; CSV_COLUMNS.map((c) =&gt; cell(row[c])).join(",")),
+  ];
+  return lines.join("\r\n") + "\r\n";
+}</code></pre>
+  <pre data-label="src/lib/csv.test.ts"><code class="language-typescript">import { describe, expect, it } from "vitest";
+import { toCsv } from "./csv";
+
+const row = { day: "2026-12-14", member: "Sam", yesterday: "a", today: "b", blockers: "" };
+
+describe("toCsv", () =&gt; {
+  it("writes a header and quotes commas, quotes and newlines", () =&gt; {
+    const csv = toCsv([{ ...row, yesterday: 'Said "hi", left', today: "one\ntwo" }]);
+    expect(csv).toBe(
+      'day,member,yesterday,today,blockers\r\n' +
+        '2026-12-14,Sam,"Said ""hi"", left","one\ntwo",\r\n',
+    );
+  });
+
+  it("defuses spreadsheet formulas", () =&gt; {
+    expect(toCsv([{ ...row, today: "=HYPERLINK(1)" }])).toContain("'=HYPERLINK(1)");
+  });
+});</code></pre>
+  <pre data-label="src/app/api/export/route.ts"><code class="language-typescript">import { prisma } from "@/lib/db";
+import { isRealDay } from "@/lib/day";
+import { toCsv } from "@/lib/csv";
+
+export async function GET(request: Request) {
+  const params = new URL(request.url).searchParams;
+  const from = params.get("from") ?? "";
+  const to = params.get("to") ?? "";
+  if (!isRealDay(from) || !isRealDay(to) || from &gt; to) {
+    return new Response("from and to must be YYYY-MM-DD, from &lt;= to", { status: 400 });
+  }
+
+  const entries = await prisma.entry.findMany({
+    where: { day: { gte: from, lte: to } },
+    include: { member: true },
+    orderBy: [{ day: "asc" }, { member: { name: "asc" } }],
+  });
+  const csv = toCsv(entries.map((e) =&gt; ({ ...e, member: e.member.name })));
+
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="standup-${from}-to-${to}.csv"`,
+    },
+  });
+}</code></pre>
+  <p>Because days are <code>YYYY-MM-DD</code> strings, comparing them as text gives date order, so <code>gte</code> and <code>lte</code> work on the string column. Run the e2e tests in the worktree on another port, <code>PORT=3001 npm run test:e2e</code>. Without that, Playwright would reuse the dev server already running on port 3000 from the main checkout and test the wrong code.</p>
+  <p>Meanwhile, in the main checkout, start a branch for the UI polish and work through the exploration findings in a second session. When both are done, review and merge them one at a time, rebasing the second onto the first if they conflict (<a href="#m13-4">lesson 13.4</a>). When you exit a worktree session that holds work, Claude asks whether to keep or remove the worktree. Copy anything you changed in its <code>.env</code> out first, because gitignored files do not count as work.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Extend the unit tests from the spec and see them pass without implementation changes.</li>
+    <li>Have Claude explore the running app with Playwright MCP, then add the e2e test and run it.</li>
+    <li>Run the reviewer subagent, triage its findings, and fix the should-fix items with tests.</li>
+    <li>Open the PR with <code>gh</code> through Claude, approving the push yourself, and merge it after reading the diff.</li>
+    <li>Start <code>claude --worktree csv-export</code>, build the export there, and run its e2e tests on port 3001 while a second session polishes the UI in the main checkout.</li>
+  </ol><p>What to notice: the worktree setup (install, migrate, seed, port) is the part that slows you down, not the code. That is why <code>.worktreeinclude</code> and a port-aware Playwright config are worth committing.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Unit tests are written against the spec, and Claude is told not to change the implementation while adding them.</li>
+    <li>Playwright MCP explores the UI for usability problems; a Playwright test pins the happy path using labels and roles.</li>
+    <li>The read-only reviewer subagent gets the changed files from the main session; you triage its findings before fixing.</li>
+    <li>Claude opens the PR with <code>gh</code> under your ask rules; @claude reviews on GitHub are optional, and you always merge.</li>
+    <li>The CSV export runs in its own worktree with its own install, database and port.</li>
+  </ul>
+  <details class="quiz"><summary>Why make the Playwright config read the port from an environment variable?</summary><p>With <code>reuseExistingServer</code> on, Playwright uses whatever is already listening on its URL. If the main checkout's dev server is on port 3000, tests started in the worktree would hit that server and test the main branch's code. A per-checkout port makes each test run start and use its own server.</p></details>
+  <details class="quiz"><summary>The reviewer flagged that an unknown <code>memberId</code> throws. Why is that a should-fix rather than a nit, when the form only offers real members?</summary><p>Server actions are public endpoints: anyone can post any form data to them, and members can be removed between page load and submit. The server has to handle bad input on its own, returning a form error instead of an exception. The UI only lists valid members as a convenience, not as a guarantee.</p></details>
+  </div>
+</section>
+
+<section id="m14-6">
+  <p class="lead">Shipping is a short lesson because the hard parts are done. You will put Standup somewhere your team can reach it, archive the specs so they describe what you built, and run a retrospective that turns this weekend's interventions into better defaults for the next project.</p>
+
+  <h2>Pick a host that keeps your SQLite file</h2>
+  <p>SQLite is a file, so the deciding question is whether your host keeps files between restarts and deploys. That splits the options in two.</p>
+  <table>
+    <thead><tr><th>Option</th><th>Fits when</th><th>What changes</th></tr></thead>
+    <tbody>
+      <tr><td>A small VPS or container with a persistent disk</td><td>One team, one server, low traffic. The default for this app.</td><td>Nothing in the code. You run the process, the proxy and the backups.</td></tr>
+      <tr><td>A serverless platform such as Vercel</td><td>You want push-to-deploy and no server to maintain.</td><td>Swap SQLite for a hosted database first. Serverless file systems do not keep writes, so a SQLite file there loses data.</td></tr>
+    </tbody>
+  </table>
+  <p>For the VPS route, the steps are the same on any Linux host. Point <code>DATABASE_URL</code> at an absolute path on the persistent disk, set <code>TEAM_TZ</code>, and run:</p>
+  <pre data-label="on the server, in a checkout of main"><code class="language-bash">npm ci
+npx prisma generate
+npx prisma migrate deploy   # applies committed migrations; never run migrate dev in production
+npm run build
+PORT=3000 npm start         # run it under a process manager, behind a reverse proxy with HTTPS</code></pre>
+  <p>Back up the database file on a schedule, for example with <code>sqlite3 /var/lib/standup/standup.db ".backup /var/backups/standup.db"</code>, and test a restore once. For the serverless route, change the Prisma datasource to the hosted database, create a fresh migration for it, and set the environment variables in the platform's project settings. Either way, run <code>prisma migrate deploy</code> as a deliberate step, not as a side effect of every build.</p>
+  <div class="warn"><p>Standup has no login, by design. Do not put it on the public internet as is. Keep it behind your VPN, or behind the access protection your host or reverse proxy provides, until you decide authentication is in scope.</p></div>
+
+  <h3>Keep the deploy in your hands</h3>
+  <p>Claude can write the deploy script, the process manager unit and the proxy config. Running them against production is your job. Auto mode blocks production deploys and migrations by default, and that is a default worth keeping. If you want a repeatable command, wrap the steps in a skill with <code>disable-model-invocation: true</code>, so it only runs when you type it (<a href="#m8-5">lesson 8.5</a>).</p>
+
+  <h2>Archive the changes so the specs match the code</h2>
+  <p>Both changes are merged, so archive them (<a href="#m11-4">lesson 11.4</a>). The archive skill merges each change's spec delta into <code>openspec/specs/</code> and moves the change folder into the archive with a date prefix. The docs recommend the skill over the CLI's archive command when you work with an agent.</p>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="u">/openspec-archive-change add-daily-entries</span>
+<span class="d">  synced specs: openspec/specs/daily-entries/spec.md
+  moved to openspec/changes/archive/2026-12-14-add-daily-entries/</span>
+<span class="u">/openspec-archive-change add-csv-export</span>
+<span class="d">  ...</span></div></div>
+  <pre data-label="terminal"><code class="language-bash">openspec list --specs              # daily-entries and the export capability
+openspec validate --specs --strict</code></pre>
+  <p>Commit the result. From now on, <code>openspec/specs/daily-entries/spec.md</code> is the description of how Standup behaves, and the next behavior change starts as a delta against it.</p>
+
+  <h2>Let headless mode draft the release notes</h2>
+  <p>Release notes are a good first job for <code>claude -p</code> (<a href="#m12-1">lesson 12.1</a>): bounded input, text output, nothing to approve.</p>
+  <pre data-label="terminal"><code class="language-bash">git log --oneline -30 | claude -p "Write short, user-facing release notes for Standup v0.1 from these commits. Group by feature. No commit hashes, no internal refactors."</code></pre>
+  <p>Edit the draft, tag the release, and paste the notes into the tag or the GitHub release. While you are at the terminal, run <code>/usage</code> to see what the build cost, and <code>/insights</code> for a report on your recent sessions. Both feed the retrospective.</p>
+
+  <h2>Run a retrospective on your own process</h2>
+  <p>The app is the smaller output of the capstone. The bigger one is what you learned about working with Claude, and that fades within a week unless you write it down. Open your interventions file from lesson 14.1 and fill in this template:</p>
+  <pre data-label="docs/retro.md"><code class="language-markdown"># Standup retrospective
+
+## What Claude did well
+- (tasks it finished without correction, and why: clear spec? good test?)
+
+## Where I intervened
+| What happened | Cause | Fix for next time |
+|---|---|---|
+| Used toISOString() for "today" | Ignored CLAUDE.md | Lint rule |
+| (...) | Missing context / ignored context / wrong plan / vague prompt | (...) |
+
+## What goes where next time
+- CLAUDE.md (facts Claude could not infer):
+- Skills (procedures I repeated more than twice):
+- Hooks or lint rules (rules that must hold every time):
+- Permission rules (prompts I clicked through repeatedly):
+- Subagents (side work that cluttered the main session):
+
+## Numbers
+- Sessions, PRs, tests written, review findings fixed, usage from /usage</code></pre>
+  <p>The "Cause" column is the useful part. Missing context means a line belongs in CLAUDE.md or the spec. Ignored context means a line already existed, so it needs enforcement instead: a lint rule, a hook or a deny rule (<a href="#m9-1">lesson 9.1</a>). A wrong plan means you approved too quickly. A vague prompt is on you, and <a href="#m3-4">lesson 3.4</a> is the fix. Then make the changes now, while you remember why. Run <code>/doctor prompt-audit</code> over your instruction files afterwards to catch anything stale (<a href="#m5-4">lesson 5.4</a>).</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 278" role="img" aria-labelledby="fig-m14-6-t">
+      <title id="fig-m14-6-t">Retrospective: each intervention has a cause, and the cause decides where the fix goes</title>
+      <defs><marker id="arr-m14-6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <text x="272" y="22" font-size="13" font-weight="600" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Cause</text>
+      <text x="530" y="22" font-size="13" font-weight="600" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Fix for next time</text>
+      <rect x="12" y="104" width="136" height="100" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="80" y="144.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Each logged</text>
+      <text x="80" y="164.0" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">intervention</text>
+      <rect x="196" y="40" width="152" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="272" y="62" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Missing context</text>
+      <rect x="392" y="40" width="276" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="530" y="62" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Add it to CLAUDE.md or the spec</text>
+      <line x1="150" y1="154" x2="194" y2="62" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-6)"/>
+      <line x1="350" y1="62" x2="390" y2="62" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-6)"/>
+      <rect x="196" y="98" width="152" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="272" y="120" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Ignored context</text>
+      <rect x="392" y="98" width="276" height="44" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="530" y="120" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Lint rule, hook or deny rule</text>
+      <line x1="150" y1="154" x2="194" y2="120" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-6)"/>
+      <line x1="350" y1="120" x2="390" y2="120" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-6)"/>
+      <rect x="196" y="156" width="152" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="272" y="178" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Wrong plan</text>
+      <rect x="392" y="156" width="276" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="530" y="178" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Don't approve too quickly</text>
+      <line x1="150" y1="154" x2="194" y2="178" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-6)"/>
+      <line x1="350" y1="178" x2="390" y2="178" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-6)"/>
+      <rect x="196" y="214" width="152" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="272" y="236" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Vague prompt</text>
+      <rect x="392" y="214" width="276" height="44" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="530" y="236" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Sharper prompts (lesson 3.4)</text>
+      <line x1="150" y1="154" x2="194" y2="236" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-6)"/>
+      <line x1="350" y1="236" x2="390" y2="236" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m14-6)"/>
+    </svg>
+    <figcaption>Sort each intervention by its cause. The cause tells you where the fix for next time belongs.</figcaption>
+  </figure>
+
+  <h2>Where to go from here</h2>
+  <ul>
+    <li><b>Bundle your setup.</b> The hook, the reviewer, the interview skill and the permission rules work in any Next.js repo. Package them as a plugin for your team (<a href="#m10-4">lesson 10.4</a>).</li>
+    <li><b>Change a spec, not just add one.</b> Pick a non-goal, such as an edit history, and drive it through OpenSpec as a modification of <code>daily-entries</code> (<a href="#m11-4">lesson 11.4</a>).</li>
+    <li><b>Automate review.</b> Add the PR review workflow to a real repository at work and tune its prompt over a few weeks (<a href="#m12-3">lesson 12.3</a>).</li>
+    <li><b>Repeat the capstone at work.</b> Run the same five milestones on a small, real feature in your own codebase. The second time through, the setup takes minutes.</li>
+    <li><b>Keep the reference close.</b> The <a href="#cheatsheet">cheat sheet</a> collects the commands, paths and frontmatter from the whole course on one page.</li>
+  </ul>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Deploy Standup to a VPS or container behind your VPN, using <code>prisma migrate deploy</code>, and post one real entry.</li>
+    <li>Archive both OpenSpec changes and confirm <code>openspec/specs/</code> now holds the capability specs.</li>
+    <li>Generate release notes with <code>claude -p</code> and edit them by hand.</li>
+    <li>Fill in the retrospective, then make at least three of the changes it calls for: one CLAUDE.md edit, one new or improved skill, and one hook, lint rule or permission rule.</li>
+  </ol><p>What to notice: how many of your interventions trace back to a missing or ignored line of context, rather than to the model being unable to do the work. That ratio tells you where your next hour of setup is best spent.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>SQLite needs a host with a persistent disk; serverless platforms need a hosted database instead.</li>
+    <li>Production uses <code>prisma migrate deploy</code>, and you run deploys yourself.</li>
+    <li>Archiving merges spec deltas into <code>openspec/specs/</code>, so the specs describe the shipped app.</li>
+    <li>The retrospective classifies each intervention by cause and turns it into a CLAUDE.md line, a skill, a hook or a rule.</li>
+  </ul>
+  <details class="quiz"><summary>Why is a serverless platform a poor fit for Standup as written?</summary><p>Standup keeps its data in a SQLite file on local disk. Serverless functions do not keep writes to their file system between invocations and deploys, so entries would vanish. On such a platform you would switch Prisma to a hosted database first.</p></details>
+  <details class="quiz"><summary>In the retrospective, why does it matter whether an intervention was caused by missing context or by ignored context?</summary><p>They have different fixes. Missing context is solved by writing it down, in CLAUDE.md or the spec. Ignored context means writing it down already failed, so adding more words will not help; the rule needs enforcement through a lint rule, a hook or a permission rule that runs every time.</p></details>
+  </div>
+</section>

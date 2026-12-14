@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code field course</title>
+<meta name="claude:search" content="A free, self-paced text course on building production software with Claude Code, from installing it to running parallel agents. Fourteen modules and over sixty lessons with examples, hands-on exercises, quizzes and a capstone project, a video library of hand-picked talks, and progress saved in your browser. Opens in light mode with a dark mode switch. Like an online course or bootcamp syllabus with a lesson reader and sidebar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.getItem("ccfc-mode")==="dark")document.documentElement.dataset.mode="dark"}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <button id="menu" aria-label="Show lessons" aria-controls="side">Lessons</button>
+  <a class="brand" href="#"><span class="mark">&gt;_</span><span>Claude Code field course</span></a>
+  <span class="grow"></span>
+  <div class="prog"><span class="bar"><i id="pbar"></i></span><span id="ptxt">0 of 0 done</span></div>
+  <button id="mode" type="button" aria-pressed="false">Dark mode</button>
+</header>
+
+<main id="home">
+  <section class="hero band">
+    <div class="wrap">
+      <div>
+        <h1>Build production software with Claude Code</h1>
+        <p class="sub">A complete, self-paced course for working engineers. You start with installing the tool and finish by running several agents in parallel on a real project, with a hands-on exercise in every lesson.</p>
+        <div class="cta">
+          <a class="btn" id="go" href="#m1-1">Start the course</a>
+          <a class="btn ghost" href="#syllabus">Syllabus</a>
+          <a class="btn ghost" href="#videos">Video library</a>
+          <a class="btn ghost" href="#cheatsheet">Cheat sheet</a>
+        </div>
+        <div class="facts" id="facts"></div>
+      </div>
+      <div class="term" aria-label="Example Claude Code session">
+        <div class="chrome"><i></i><i></i><i></i><span>~/projects/standup · claude</span></div>
+<div class="body"><span class="u">Add CSV export to the standups page. Plan first.</span>
+<span class="d">● Reading app/standups/page.tsx, lib/db.ts, tests/…</span>
+<span class="t">● Plan</span>
+  1. Add GET /api/standups/export returning text/csv
+  2. Escape commas and quotes in notes
+  3. Add an "Export CSV" button to the page header
+  4. Test: route returns header row + 3 records
+<span class="d">  Approve plan? </span><span class="g">yes</span>
+<span class="t">● Update</span> app/api/standups/export/route.ts <span class="g">+38</span>
+<span class="t">● Update</span> app/standups/page.tsx <span class="g">+9</span> <span class="r">-1</span>
+<span class="t">● Bash</span> npm test -- export
+  <span class="r">✗ escapes quotes in notes</span>
+<span class="d">● Fixing: wrap fields containing " in quotes, double inner "</span>
+<span class="t">● Bash</span> npm test -- export
+  <span class="g">✓ 4 passed</span>
+<span class="y">● Done.</span> 2 files changed. Ready for your review.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how band">
+    <div class="wrap">
+      <h2>How this course works</h2>
+      <div class="cols">
+        <div><h3>Read, then do</h3><p>Every lesson ends with a short exercise to run on your own code. Doing the exercises is where you actually learn.</p></div>
+        <div><h3>Bring a real codebase</h3><p>Practise on a project you know well, in any language. Lesson 1.4 shows how to set up a safe practice branch.</p></div>
+        <div><h3>Your progress stays here</h3><p>Mark lessons complete as you go. Progress is saved in this browser only, so it won't follow you to another device.</p></div>
+        <div><h3>Facts checked against the docs</h3><p>Commands and settings were checked against Claude Code's official documentation in December 2026. Claude Code changes quickly, so check <a href="https://code.claude.com/docs/en/overview">the docs</a> if something looks different.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="watch band" id="watch" hidden>
+    <div class="wrap">
+      <div class="whead"><div><h2>Watch alongside the lessons</h2><p>Every module comes with hand-picked talks and walkthroughs, checked when they were added. They open on YouTube or the course site.</p></div><a class="btn" href="#videos">Open the video library</a></div>
+      <div class="vgrid" id="watchlist"></div>
+    </div>
+  </section>
+
+  <section class="syl band" id="syllabus">
+    <div class="wrap">
+      <h2>Syllabus</h2>
+      <p class="intro">Fourteen modules, from first principles to a full capstone project. Each module builds on the one before it, but you can jump to any lesson.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+  <footer><div class="wrap">An independent study course. Not affiliated with or endorsed by Anthropic. Claude and Claude Code are Anthropic's trademarks.</div></footer>
+</main>
+
+<div class="lay" id="reader" hidden>
+  <nav class="side" id="side" aria-label="Lessons"></nav>
+  <article id="art"></article>
+  <aside class="rail" id="rail" hidden></aside>
+</div>
+
+<script src="course.js"></script>
+<script src="videos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

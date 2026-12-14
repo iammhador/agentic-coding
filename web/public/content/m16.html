@@ -1,0 +1,544 @@
+<section id="m16-1">
+  <p class="lead">Claude Code isn't only a terminal program. The same engine runs in VS Code, JetBrains IDEs, the Claude desktop app and cloud sessions you start from a browser. Once you know what carries over between them, you can pick the right one for each task without setting anything up twice.</p>
+
+  <h2>One engine, several front ends</h2>
+  <p>The docs describe every surface as the same underlying engine, tuned for a different way of working. The agent loop, the tools and the models are the same everywhere. What changes is the interface around them, a few surface-specific features, and where the work actually runs.</p>
+  <table>
+    <thead><tr><th>Surface</th><th>What it is</th><th>Best for</th></tr></thead>
+    <tbody>
+      <tr><td>Terminal (CLI)</td><td><code>claude</code> in any shell</td><td>The full feature set, scripting with <code>claude -p</code>, the Agent SDK, third-party providers</td></tr>
+      <tr><td>VS Code extension</td><td>A chat panel beside your files; also installs in Cursor and other VS Code-based editors</td><td>Working in the editor with inline diffs</td></tr>
+      <tr><td>JetBrains plugin</td><td>Runs the CLI in the IDE's terminal and connects it to the IDE</td><td>IntelliJ IDEA, PyCharm, WebStorm, PhpStorm, GoLand, Android Studio</td></tr>
+      <tr><td>Desktop app</td><td>The <b>Code</b> tab in the Claude desktop app</td><td>Parallel sessions, visual diff review, app preview</td></tr>
+      <tr><td>Cloud sessions</td><td>Sessions on Anthropic-managed VMs, started from claude.ai/code, the desktop app, the mobile app or <code>claude --cloud</code></td><td>Long tasks that should keep going after you close the laptop</td></tr>
+    </tbody>
+  </table>
+  <p>You can mix them on the same project. Many people keep the terminal as home base, open the IDE integration when they want diffs next to the code, and send long investigations to the cloud.</p>
+
+  <h2>In the editor: VS Code and JetBrains are built differently</h2>
+  <p>The two IDE integrations look similar but are put together in opposite ways, and that explains most setup problems.</p>
+  <h3>VS Code bundles its own copy</h3>
+  <p>Install the extension by searching for "Claude Code" in the Extensions view (the publisher is Anthropic), or from Open VSX for other editors built on VS Code. It needs VS Code 1.94.0 or later and a paid Claude plan or a Claude Console account. Click the Claude icon at the top right of an open file to open the chat panel and sign in.</p>
+  <p>The extension ships its own copy of Claude Code for the chat panel and does <em>not</em> put <code>claude</code> on your PATH. Install the CLI separately (<a href="#m2-1">lesson 2.1</a>) if you want both. They share conversation history and settings, so you can start a conversation in the panel and continue it with <code>claude --resume</code> in the same folder. A few commands, and the <code>!</code> shell prefix, exist only in the CLI. As in the terminal, panel conversations start in auto mode (<a href="#m2-4">lesson 2.4</a>).</p>
+  <p>If you prefer the CLI, run <code>claude</code> in VS Code's integrated terminal and it connects to the extension automatically: diffs open in the editor and Claude can read the errors and warnings in the Problems panel. From an external terminal, run <code>/ide</code> and pick VS Code.</p>
+  <h3>JetBrains runs the CLI you installed</h3>
+  <p>The JetBrains plugin ("Claude Code [Beta]" on the JetBrains Marketplace) doesn't bundle the CLI. It runs the <code>claude</code> command in the IDE's integrated terminal, so install the CLI first. If <code>claude</code> isn't on the IDE's PATH, the plugin shows a "Cannot launch Claude Code" notification and you set the full path under <b>Settings → Tools → Claude Code [Beta]</b>.</p>
+  <p>Once connected, <code>Cmd+Esc</code> (macOS) or <code>Ctrl+Esc</code> (Windows and Linux) opens Claude Code, changes open in the IDE's diff viewer (switch with <b>Diff tool</b> in <code>/config</code>), and <code>Cmd+Option+K</code> or <code>Alt+Ctrl+K</code> inserts a file reference such as <code>@src/auth.ts#L1-99</code>. With JetBrains Remote Development, install the plugin on the remote host, not your local client.</p>
+  <p>Both integrations send your current selection and the active file's path with each prompt. A <code>Read</code> deny rule for a path, such as <code>.env</code>, keeps that file's selected text out of the conversation too (<a href="#m6-2">lesson 6.2</a>).</p>
+  <div class="note"><p>The JetBrains docs warn that in <code>acceptEdits</code> or auto mode Claude can edit IDE configuration files that the IDE may run automatically, which could sidestep the prompts you get for Bash. They suggest Manual mode for edits in JetBrains and extra care about which files Claude can change.</p></div>
+
+  <h2>The desktop app: parallel sessions you can see</h2>
+  <p>In the Claude desktop app (macOS, Windows, and a Linux beta for Ubuntu and Debian), Claude Code is the <b>Code</b> tab. It needs a Pro, Max, Ultra, Team or Enterprise plan and includes Claude Code itself, so you don't need Node.js or the CLI. Each conversation is a session in the sidebar, and you can run several side by side. Turn on <b>Worktree</b> before starting a session to give it its own git worktree (<a href="#m13-2">lesson 13.2</a>).</p>
+  <p>Its strengths are visual: a diff view where you can comment on specific lines and have Claude revise, a browser pane that previews your running app, and panes for the terminal and files that you arrange yourself. An environment selector under the prompt box picks where a session runs: <b>Local</b>, <b>Cloud</b>, <b>SSH</b> to a remote machine, or <b>WSL</b> on Windows.</p>
+  <p>Moving between surfaces is cheap. Run <code>/desktop</code> in a terminal session to save it, open it in the app and exit the CLI, or type <code>/resume</code> in the app to pick up a session you started in the terminal. <code>/desktop</code> needs a Claude subscription; it isn't available with API key sign-in or on cloud providers. The app is interactive only: there's no equivalent of <code>--print</code>. It also runs its own copy of Claude Code with its own version number, so updating the CLI doesn't update the app.</p>
+
+  <h2>Cloud sessions keep working after you close the lid</h2>
+  <p><a href="#m13-3">Lesson 13.3</a> used cloud sessions for parallel work. At work, three facts matter most. They run on Anthropic-managed VMs and count toward your plan's usage limits, with no separate charge for the VM. They need a claude.ai plan (Pro, Max, Ultra, Team, or an Enterprise seat that includes Claude Code), so they aren't available through API keys or Amazon Bedrock, Google Cloud's Agent Platform or Microsoft Foundry. And repository cloning and pull requests need GitHub.</p>
+  <pre data-label="Hand work to the cloud and take it back"><code class="language-bash">git push                                   # the VM clones your branch from GitHub
+claude --cloud "Execute the migration plan in docs/migration-plan.md"
+claude --teleport                          # later: pick the session and continue it here</code></pre>
+  <p>From the CLI the handoff is one-way: <code>--cloud</code> starts a <em>new</em> cloud session and <code>--teleport</code> pulls one back, but you can't push a running terminal session up. The desktop app has <b>Continue in cloud</b> in the session menu for that.</p>
+
+  <h2>What carries over, and what doesn't</h2>
+  <p>On your own computer, the terminal, the IDE integrations and the desktop app's local sessions read the same files: your project and user <code>CLAUDE.md</code>, <code>~/.claude/settings.json</code> and the project settings files, skills and hooks, and MCP servers from <code>~/.claude.json</code> and <code>.mcp.json</code>. Set something up once and every local surface sees it.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 300" role="img" aria-labelledby="fig-m16-1-t">
+      <title id="fig-m16-1-t">Local surfaces share the configuration on your machine; a cloud session only sees what is committed to the repo</title>
+      <defs><marker id="arr-m16-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="12" y="12" width="404" height="276" rx="10" fill="var(--il-bg)"/>
+      <rect x="464" y="12" width="204" height="276" rx="10" fill="var(--il-bg)"/>
+      <text x="214" y="30" font-size="13" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Your machine</text>
+      <text x="566" y="30" font-size="13" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Anthropic cloud</text>
+      <rect x="28" y="48" width="80" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="68" y="68" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Terminal</text>
+      <rect x="124" y="48" width="80" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="164" y="68" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">VS Code</text>
+      <rect x="220" y="48" width="80" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="260" y="68" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">JetBrains</text>
+      <rect x="316" y="48" width="80" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="356" y="68" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Desktop</text>
+      <line x1="68" y1="88" x2="68" y2="144" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-1)"/>
+      <line x1="164" y1="88" x2="164" y2="144" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-1)"/>
+      <line x1="260" y1="88" x2="260" y2="144" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-1)"/>
+      <line x1="356" y1="88" x2="356" y2="144" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-1)"/>
+      <rect x="28" y="148" width="368" height="120" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="212" y="172" font-size="14" font-weight="600" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Shared configuration</text>
+      <text x="212" y="200" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">~/.claude: settings, CLAUDE.md, skills</text>
+      <text x="212" y="222" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">~/.claude.json: MCP servers</text>
+      <text x="212" y="244" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Repo: CLAUDE.md, .claude/, .mcp.json</text>
+      <rect x="480" y="48" width="172" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="566" y="68" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Cloud session</text>
+      <rect x="480" y="160" width="172" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="566" y="181" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">GitHub repo</text>
+      <text x="566" y="202" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">committed files only</text>
+      <line x1="566" y1="160" x2="566" y2="92" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-1)"/>
+      <text x="578" y="126" font-size="12" fill="var(--il-muted)" dominant-baseline="middle">fresh clone</text>
+      <line x1="398" y1="190" x2="476" y2="190" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-1)"/>
+      <text x="440" y="176" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">push</text>
+      <text x="566" y="252" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">~/.claude never reaches it</text>
+    </svg>
+    <figcaption>Every local surface reads the same files on your machine; a cloud session only gets what you committed and pushed.</figcaption>
+  </figure>
+  <p>A cloud session starts from a fresh clone, so it only sees the repository. It does get the repo's <code>CLAUDE.md</code>, <code>.claude/rules/</code>, skills, agents and commands, the repo's <code>.mcp.json</code>, and the hooks plus <code>deny</code> and <code>ask</code> rules from <code>.claude/settings.json</code> in a single-repository session. Your organization's server-managed settings reach it as well. It does <em>not</em> get your <code>~/.claude/CLAUDE.md</code>, your user skills and agents, plugins enabled only in your user settings, MCP servers added at local or user scope, or the repo's <code>allow</code> rules, which need workspace trust that a cloud session starts without. The practical rule: if the team needs something on every surface, commit it.</p>
+  <h3>Choosing a surface</h3>
+  <table>
+    <thead><tr><th>Situation</th><th>Reach for</th></tr></thead>
+    <tbody>
+      <tr><td>A quick fix while you're reading the code</td><td>The IDE integration you already use</td></tr>
+      <tr><td>A script, a git hook or a CI job</td><td>The terminal: <code>claude -p</code> (<a href="#m12-1">lesson 12.1</a>)</td></tr>
+      <tr><td>Three tasks at once with visual diff review</td><td>The desktop app with worktree sessions</td></tr>
+      <tr><td>A long investigation you want running overnight</td><td>A cloud session</td></tr>
+      <tr><td>Your company provides Claude through Bedrock, Agent Platform or Foundry</td><td>The terminal, VS Code or JetBrains. The desktop app needs a separate setup there, and cloud sessions aren't available</td></tr>
+    </tbody>
+  </table>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Install the integration for the editor you use every day: the VS Code extension, or the CLI plus the JetBrains plugin.</li>
+    <li>Open your practice repo, select a function, and ask: <code>explain what the selected code does and list its callers</code>. Check that Claude used your selection.</li>
+    <li>Run <code>/status</code> in the IDE session and in a terminal session in the same folder. Compare the setting sources.</li>
+    <li>In VS Code, quit the panel conversation and run <code>claude --resume</code> in the terminal to continue it. In JetBrains, start <code>claude</code> in an external terminal and connect with <code>/ide</code>.</li>
+    <li>List the personal configuration you rely on (user skills, user MCP servers, <code>~/.claude/CLAUDE.md</code>) and mark which of it a cloud session would not see.</li>
+  </ol><p>What to notice: the conversation, settings and permission rules followed you between surfaces because they live in files on your machine, and anything in that list you marked is a candidate to commit to the repo.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>The terminal, IDE integrations, desktop app and cloud sessions run the same engine; scripting and the Agent SDK are terminal-only.</li>
+    <li>The VS Code extension bundles its own Claude Code and doesn't install <code>claude</code>; the JetBrains plugin needs the CLI installed.</li>
+    <li>The desktop app adds parallel sessions, worktrees and visual diff review; <code>/desktop</code> moves a terminal session into it.</li>
+    <li>Cloud sessions need a claude.ai plan and GitHub, count toward plan limits, and see only the committed repo plus server-managed settings.</li>
+    <li>Local surfaces share <code>~/.claude</code>, <code>~/.claude.json</code> and repo files; commit what the team needs everywhere.</li>
+  </ul>
+  <details class="quiz"><summary>You wrote a skill in <code>~/.claude/skills/</code>. It works in the terminal and the desktop app, but a cloud session says it doesn't exist. Why, and what's the fix?</summary><p>A cloud session starts from a fresh clone of the repository and never sees files under <code>~/.claude</code>. Commit the skill to the repo's <code>.claude/skills/</code> folder (the docs also say cloud sessions load skills you enable on claude.ai). Local surfaces all read <code>~/.claude</code>, which is why it worked there.</p></details>
+  <details class="quiz"><summary>A colleague installed the JetBrains plugin and clicking the Claude button shows "Cannot launch Claude Code". What's the likely cause?</summary><p>The plugin doesn't bundle Claude Code. It runs the <code>claude</code> command in the IDE's terminal, so the CLI has to be installed and on the PATH the IDE sees. Install it, check with <code>claude --version</code>, or set the full path in the plugin's <b>Claude command</b> setting.</p></details>
+  </div>
+</section>
+
+<section id="m16-2">
+  <p class="lead">Whether you pay through a subscription or per token, Claude Code's usage is driven by how much context each request carries. Once you can see that, you can check where your usage goes and change the few habits that account for most of it.</p>
+
+  <h2>Two ways usage is counted</h2>
+  <p>The docs put it plainly: Claude Code charges by API token consumption. How that reaches you depends on how you sign in (<a href="#m2-1">lesson 2.1</a>):</p>
+  <ul>
+    <li><b>Pro, Max and Ultra.</b> Usage is included in the plan, up to its usage limits. When you hit one you see a message such as "You've hit your session limit" or "You've hit your weekly limit", with the reset time. <b>Usage credits</b> let you keep working past the limit; manage them with <code>/usage-credits</code>. On subscription plans, fast mode is billed to usage credits rather than plan limits (<a href="#m2-6">lesson 2.6</a>).</li>
+    <li><b>Team and Enterprise.</b> Each member's Claude Code usage draws from a per-seat allowance that resets on a rolling five-hour window and a weekly window. The allowance is shared with Claude chat and Cowork, and its size depends on the seat tier. Admins can turn on usage credits and set spend limits for the organization, groups or individual members.</li>
+    <li><b>Claude Console (API) and cloud providers.</b> Every token is billed to your organization. On the Console, the first sign-in creates a workspace named "Claude Code" that holds this usage. On Bedrock, Agent Platform and Foundry, spend shows up in your cloud bill.</li>
+  </ul>
+  <p>Two details trip people up. A session or weekly limit is shared across models, so switching with <code>/model</code> doesn't get you back to work; only a model-specific limit message ("You've hit your Opus limit") does. And cloud sessions draw on the same plan limits as everything else, so running several in parallel uses them up proportionately faster.</p>
+
+  <h2>Every request carries the whole conversation</h2>
+  <p>This is the fact that explains most surprises. Claude Code sends your full conversation with every request, and each time Claude uses tools it sends another request carrying those results. Prompt caching means the history is re-read at the cheaper cached rate, but it is still read. A one-line question in a session that has been open all day draws usage for the whole conversation.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 280" role="img" aria-labelledby="fig-m16-2-t">
+      <title id="fig-m16-2-t">Request size grows with every turn because the conversation history is resent, and drops back after /clear</title>
+      <rect x="70" y="24" width="14" height="14" rx="3" fill="var(--il-bg)" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <text x="92" y="31" font-size="13" fill="var(--il-ink)" dominant-baseline="middle">Startup context</text>
+      <rect x="260" y="24" width="14" height="14" rx="3" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="282" y="31" font-size="13" fill="var(--il-ink)" dominant-baseline="middle">Conversation so far</text>
+      <rect x="470" y="24" width="14" height="14" rx="3" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="492" y="31" font-size="13" fill="var(--il-ink)" dominant-baseline="middle">New message</text>
+      <line x1="50" y1="236" x2="630" y2="236" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <rect x="70" y="192" width="100" height="44" rx="4" fill="var(--il-bg)" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <rect x="70" y="174" width="100" height="18" rx="4" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <rect x="210" y="192" width="100" height="44" rx="4" fill="var(--il-bg)" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <rect x="210" y="152" width="100" height="40" rx="4" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <rect x="210" y="134" width="100" height="18" rx="4" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <rect x="350" y="192" width="100" height="44" rx="4" fill="var(--il-bg)" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <rect x="350" y="82" width="100" height="110" rx="4" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <rect x="350" y="64" width="100" height="18" rx="4" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <line x1="480" y1="64" x2="480" y2="236" stroke="var(--il-muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <rect x="510" y="192" width="100" height="44" rx="4" fill="var(--il-bg)" stroke="var(--il-muted)" stroke-width="1.5"/>
+      <rect x="510" y="174" width="100" height="18" rx="4" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="120" y="256" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Turn 1</text>
+      <text x="260" y="256" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Turn 5</text>
+      <text x="400" y="256" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Turn 20</text>
+      <text x="560" y="256" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">After /clear</text>
+    </svg>
+    <figcaption>Each request resends the startup context and the whole conversation so far; /clear starts the next task from the small bar again.</figcaption>
+  </figure>
+  <p>The same page lists the other ways a long session climbs. Your first message after a break longer than the cache lifetime misses the cache and reprocesses everything. A <code>/loop</code> or other session-scoped scheduled task fires on its interval and sends the full context each time. Every subagent sends its own requests on top of yours. And <code>/compact</code> reads the whole conversation to summarize it, so compacting a large context is itself a large request. <code>/clear</code> costs nothing.</p>
+
+  <h2>Check before you guess: /usage</h2>
+  <p><code>/usage</code> (aliases <code>/cost</code> and <code>/stats</code>) works in the terminal and the VS Code panel. What it shows depends on how you signed in:</p>
+  <ul>
+    <li><b>On a subscription</b>, you get bars for your plan limits plus a breakdown of what counts against them. The <b>attribution</b> part splits recent usage across skills, subagents, plugins and individual MCP servers. The <b>recommendations</b> part lists changes for behaviors behind at least 10% of your recent usage, such as <code>25%  Trim ~/code/api/CLAUDE.md · 49k tokens per request</code>. Press <code>d</code> or <code>w</code> to switch between the last 24 hours and the last 7 days, and <code>f</code> to have Claude Code act on the recommendations it can. The figures come from session history on this machine only.</li>
+    <li><b>On an API key or a cloud provider</b>, the Session block shows this session's token counts and an estimated cost at list price. The totals reset when <code>/clear</code> starts a new session. A <code>Prompt cache (main)</code> line shows how much input came from cache and how many misses you had.</li>
+  </ul>
+  <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/api · claude</span></div><div class="body"><span class="u">/usage</span>
+<span class="d">Session</span>
+Estimated cost:        $0.55
+Total duration (API):  6m 20s
+Total duration (wall): 6h 33m 10s
+Usage by model:
+   claude-sonnet-4-6:  1.2k input, 5.3k output, 940.0k cache read, 50.0k cache write ($0.55)</div></div>
+  <p>Notice the shape of that example from the docs: almost all the input is cache reads. That's the resent conversation. For the live picture of what is in the window right now, use <code>/context</code> (<a href="#m3-3">lesson 3.3</a>). For a report on how you work rather than how many tokens you used, <code>/insights</code> writes an HTML report from your recent sessions; that analysis also uses tokens.</p>
+
+  <h2>Habits that cut token use</h2>
+  <p>None of these are new to the course. What's new is seeing them as a cost list:</p>
+  <ul>
+    <li><b>Clear between unrelated tasks.</b> <code>/clear auth-refactor</code> names the session you leave so <code>/resume</code> can find it. Stale context costs you on every later message.</li>
+    <li><b>Compact with a focus when you need continuity.</b> <code>/compact keep the plan and the failing test</code> tells the summary what to preserve. Do it at a natural break, not every few turns.</li>
+    <li><b>Match the model and effort to the job.</b> The costs page suggests Opus for most complex, multi-step work and Sonnet, which costs less, for lighter, well-scoped tasks. Thinking tokens are billed as output, so <code>/effort low</code> for mechanical edits saves real money (<a href="#m2-6">lesson 2.6</a>).</li>
+    <li><b>Send verbose work to subagents.</b> Test runs, log digging and doc fetching stay in the subagent's context and only a summary comes back. The subagent's requests still count, so give simple ones <code>model: haiku</code> (<a href="#m7-2">lesson 7.2</a>).</li>
+    <li><b>Keep CLAUDE.md lean.</b> It loads into every session. Move workflow-specific instructions, like how to run a migration, into skills that load only when used, and aim for under 200 lines (<a href="#m5-3">lesson 5.3</a>).</li>
+    <li><b>Mind MCP servers.</b> Tool definitions are deferred by default, so only tool names and server instructions sit in context until Claude uses a tool, but their results can be large. Prefer CLIs like <code>gh</code> where they exist and disable servers you aren't using in <code>/mcp</code> (<a href="#m10-2">lesson 10.2</a>).</li>
+    <li><b>Filter output before Claude reads it.</b> A hook or a narrower command that returns the last 100 lines of a test run beats a 10,000-line log in context.</li>
+    <li><b>Be specific and stop early.</b> "Improve this codebase" triggers broad scanning. Plan mode for big changes and <code>Esc</code> the moment it heads the wrong way prevent paying for work you throw away.</li>
+  </ul>
+
+  <h2>Budgeting for a team</h2>
+  <p>Start with a small pilot group and use the tracking tools to set a baseline before a wider rollout; that is the docs' own advice. The costs page cites enterprise averages of around $13 per developer per active day and $150 to $250 per developer per month, with 90% of users below $30 per active day. Treat those as a sanity check, not a forecast, because costs vary widely with model choice, codebase size and automation.</p>
+  <table>
+    <thead><tr><th>Setup</th><th>See spend</th><th>Cap spend</th></tr></thead>
+    <tbody>
+      <tr><td>Team or Enterprise</td><td>Spend report in organization analytics</td><td>Seat allowance by default; spend limits on usage credits in admin settings</td></tr>
+      <tr><td>Claude Console</td><td>The Console's Cost page and Claude Code dashboard</td><td>Workspace spend limits and a rate limit on the "Claude Code" workspace</td></tr>
+      <tr><td>Bedrock, Agent Platform, Foundry</td><td>Your cloud billing console</td><td>Your cloud's budget controls or a gateway</td></tr>
+    </tbody>
+  </table>
+  <p>OpenTelemetry export works on every setup if you want per-user token and cost metrics in your own monitoring. If your organization pays contracted rates, an admin can set the <code>modelPricing</code> managed setting so the figures in <code>/usage</code> match your contract; it changes what is reported, not what is charged. For scripted runs, cap each run with <code>--max-turns</code> and <code>--max-budget-usd</code> (<a href="#m12-1">lesson 12.1</a>).</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In a session you've been using for a while, run <code>/usage</code>. On a subscription, toggle between <code>d</code> and <code>w</code> and read the attribution and recommendations. On an API key, note the estimated cost and the cache line.</li>
+    <li>Run <code>/context</code> and find the largest category.</li>
+    <li>Apply one recommendation, or the habit that matches your largest category: trim CLAUDE.md, disable an unused MCP server, or lower the effort for a mechanical task.</li>
+    <li>Run <code>/clear</code>, do one small task, and run <code>/usage</code> and <code>/context</code> again.</li>
+  </ol><p>What to notice: how much smaller the fresh session's context is, and that the biggest saving usually comes from what you carry between tasks, not from the task itself.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Claude Code is metered in tokens; subscriptions apply them to plan limits, API and cloud providers bill them directly.</li>
+    <li>Every request resends the conversation, so long uncleared sessions, cache misses, loops and subagents drive usage.</li>
+    <li><code>/usage</code> shows plan bars, attribution and recommendations on a subscription, and an estimated session cost on API sign-in.</li>
+    <li>Clear between tasks, match model and effort, delegate verbose work, keep CLAUDE.md lean and prune MCP servers.</li>
+    <li>Baseline team spend with a pilot, then use the spend report, Console limits or cloud budgets to cap it.</li>
+  </ul>
+  <details class="quiz"><summary>A teammate on Max left one session open all day. After lunch, a one-line question used a surprising share of their limit. What happened?</summary><p>Every request resends the full conversation, so a short question in a long session still carries hours of history. After a break longer than the cache lifetime, that history also missed the cache and was reprocessed. Starting unrelated work with <code>/clear</code> (named, so it can be resumed) avoids both.</p></details>
+  <details class="quiz"><summary>The <code>/usage</code> breakdown attributes 30% of your recent usage to one MCP server. What do you do with that?</summary><p>An MCP server's share counts the requests that consumed one of its tool results, so its output is what's expensive, not its mere presence. Check whether you need it for this work: use a CLI such as <code>gh</code> if one exists, ask for narrower queries, or disable the server in <code>/mcp</code> when you aren't using it.</p></details>
+  </div>
+</section>
+
+<section id="m16-3">
+  <p class="lead">Rolling Claude Code out to a team is mostly about deciding which defaults live where, who owns them, and how you'll know it worked. This lesson turns the pieces from earlier modules into a rollout plan you can run.</p>
+
+  <h2>Start with a pilot, not an announcement</h2>
+  <p>A pilot answers questions you can't answer from a slide: which permission rules your stack needs, what belongs in CLAUDE.md, where people get stuck, and what it costs. The costs page recommends exactly this: start with a small group and establish a baseline before a wider rollout.</p>
+  <ol class="steps">
+    <li><b>Pick people and work</b>Four to eight engineers across your main stacks, including at least one skeptic. Agree on two or three kinds of work to try, such as bug fixes from issues, adding tests and small features.</li>
+    <li><b>Record a baseline first</b>Write down the numbers you already track for those engineers' work before the pilot starts: cycle time from first commit to merge, review turnaround, reverts or escaped defects. Without a before, you can't claim an after.</li>
+    <li><b>Choose how people sign in</b>The org-setup page recommends Claude for Teams or Enterprise by default, the Console for pay-as-you-go API billing, and Bedrock, Agent Platform or Foundry if you want to inherit your cloud's controls. Cloud sessions, Code Review, Remote Control and the Chrome extension need a claude.ai account, so plan for that if you go through a cloud provider.</li>
+    <li><b>Collect friction weekly</b>A short thread or a 15-minute call: what worked, which prompts kept getting repeated, which permission prompts were noise, what went wrong. Each answer becomes a change to the repo setup below.</li>
+  </ol>
+
+  <h2>Put the team's defaults in the repo</h2>
+  <p>Everything a teammate needs on day one should arrive with <code>git clone</code>. You built each piece earlier in the course; at rollout time they become a checklist:</p>
+  <pre data-label="What a pilot repo commits"><code class="language-markdown">CLAUDE.md                 # commands, conventions, gotchas (module 5)
+.claude/settings.json     # permission rules, hooks, plugins (lessons 6.2, 9.4)
+.claude/skills/           # team procedures, e.g. release or migration steps (module 8)
+.claude/agents/           # shared subagents, e.g. a code reviewer (module 7)
+.mcp.json                 # project-scoped MCP servers (lesson 10.2)</code></pre>
+  <p>Remember the trust rules from <a href="#m6-1">lesson 6.1</a>: a project's <code>deny</code> and <code>ask</code> rules apply immediately, but its <code>allow</code> rules and marketplaces wait until each person accepts the workspace trust dialog. And settings the repo can't make less safe, such as starting in <code>bypassPermissions</code>, stay ignored however you commit them.</p>
+  <h3>Ship shared skills, agents and hooks as plugins</h3>
+  <p>When several repos need the same setup, package it as a plugin in a team marketplace (<a href="#m10-4">lesson 10.4</a>). To require it in one repository, declare the marketplace and enable the plugin in that repo's <code>.claude/settings.json</code>:</p>
+  <pre data-label=".claude/settings.json"><code class="language-json">{
+  "extraKnownMarketplaces": {
+    "your-marketplace": {
+      "source": { "source": "github", "repo": "your-org/your-marketplace" }
+    }
+  },
+  "enabledPlugins": {
+    "code-formatter@your-marketplace": true
+  }
+}</code></pre>
+  <p>Enabling a plugin in the repo doesn't install it. After the marketplace registers, each contributor runs <code>claude plugin install code-formatter@your-marketplace --scope project</code> once; until then the <code>/plugin</code> Errors tab reports it isn't installed. Put that command in the onboarding guide. For the whole organization, the same two keys go in managed settings instead, which installs the plugins at each user's next session start.</p>
+
+  <h2>Managed settings enforce what the repo can't</h2>
+  <p>A repo file can be edited by anyone with a checkout. When a rule must hold for everyone, it belongs in managed settings, which sit above every other layer (<a href="#m6-1">lesson 6.1</a>). Lists such as <code>permissions.deny</code> merge with lower layers, so developers can add rules but can't remove yours.</p>
+  <p>There are four delivery mechanisms, checked in this order:</p>
+  <ul>
+    <li><b>Server-managed settings</b> from the claude.ai admin console (Organization settings → Claude Code → Managed settings). They need a Team or Enterprise plan and an Owner role, and Claude Code fetches them at startup and refreshes them hourly. They're the only kind that reaches cloud sessions.</li>
+    <li><b>MDM policies</b>: a <code>com.anthropic.claudecode</code> plist on macOS or the <code>HKLM\SOFTWARE\Policies\ClaudeCode</code> registry key on Windows.</li>
+    <li><b>A managed settings file</b>: <code>/etc/claude-code/managed-settings.json</code> on Linux and WSL, <code>/Library/Application Support/ClaudeCode/managed-settings.json</code> on macOS, <code>C:\Program Files\ClaudeCode\managed-settings.json</code> on Windows.</li>
+    <li><b>The Windows user registry</b> (<code>HKCU</code>), which anyone can write without admin rights, so the docs call it a convenience, not enforcement.</li>
+  </ul>
+  <p>The docs' first example blocks two reads, turns off bypass mode, and makes managed rules the only permission rules that count:</p>
+  <pre data-label="managed-settings.json"><code class="language-json">{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./secrets/**)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "allowManagedPermissionRulesOnly": true
+}</code></pre>
+  <p>Other controls the org-setup page lists include <code>permissions.disableAutoMode</code>, <code>sandbox.enabled</code>, <code>allowedMcpServers</code> and <code>deniedMcpServers</code>, <code>strictKnownMarketplaces</code> for plugin sources, <code>allowManagedHooksOnly</code>, <code>availableModels</code>, <code>maxEffortLevel</code> and <code>minimumVersion</code>. A managed CLAUDE.md at the managed policy path carries organization-wide guidance, but like any CLAUDE.md it is guidance, not enforcement. To confirm a policy landed, have a developer run <code>/status</code>: the <code>Setting sources</code> line shows <code>Enterprise managed settings</code> and the source that won.</p>
+  <div class="warn"><p>Start small. <code>allowManagedPermissionRulesOnly</code> also discards every project and personal allow rule, so turning it on in week one means every developer drowns in prompts. Lock down what must never happen, and let the repos handle convenience.</p></div>
+
+  <h2>Own the shared files and the review policy</h2>
+  <h3>Give CLAUDE.md an owner</h3>
+  <p>A shared CLAUDE.md degrades the way any shared doc does: everyone adds, nobody prunes. Give it an owner per repo, for example with a CODEOWNERS entry for <code>CLAUDE.md</code>, <code>.claude/</code> and <code>.mcp.json</code>. Changes go through pull requests with one line on why. Add a rule when Claude makes the same mistake twice (<a href="#m5-4">lesson 5.4</a>), and prune on a schedule; <code>/doctor prompt-audit</code> audits CLAUDE.md and extension files for you. Review changes to <code>.claude/settings.json</code> and hook scripts like CI configuration, because they run on everyone's machine.</p>
+  <h3>Review AI-written code like any other code</h3>
+  <p>Write the policy down before the first argument about it. A workable starting point:</p>
+  <ul>
+    <li>The person who opens the pull request owns every line in it, whoever typed it.</li>
+    <li>The review bar doesn't change: same tests, same size limits, same reviewers.</li>
+    <li>Claude's own review (<a href="#m12-3">lesson 12.3</a>), or the managed Code Review feature on Team and Enterprise plans, is a first pass, not an approval.</li>
+    <li>A human approves every merge.</li>
+  </ul>
+
+  <h2>Onboard with a guide, and measure honestly</h2>
+  <p><code>/team-onboarding</code> generates a guide from your own Claude Code usage over the past 30 days: the sessions, commands and MCP servers you rely on, as Markdown a teammate can paste as their first message. On Team and Enterprise plans it also returns a share link. Run it as a pilot member, then edit the result into a short page with install steps, the sign-in method your org uses, the plugin install command, your permission policy, and where to ask for help. The docs also include a communications kit and a champion kit for wider launches.</p>
+  <p>For measurement, Team and Enterprise admins get an analytics dashboard with daily active users, sessions, lines of code accepted and suggestion accept rate. With the Claude GitHub app connected, it adds contribution metrics such as merged PRs that contain Claude Code-written lines, which the docs call deliberately conservative. Console organizations have their own dashboard, and OpenTelemetry works everywhere.</p>
+  <p>Those numbers measure activity, not outcomes. More lines accepted can mean more value or more code to maintain. Judge the rollout against the baseline you recorded: cycle time, review turnaround, revert and defect rates, plus a short survey asking whether people would keep the tool. And don't turn the leaderboard into a target; a metric people are ranked on stops telling you anything.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Write a one-page rollout plan for your team: pilot members, two kinds of work, and the two outcome metrics you'll compare against a baseline.</li>
+    <li>In your practice repo, check that <code>CLAUDE.md</code>, <code>.claude/settings.json</code> and any shared skills or agents are committed, and that <code>.claude/settings.local.json</code> is not.</li>
+    <li>Draft a <code>managed-settings.json</code> with only the rules that must never be broken, and decide which delivery mechanism your organization would use.</li>
+    <li>Run <code>/team-onboarding</code> and edit its output into an onboarding page.</li>
+  </ol><p>What to notice: how little needs to be enforced centrally once the repo carries good defaults, and how the onboarding guide shows gaps in what you committed.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Run a small pilot with a recorded baseline before announcing anything.</li>
+    <li>Commit CLAUDE.md, project settings, skills, agents and <code>.mcp.json</code>; share cross-repo setup as plugins from a team marketplace.</li>
+    <li>Use managed settings, delivered from the admin console, MDM or a system file, only for rules that must hold for everyone.</li>
+    <li>Give CLAUDE.md and <code>.claude/</code> an owner, and keep the human review bar for AI-written code.</li>
+    <li>Treat dashboard metrics as activity; judge the rollout on outcomes against your baseline.</li>
+  </ul>
+  <details class="quiz"><summary>Security wants <code>.env</code> reads blocked for every developer, including those who edit their own settings. Where does the rule go?</summary><p>In managed settings, as a <code>permissions.deny</code> rule. Managed settings sit above user, project and local files, and deny lists merge, so nobody can remove the rule from a lower layer. A deny rule in the repo's <code>.claude/settings.json</code> helps, but anyone can change their checkout.</p></details>
+  <details class="quiz"><summary>Three months in, the analytics dashboard shows lines of code accepted have doubled. Is the rollout a success?</summary><p>Not on that evidence. Lines accepted is an activity metric. Compare the outcome measures you baselined before the pilot (cycle time, review turnaround, reverts and defects) and ask the team. If those improved, you have a case; if only line counts moved, you may just have more code.</p></details>
+  </div>
+</section>
+
+<section id="m16-4">
+  <p class="lead">Most Claude Code problems fall into a handful of buckets, and the tool ships commands that tell you which bucket you're in. This lesson gives you a triage order, the usual causes of common failures, where the files live, and a routine for keeping up with a tool that ships changes every week.</p>
+
+  <h2>Start with the built-in diagnostics</h2>
+  <p>Resist the urge to search the web first. Work down this ladder and stop when you find the cause:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 320" role="img" aria-labelledby="fig-m16-4-t">
+      <title id="fig-m16-4-t">A troubleshooting ladder from /doctor to inspection commands, safe mode, a clean config directory and the debug log</title>
+      <defs><marker id="arr-m16-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <rect x="40" y="20" width="240" height="40" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="160" y="40" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">/doctor or claude doctor</text>
+      <text x="310" y="40" font-size="14" fill="var(--il-ink)" dominant-baseline="middle">Is the install and config healthy?</text>
+      <line x1="160" y1="60" x2="160" y2="78" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-4)"/>
+      <rect x="40" y="80" width="240" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="160" y="100" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">/status /context /mcp /hooks</text>
+      <text x="310" y="100" font-size="14" fill="var(--il-ink)" dominant-baseline="middle">Did the file actually load?</text>
+      <line x1="160" y1="120" x2="160" y2="138" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-4)"/>
+      <rect x="40" y="140" width="240" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="160" y="160" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">claude --safe-mode</text>
+      <text x="310" y="160" font-size="14" fill="var(--il-ink)" dominant-baseline="middle">Is a customization the cause?</text>
+      <line x1="160" y1="180" x2="160" y2="198" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-4)"/>
+      <rect x="40" y="200" width="240" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="160" y="220" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Clean CLAUDE_CONFIG_DIR</text>
+      <text x="310" y="220" font-size="14" fill="var(--il-ink)" dominant-baseline="middle">Is it my user or project config?</text>
+      <line x1="160" y1="240" x2="160" y2="258" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-4)"/>
+      <rect x="40" y="260" width="240" height="40" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="160" y="280" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">claude --debug</text>
+      <text x="310" y="280" font-size="14" fill="var(--il-ink)" dominant-baseline="middle">What exactly happened, step by step?</text>
+    </svg>
+    <figcaption>Each step narrows the cause; stop at the first one that explains the problem.</figcaption>
+  </figure>
+  <ul>
+    <li><b><code>/doctor</code></b> inside a session runs a setup checkup covering the installation, settings files, extensions and CLAUDE.md, and proposes fixes that Claude applies after you confirm. If <code>claude</code> won't start at all, run <b><code>claude doctor</code></b> from your shell: it prints read-only diagnostics, invalid settings entries and the result of the last update attempt without starting a session.</li>
+    <li><b>Inspection commands</b> show what actually loaded. <code>/status</code> lists the active setting sources and login method, <code>/context</code> shows whether your CLAUDE.md, rules and skill descriptions are in the window, <code>/mcp</code> shows server status, <code>/hooks</code> lists active hooks, and <code>/permissions</code> shows the rules in effect.</li>
+    <li><b><code>claude --safe-mode</code></b> starts a session with your customizations off: CLAUDE.md, skills, plugins, hooks, MCP servers, custom commands and agents, output styles and more. Authentication, models, built-in tools and permissions work as usual. If the problem disappears, one of those is the cause. Managed policy stays on.</li>
+    <li><b>A clean config directory</b> rules out your user and project configuration entirely: from an empty folder, run <code>CLAUDE_CONFIG_DIR=~/claude-clean/config claude --setting-sources user</code>, then copy files back one at a time until the problem returns.</li>
+    <li><b>The debug log</b> shows each step. Start with <code>claude --debug</code>, filter with <code>claude --debug=mcp</code>, or run <code>/debug [description]</code> mid-session to start logging and have Claude read the log. Logs go to <code>~/.claude/debug/&lt;session-id&gt;.txt</code>.</li>
+  </ul>
+
+  <h2>Common problems and their usual causes</h2>
+  <table>
+    <thead><tr><th>Symptom</th><th>Usual cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Login loops or "Login expired"</td><td>Stale or copied credentials</td><td><code>/logout</code>, quit, start <code>claude</code> and sign in again. Over SSH or WSL, press <code>c</code> to copy the login URL into your local browser</td></tr>
+      <tr><td><code>403</code> after login</td><td>Inactive subscription, a Console account without the Claude Code or Developer role, or a proxy</td><td>Check the subscription or Console role; see the network configuration docs for proxies</td></tr>
+      <tr><td>Usage billed to the API instead of your plan</td><td><code>ANTHROPIC_API_KEY</code> in your environment outranks your subscription login</td><td>Check the login method in <code>/status</code>; unset the variable</td></tr>
+      <tr><td>Claude edits and runs commands without asking</td><td>Interactive sessions start in auto mode</td><td>Pick a mode deliberately (<a href="#m2-4">lesson 2.4</a>)</td></tr>
+      <tr><td>Tool calls denied in <code>claude -p</code></td><td>Runs with no mode start in <code>default</code> and deny anything that would prompt</td><td>Pass <code>--permission-mode</code> and narrow <code>--allowedTools</code> (<a href="#m12-1">lesson 12.1</a>)</td></tr>
+      <tr><td>Project MCP server missing from <code>/mcp</code></td><td>You dismissed its one-time approval, or <code>.mcp.json</code> is inside <code>.claude/</code> or uses a <code>servers</code> key</td><td><code>claude mcp reset-project-choices</code> and restart; keep <code>.mcp.json</code> at the repo root with <code>mcpServers</code></td></tr>
+      <tr><td>MCP server failed or shows zero tools</td><td>A relative path in <code>command</code> or <code>args</code>, or the server isn't returning tools</td><td>Use absolute paths; <b>Reconnect</b> in <code>/mcp</code>; read its stderr with <code>claude --debug=mcp</code></td></tr>
+      <tr><td>Hook never fires</td><td><code>matcher</code> is an array or lowercase (<code>bash</code>), or the hook is in a standalone file</td><td>One string such as <code>"Edit|Write"</code>, under <code>"hooks"</code> in a settings file; confirm with <code>/hooks</code></td></tr>
+      <tr><td>A global setting is ignored</td><td>It was put in <code>~/.claude.json</code>, or a local file overrides it, or the JSON is invalid</td><td><code>permissions</code>, <code>hooks</code> and <code>env</code> go in <code>~/.claude/settings.json</code>; run <code>claude doctor</code></td></tr>
+    </tbody>
+  </table>
+  <p>If you're unsure which applies, the docs' own advice is the same as this lesson's: run <code>/doctor</code>, then <code>/mcp</code>.</p>
+
+  <h2>When the session itself degrades</h2>
+  <p>Some problems aren't configuration at all. A long session starts repeating a mistake you corrected, forgets a constraint, or contradicts a decision from an hour ago. The usual causes are a crowded context, compaction that summarized away a detail, or two instructions that conflict.</p>
+  <ul>
+    <li>After two failed corrections, stop correcting. <code>/clear</code> and write a better first prompt that includes what you learned. The best-practices page gives the same advice.</li>
+    <li>When you need continuity, <code>/compact</code> with a focus such as <code>/compact keep only the plan and the diff</code>, or <code>/rewind</code> to before things went wrong (<a href="#m4-6">lesson 4.6</a>).</li>
+    <li>If you see <code>Autocompact is thrashing</code>, a file or tool output refilled the window right after compaction. Read big files in ranges, move the work to a subagent, or <code>/clear</code>.</li>
+    <li>If a critical memory warning appears (the docs put the threshold at 2.5GB of heap), restart and run <code>claude --continue</code> to resume in a fresh process.</li>
+  </ul>
+  <p>If <code>/context</code> shows your CLAUDE.md loaded and Claude still ignores a rule, the problem is the rule. The debug guide lists vague wording, conflicting files and a file so long that individual rules get less attention. Rewrite it, or if it must never be broken, enforce it with a hook or permission rule instead.</p>
+
+  <h2>Know where things live</h2>
+  <table>
+    <thead><tr><th>Path</th><th>What it holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>~/.claude/settings.json</code></td><td>Your settings for every project</td></tr>
+      <tr><td><code>.claude/settings.json</code>, <code>.claude/settings.local.json</code></td><td>Project settings, shared and personal</td></tr>
+      <tr><td><code>~/.claude.json</code></td><td>Account state, MCP servers at local and user scope, folder trust</td></tr>
+      <tr><td><code>/etc/claude-code/managed-settings.json</code> (Linux, WSL)</td><td>Managed policy file; macOS and Windows use the paths in <a href="#m16-3">lesson 16.3</a></td></tr>
+      <tr><td><code>~/.claude/debug/&lt;session-id&gt;.txt</code></td><td>Debug logs</td></tr>
+      <tr><td><code>~/.claude/projects/&lt;project&gt;/&lt;session-id&gt;.jsonl</code></td><td>Session transcripts, in an internal format that may change</td></tr>
+      <tr><td><code>~/.claude/.credentials.json</code></td><td>Login on Linux and Windows; macOS uses the Keychain</td></tr>
+    </tbody>
+  </table>
+  <p><code>CLAUDE_CONFIG_DIR</code> relocates <code>~/.claude</code>, which is how the clean-config test above works and how people keep separate work and personal accounts.</p>
+
+  <h2>Stay current without getting surprised</h2>
+  <p>Native installs check for updates at startup and while running, install them in the background, and apply them the next time you start. <code>claude update</code> updates now, and <code>claude --version</code> tells you what you have. Homebrew, WinGet, apt, dnf and apk installs don't auto-update by default, so those users fall behind silently. If your team wants fewer surprises, the <code>autoUpdatesChannel</code> setting accepts <code>"stable"</code>, which runs about a week behind <code>"latest"</code>. The desktop app and the VS Code extension carry their own copies of Claude Code, so update them separately.</p>
+  <p>Read the changelog before it reads you. <code>/changelog</code> (alias <code>/release-notes</code>) browses release notes inside Claude Code, and the docs' changelog page is generated from <code>CHANGELOG.md</code> in the <code>anthropics/claude-code</code> GitHub repository. Scan the "Changed" entries for anything your scripts depend on. One example from version 2.1.346: <code>claude -p</code> with text or JSON output now exits with status 1, not 0, when a skill or custom command can't build its prompt. A CI job that relied on the old behavior changes meaning overnight.</p>
+  <p>Then keep your own setup current, because it drifts too. Once a month:</p>
+  <ul class="check">
+    <li>Re-read CLAUDE.md and delete what's stale; run <code>/doctor prompt-audit</code>.</li>
+    <li>Check <code>/usage</code> recommendations for oversized files and unused extensions.</li>
+    <li>Confirm skills still trigger (<code>/skills</code>) and hooks still fire (<code>/hooks</code> plus a test action).</li>
+    <li>Update plugins and remove MCP servers nobody used.</li>
+  </ul>
+  <p>When you find a real bug, <code>/bug</code> or <code>/feedback</code> sends a report after a consent step, and the GitHub repository's issues list is where known problems are tracked.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Run <code>claude doctor</code> in your shell and <code>/doctor</code> inside a session in your practice repo. Note anything either flags.</li>
+    <li>Run <code>/status</code> and read the setting sources and login method.</li>
+    <li>Run <code>/context</code>, exit, start <code>claude --safe-mode</code> in the same folder and run <code>/context</code> again. Compare.</li>
+    <li>Start <code>claude --debug</code>, ask one question, exit, and open the newest file in <code>~/.claude/debug/</code>.</li>
+    <li>Run <code>/changelog</code> and find one recent change that affects how you or your scripts use Claude Code.</li>
+  </ol><p>What to notice: how much of your startup context comes from your own customizations, and that the debug log shows exactly which settings, hooks and servers loaded.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Triage in order: <code>/doctor</code> (or <code>claude doctor</code>), inspection commands, <code>--safe-mode</code>, a clean <code>CLAUDE_CONFIG_DIR</code>, then <code>--debug</code>.</li>
+    <li>Most failures are a misplaced file, a dismissed approval, a wrong matcher or a credential overriding another.</li>
+    <li>Degraded sessions need <code>/clear</code>, a focused <code>/compact</code> or <code>/rewind</code>, not a third correction.</li>
+    <li>Debug logs live in <code>~/.claude/debug/</code>; settings, state and transcripts each have their own file.</li>
+    <li>Update deliberately, read the "Changed" entries in <code>/changelog</code>, and review your own setup monthly.</li>
+  </ul>
+  <details class="quiz"><summary>Your team's <code>.mcp.json</code> server works for everyone except you, and <code>/mcp</code> doesn't list it. What's the most likely cause?</summary><p>You dismissed the one-time approval prompt for project-scoped servers, which leaves the server disabled. Run <code>claude mcp reset-project-choices</code>, restart Claude Code, and approve it. If it then shows as failed, look for relative paths and read its stderr with <code>claude --debug=mcp</code>.</p></details>
+  <details class="quiz"><summary>A problem disappears when you start with <code>claude --safe-mode</code>. What does that tell you, and what do you do next?</summary><p>The cause is one of the customizations safe mode turns off: CLAUDE.md, skills, plugins, hooks, MCP servers, custom agents and similar. Narrow it down with <code>/context</code>, <code>/mcp</code> and <code>/hooks</code> in a normal session, and disable or re-enable items one at a time until the problem returns.</p></details>
+  </div>
+</section>
+
+<section id="m16-5">
+  <p class="lead">When a shell script around <code>claude -p</code> stops being enough, the Agent SDK gives you Claude Code's agent loop as a library in TypeScript or Python. This lesson covers what it is, when it's worth it, the three ideas you need, and a minimal agent taken from the official quickstart.</p>
+
+  <h2>The Agent SDK is Claude Code as a library</h2>
+  <p>The SDK gives you the same tools, agent loop and context management that power Claude Code, programmable from your own code. The packages are <code>@anthropic-ai/claude-agent-sdk</code> for TypeScript and <code>claude-agent-sdk</code> for Python. Under the hood the library runs the Claude Code binary, which both packages bundle, so most installs need nothing else. You get the built-in tools, hooks, subagents, MCP, permissions and sessions, and by default it loads skills, commands and memory from your project's <code>.claude/</code> and from <code>~/.claude/</code>, just like the CLI.</p>
+  <p>The docs place it among four options:</p>
+  <table>
+    <thead><tr><th>You want to</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>Run tasks from a terminal, a script or CI</td><td>The CLI, with <code>claude -p</code></td></tr>
+      <tr><td>Embed Claude Code's agent in your own Python or TypeScript app, in a process you operate</td><td>The Agent SDK</td></tr>
+      <tr><td>Call the Claude API directly and write the tool loop yourself</td><td>The Client SDK</td></tr>
+      <tr><td>Have Anthropic host the agent and its sandbox</td><td>Managed Agents</td></tr>
+    </tbody>
+  </table>
+  <p>Two rules come with it. You authenticate with an API key from the Claude Console or a cloud provider's credentials, because Anthropic doesn't allow third-party developers to offer claude.ai login or plan rate limits in their products unless previously approved. And your product mustn't present itself as Claude Code; the branding guidelines allow names like "Claude Agent" or "YourAgent Powered by Claude".</p>
+
+  <h2>When to reach for it instead of claude -p</h2>
+  <p><code>claude -p</code> (<a href="#m12-1">lesson 12.1</a>) already runs the same agent loop and works from any language as a subprocess with <code>--output-format json</code>. Stay with it for shell scripts, git hooks and CI steps that do one task and exit. Move to the SDK when your agent is part of an application:</p>
+  <ul>
+    <li><b>You need to decide approvals in code.</b> A <code>canUseTool</code> callback can show an approval in your own UI or apply business rules, instead of a fixed allowlist.</li>
+    <li><b>You render progress.</b> The SDK yields typed message objects as Claude works: its text, each tool call, the final result.</li>
+    <li><b>You hold conversations per user.</b> Sessions can be resumed or forked by ID, so a web app can keep one per customer or per ticket.</li>
+    <li><b>You want hooks as functions</b>, structured output validated against a schema, and per-call limits on turns and budget, all in one process.</li>
+  </ul>
+  <p>A good test: if you're parsing <code>stream-json</code> lines in a long-running service, you've outgrown <code>-p</code>.</p>
+
+  <h2>Three ideas: tools, permissions, sessions</h2>
+  <p>Your code calls <code>query()</code> with a prompt and options. The agent loop plans, asks to use tools, and every tool call passes a permission check before it runs. Messages stream back to your code as it goes.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 250" role="img" aria-labelledby="fig-m16-5-t">
+      <title id="fig-m16-5-t">Your app calls query, the agent loop requests tools through a permission check, and messages stream back to your app</title>
+      <defs><marker id="arr-m16-5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <text x="494" y="56" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">hooks, rules, mode, canUseTool</text>
+      <rect x="16" y="90" width="120" height="64" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="76" y="122" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Your app</text>
+      <text x="76" y="176" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">TypeScript / Python</text>
+      <line x1="138" y1="108" x2="252" y2="108" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-5)"/>
+      <text x="196" y="94" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">query()</text>
+      <line x1="254" y1="136" x2="140" y2="136" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-5)"/>
+      <text x="196" y="152" font-size="13" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">messages</text>
+      <rect x="256" y="80" width="150" height="80" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="331" y="110" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Agent loop</text>
+      <text x="331" y="134" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Claude Code binary</text>
+      <line x1="406" y1="120" x2="444" y2="120" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-5)"/>
+      <rect x="446" y="90" width="96" height="60" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="494" y="111" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Permission</text>
+      <text x="494" y="129" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">check</text>
+      <line x1="542" y1="120" x2="580" y2="120" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-5)"/>
+      <rect x="582" y="84" width="86" height="72" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="625" y="104" font-size="14" fill="var(--il-ink)" text-anchor="middle" dominant-baseline="middle">Tools</text>
+      <text x="625" y="124" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Read, Edit</text>
+      <text x="625" y="140" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">Bash, MCP</text>
+      <path d="M625 156V204H331V164" fill="none" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m16-5)"/>
+      <text x="478" y="222" font-size="12" fill="var(--il-muted)" text-anchor="middle" dominant-baseline="middle">tool results</text>
+    </svg>
+    <figcaption>Your code owns the outer loop of prompts and messages; every tool call the agent makes passes the permission check first.</figcaption>
+  </figure>
+  <h3>Tools: what the agent can do</h3>
+  <p>Two options look alike and do different things. <code>tools</code> limits which built-in tools exist for the agent. <code>allowedTools</code> pre-approves tools so they run without asking, but doesn't stop Claude from calling others, subject to the permission mode. <code>disallowedTools</code> denies them. The quickstart's sets are a good guide: <code>Read</code>, <code>Glob</code>, <code>Grep</code> for read-only analysis; add <code>Edit</code> to modify code; add <code>Bash</code> for full automation. MCP servers and your own in-process tools add more.</p>
+  <h3>Permissions: who says yes</h3>
+  <p>Each tool call is checked in a fixed order: hooks, then deny rules, then ask rules, then the permission mode, then allow rules, and finally your <code>canUseTool</code> callback. A deny rule wins even in <code>bypassPermissions</code>. If you don't set <code>permissionMode</code> and nothing else does, the session starts in <code>default</code>, and since there's no human at a prompt, calls that would need approval are denied unless something approves them. Rules from the project's <code>.claude/settings.json</code> apply too, because the project setting source is on by default (<code>settingSources</code> controls this).</p>
+  <h3>Sessions: picking up where you left off</h3>
+  <p>A session is the conversation history the SDK writes to disk: your prompt, every tool call and result, every response. Read <code>session_id</code> from the result message, then pass it as <code>resume</code> to continue with full context, add <code>forkSession</code> to branch into a new session, or set <code>continue: true</code> to pick up the most recent one in the directory. Sessions persist the conversation, not the filesystem: undoing file changes is a job for git or the SDK's file checkpointing.</p>
+  <div class="note"><p>One difference from the CLI: when you don't set <code>systemPrompt</code>, the TypeScript SDK uses a minimal system prompt. Pass <code>{ type: 'preset', preset: 'claude_code' }</code> to get Claude Code's own.</p></div>
+
+  <h2>A minimal agent, straight from the quickstart</h2>
+  <p>The quickstart needs Node.js 18.14+ (or Python 3.10+) and a Console API key. The SDK reads the key from the environment and doesn't load <code>.env</code> files for you.</p>
+  <pre data-label="Set up a TypeScript project"><code class="language-bash">mkdir my-agent &amp;&amp; cd my-agent
+npm init -y
+npm pkg set type=module
+npm install @anthropic-ai/claude-agent-sdk
+npm install --save-dev tsx
+export ANTHROPIC_API_KEY=your-api-key</code></pre>
+  <p>The quickstart then has you create a small <code>utils.py</code> with two crash bugs (division by zero on an empty list, and <code>None</code> passed where a dict is expected) and this agent:</p>
+  <pre data-label="agent.ts (from the official quickstart)"><code class="language-typescript">import { query } from "@anthropic-ai/claude-agent-sdk";
+
+// Agentic loop: streams messages as Claude works
+for await (const message of query({
+  prompt: "Review utils.py for bugs that would cause crashes. Fix any issues you find.",
+  options: {
+    allowedTools: ["Read", "Glob"], // Auto-approve these tools
+    permissionMode: "acceptEdits" // Auto-approve file edits
+  }
+})) {
+  // Print human-readable output
+  if (message.type === "assistant" &amp;&amp; message.message?.content) {
+    for (const block of message.message.content) {
+      if ("text" in block) {
+        console.log(block.text); // Claude's reasoning
+      } else if ("name" in block) {
+        console.log(`Tool: ${block.name}`); // Tool being called
+      }
+    }
+  } else if (message.type === "result") {
+    console.log(`Done: ${message.subtype}`); // Final result
+  }
+}</code></pre>
+  <p>Run it with <code>npx tsx agent.ts</code>. It prints Claude's reasoning and each tool call, edits the file, and ends with <code>Done: success</code>. The three parts are the whole model: <code>query</code> starts the loop and returns an async iterator, <code>prompt</code> is the task, and <code>options</code> sets tools and permissions. The SDK handles tool execution, context management and retries; you consume the stream.</p>
+  <p>To turn it into a read-only reviewer for your own repo, change the options to <code>tools: ["Read", "Glob", "Grep"]</code> so it can't edit at all, add <code>maxTurns</code> and <code>maxBudgetUsd</code> to cap the run, and read <code>session_id</code> and the estimated <code>total_cost_usd</code> from the result message. A single-shot <code>query()</code> throws after yielding an error result, such as hitting the turn limit, so wrap the loop in <code>try</code>/<code>catch</code>. Check the TypeScript or Python reference for the current options before you depend on one.</p>
+  <h3>Before you ship it</h3>
+  <p>An agent in production is a service that runs tools on a machine, so treat it like one. You host it yourself; the docs' hosting and secure-deployment guides cover containers, isolation, credential handling and network controls. Start with the narrowest tool set that does the job, add deny rules for anything destructive, pin the SDK version, and watch the changelogs in the SDK repositories, because the SDK moves as fast as the CLI.</p>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>Follow the setup above in a scratch folder, create the buggy <code>utils.py</code>, run the quickstart agent and read the diff it made.</li>
+    <li>Copy <code>agent.ts</code> to <code>review.ts</code>. Set <code>tools</code> to read-only, add <code>maxTurns: 20</code>, and point the prompt at a folder in your practice repo (set <code>cwd</code> or run it from there). Print the result and <code>session_id</code>.</li>
+    <li>Write a second script that passes that ID as <code>resume</code> and asks a follow-up, such as <code>which of those findings is most likely to cause a production incident?</code></li>
+    <li>Python instead? <code>uv add claude-agent-sdk</code> and port the same steps from the Python tab of the quickstart.</li>
+  </ol><p>What to notice: the follow-up answered without re-reading the files, because the resumed session already had them in context, and the read-only agent couldn't edit even when the prompt invited it to.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>The Agent SDK is Claude Code's loop and tools as a TypeScript or Python library that runs the bundled Claude Code binary.</li>
+    <li>Use <code>claude -p</code> for scripts and CI; use the SDK inside applications that need callbacks, typed messages and per-user sessions.</li>
+    <li><code>tools</code> limits what exists, <code>allowedTools</code> pre-approves, and every call passes hooks, rules, mode and <code>canUseTool</code>.</li>
+    <li>Sessions persist the conversation and resume or fork by <code>session_id</code>; they don't snapshot files.</li>
+    <li>Authenticate with an API key or cloud credentials, and ship your agent with narrow tools and its own branding.</li>
+  </ul>
+  <details class="quiz"><summary>You need a nightly CI job that summarizes failing tests into a pull request comment. Agent SDK or <code>claude -p</code>?</summary><p><code>claude -p</code>. It's a one-shot task in a pipeline that already speaks shell: pipe the test output in, use <code>--output-format json</code> or <code>--json-schema</code>, and post the result. The SDK earns its keep when the agent lives inside an application that needs approval callbacks, live progress or resumable per-user sessions.</p></details>
+  <details class="quiz"><summary>You set <code>allowedTools: ["Read", "Grep"]</code>, expecting a read-only agent, and it edits a file. Why?</summary><p><code>allowedTools</code> only pre-approves those tools; it doesn't remove the others. With a permission mode such as <code>acceptEdits</code>, edits are approved too. To make the agent read-only, limit the built-in set with <code>tools: ["Read", "Glob", "Grep"]</code>, or deny <code>Edit</code> and <code>Write</code> with <code>disallowedTools</code>.</p></details>
+  </div>
+</section>
