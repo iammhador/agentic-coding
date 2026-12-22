@@ -1,0 +1,15 @@
+name: Suggest a video, tool or topic
+description: Something that would make the course better.
+labels: [suggestion]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Your suggestion
+      description: A video, tool, skill, MCP server or topic, and which module it belongs to.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link

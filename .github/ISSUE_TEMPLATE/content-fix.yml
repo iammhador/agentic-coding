@@ -1,0 +1,36 @@
+name: Outdated or wrong content
+description: A fact, command or setting in a lesson no longer matches Claude Code.
+labels: [content]
+body:
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson
+      description: The lesson link or number, for example 3.2 or https://iammhador.github.io/agentic-coding/#m3-2
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What the lesson says
+      description: Quote the sentence or paste the command.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link to the official docs or changelog entry that shows the correct behaviour.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Claude Code version
+      description: Output of `claude --version`, if you checked it yourself.

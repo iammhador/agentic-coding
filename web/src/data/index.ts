@@ -49,6 +49,13 @@ const V = videosJson as Record<string, Video[]>
 export const videosFor = (id: string): Video[] => V[id] ?? []
 export const courses: Video[] = V.courses ?? []
 export const videoCount = modules.reduce((a, m) => a + videosFor(m.id).length, 0)
+export const allVideos: (Video & { moduleId: string })[] = modules.flatMap((m) => videosFor(m.id).map((v) => ({ ...v, moduleId: m.id })))
+/** "1 h 16 min" or "40 min" to minutes; unknown lengths count as 0. */
+export const lengthMinutes = (len?: string) => {
+  const h = len?.match(/(\d+)\s*h/)?.[1], m = len?.match(/(\d+)\s*min/)?.[1]
+  return (h ? +h * 60 : 0) + (m ? +m : 0)
+}
+export const videoMinutes = allVideos.reduce((a, v) => a + lengthMinutes(v.length), 0)
 
 const E = extrasJson as Record<string, Extra>
 export const extraFor = (id: string): Extra | undefined => E[id]

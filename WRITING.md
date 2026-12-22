@@ -1,4 +1,4 @@
-# Writing guide: Claude Code field course
+# Writing guide: Agentic Coding with Claude Code
 
 You are writing lessons for a self-paced, text-based course that teaches working software engineers to build production software with Claude Code, from beginner to advanced. The course is original. Do not mention, quote or imitate any other course.
 

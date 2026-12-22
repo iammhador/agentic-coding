@@ -5,22 +5,37 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Illustration, Ring, VideoCard, fade } from "@/components/course/bits"
+import { Illustration, VideoCard, fade } from "@/components/course/bits"
 import { modules, courses, videosFor, videoCount, glossary, moduleById, lessons, lessonById, extraFor, totalMinutes, fmtHours, CHECKED, isNew } from "@/data"
 import { useDone, useQuizScores, useBookmarks, useNotes } from "@/lib/store"
 import { ScrollRow } from "@/components/course/ScrollRow"
+import { VideoHeadPanel, GlossaryHeadPanel, ProgressHeadPanel } from "@/components/course/HeadPanels"
 import { cn } from "@/lib/utils"
 
-export function PageHead({ icon: Icon, title, desc, children }: { icon: typeof Search; title: string; desc: string; children?: React.ReactNode }) {
+/** Page header: title and description on the left, an optional panel on the right (wide screens, or always with asideOnMobile). */
+export function PageHead({ icon: Icon, title, desc, children, aside, asideOnMobile }: { icon: typeof Search; title: string; desc: string; children?: React.ReactNode; aside?: React.ReactNode; asideOnMobile?: boolean }) {
   return (
     <section className="relative overflow-hidden border-b">
       <div className="glow pointer-events-none absolute inset-0 opacity-60" />
-      <motion.div {...fade} className="relative mx-auto max-w-[1240px] px-4 py-10 md:px-6 md:py-14">
-        <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_var(--brand)]"><Icon className="size-5" /></span>
-        <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
-        <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{desc}</p>
-        {children}
-      </motion.div>
+      <div className="grid-bg pointer-events-none absolute inset-0 opacity-50" />
+      <div className={cn("relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 py-10 md:px-6 md:py-14", aside && "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14")}>
+        <motion.div {...fade} className="min-w-0">
+          <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_var(--brand)]"><Icon className="size-5" /></span>
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
+          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{desc}</p>
+          {children}
+        </motion.div>
+        {aside ? (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className={cn("min-w-0", !asideOnMobile && "hidden lg:block")}
+          >
+            {aside}
+          </motion.div>
+        ) : null}
+      </div>
     </section>
   )
 }
@@ -32,12 +47,14 @@ export function VideosPage() {
   const match = (v: { title: string; by: string; why: string }) => !query || (v.title + " " + v.by + " " + v.why).toLowerCase().includes(query)
   const groups = modules.map((m) => ({ m, vids: videosFor(m.id).filter(match) })).filter((g) => g.vids.length && (mod === "all" || mod === g.m.id))
   const cs = courses.filter(match)
-  const fresh = mod === "all" && !query ? modules.flatMap((m) => videosFor(m.id)).filter(isNew).slice(0, 8) : []
+  const fresh = mod === "all" && !query ? modules.flatMap((m) => videosFor(m.id)).filter(isNew).slice(0, 10) : []
+  // The full library reads best as one swipeable row per module; a single module or a search shows a grid.
+  const asRows = mod === "all" && !query
   const shown = groups.reduce((a, g) => a + g.vids.length, 0) + (mod === "all" || mod === "courses" ? cs.length : 0)
 
   return (
     <div>
-      <PageHead icon={PlayCircle} title="Video library" desc={`${videoCount} hand-picked talks and walkthroughs plus ${courses.length} free courses, matched to the modules. Every link was checked in ${CHECKED}. Videos open on YouTube.`}>
+      <PageHead aside={<VideoHeadPanel />} icon={PlayCircle} title="Video library" desc={`${videoCount} hand-picked talks and walkthroughs plus ${courses.length} free courses, matched to the modules. Every link was checked in ${CHECKED}. Videos open on YouTube.`}>
         <div className="relative mt-6 max-w-md">
           <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search videos by title, channel or topic" className="h-12 rounded-xl bg-background pl-10 text-base" aria-label="Search videos" />
@@ -57,7 +74,7 @@ export function VideosPage() {
         {fresh.length ? (
           <section>
             <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold"><Sparkles className="size-5 text-primary" /> Recently added</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{fresh.map((v) => <VideoCard key={"new-" + v.url} v={v} />)}</div>
+            <ScrollRow label="Recently added videos" innerClassName="gap-4 pb-1">{fresh.map((v) => <div key={"new-" + v.url} className="w-[78vw] max-w-[300px] shrink-0 sm:w-[300px]"><VideoCard v={v} /></div>)}</ScrollRow>
           </section>
         ) : null}
         {(mod === "all" || mod === "courses") && cs.length ? (
@@ -70,10 +87,14 @@ export function VideosPage() {
           groups.map(({ m, vids }) => (
             <section key={m.id}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-xl font-semibold"><m.icon className="size-5 text-primary" /> Module {m.n}: {m.title}</h2>
+                <h2 className="flex items-center gap-2 text-xl font-semibold"><m.icon className="size-5 text-primary" /> Module {m.n}: {m.title} <span className="text-sm font-normal text-muted-foreground tabular-nums">{vids.length}</span></h2>
                 <a href={"#" + m.id} className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">Open module <ArrowRight className="size-3.5" /></a>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{vids.map((v) => <VideoCard key={v.url} v={v} />)}</div>
+              {asRows ? (
+                <ScrollRow label={`Videos for module ${m.n}`} innerClassName="gap-4 pb-1">{vids.map((v) => <div key={v.url} className="w-[78vw] max-w-[300px] shrink-0 sm:w-[300px]"><VideoCard v={v} /></div>)}</ScrollRow>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{vids.map((v) => <VideoCard key={v.url} v={v} />)}</div>
+              )}
             </section>
           ))}
         <p className="text-sm text-muted-foreground">Titles and channels are shown exactly as they appear on the video site. If a video disappears or looks out of date, the lessons and the official docs take priority.</p>
@@ -97,7 +118,7 @@ export function GlossaryPage() {
 
   return (
     <div>
-      <PageHead icon={BookA} title="Glossary" desc={`${glossary.length} key terms from across the course, in plain language. Each one links to the module that teaches it.`}>
+      <PageHead aside={<GlossaryHeadPanel />} icon={BookA} title="Glossary" desc={`${glossary.length} key terms from across the course, in plain language. Each one links to the module that teaches it.`}>
         <div className="relative mt-6 max-w-md">
           <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search terms and definitions" className="h-12 rounded-xl bg-background pl-10 text-base" aria-label="Search the glossary" />
@@ -146,10 +167,8 @@ export function ProgressPage() {
   const { done, reset } = useDone()
   const { scores } = useQuizScores()
   const d = lessons.filter((l) => done.has(l.id))
-  const pct = d.length / lessons.length
   const minutesDone = d.reduce((a, l) => a + l.minutes, 0)
   const quizzes = modules.filter((m) => scores[m.id] !== undefined)
-  const next = lessons.find((l) => !done.has(l.id))
   const modsDone = modules.filter((m) => m.lessons.every((l) => done.has(l.id))).length
   const { bookmarks, toggle: unmark } = useBookmarks()
   const { notes } = useNotes()
@@ -158,17 +177,9 @@ export function ProgressPage() {
 
   return (
     <div>
-      <PageHead icon={Trophy} title="My progress" desc="Everything here is saved in this browser only. It won't follow you to another device." />
+      <PageHead aside={<ProgressHeadPanel />} asideOnMobile icon={Trophy} title="My progress" desc="Lessons, quiz scores, bookmarks and notes, all in one place. Everything here is saved in this browser only, so it won't follow you to another device." />
       <div className="mx-auto max-w-[1240px] px-4 py-10 md:px-6">
-        <div className="grid gap-4 md:grid-cols-[auto_1fr]">
-          <div className="flex items-center gap-6 rounded-2xl border bg-card p-6">
-            <Ring value={pct} size={120} stroke={10} />
-            <div>
-              <p className="text-3xl font-semibold tabular-nums">{d.length}<span className="text-lg text-muted-foreground">/{lessons.length}</span></p>
-              <p className="text-muted-foreground">lessons complete</p>
-              {next ? <Button asChild className="mt-4 h-10 rounded-xl px-4"><a href={"#" + next.id}>Continue: {next.n} <ArrowRight /></a></Button> : <Badge className="mt-4 rounded-full bg-ok/15 text-ok">Course complete</Badge>}
-            </div>
-          </div>
+        <div>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
               [BookOpen, `${modsDone}/${modules.length}`, "modules finished"],

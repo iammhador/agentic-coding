@@ -3,7 +3,7 @@ import { motion } from "motion/react"
 import { PlayCircle, GraduationCap, ExternalLink, Play } from "lucide-react"
 import { illustrations } from "@/data/gen/illustrations"
 import { isNew, type Video } from "@/data"
-import { cn } from "@/lib/utils"
+import { cn, ytId } from "@/lib/utils"
 
 /* Module spot illustration. Markup is our own build-time data, not user input. */
 export function Illustration({ id, className }: { id: string; className?: string }) {
@@ -29,7 +29,6 @@ export function Ring({ value, size = 44, stroke = 4, className, label }: { value
   )
 }
 
-const ytId = (url: string) => url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/)?.[1]
 
 export function NewBadge({ className }: { className?: string }) {
   return <span className={cn("inline-flex items-center rounded-full bg-warm px-1.5 py-px text-[10.5px] font-bold tracking-wide text-[oklch(0.25_0.05_60)] uppercase", className)}>New</span>
@@ -69,9 +68,19 @@ function Thumb({ v, compact }: { v: Video; compact?: boolean }) {
   )
 }
 
-export function VideoCard({ v, compact }: { v: Video; compact?: boolean }) {
+export function VideoCard({ v, compact, stacked }: { v: Video; compact?: boolean; stacked?: boolean }) {
   const href = /^https:\/\//.test(v.url) ? v.url : "#"
   const meta = [v.by, v.year].filter(Boolean).join(" · ")
+  if (stacked)
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className="group block overflow-hidden rounded-xl border bg-card transition-colors hover:border-primary/40">
+        <Thumb v={v} />
+        <span className="block p-3">
+          <span className="line-clamp-2 text-[13.5px] leading-snug font-semibold">{v.title}</span>
+          <span className="mt-1 block truncate text-xs text-muted-foreground">{meta}</span>
+        </span>
+      </a>
+    )
   if (compact)
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className="group flex gap-3 rounded-xl border bg-card p-2.5 transition-colors hover:border-primary/40">
@@ -85,7 +94,7 @@ export function VideoCard({ v, compact }: { v: Video; compact?: boolean }) {
   return (
     <a
       href={href} target="_blank" rel="noopener noreferrer"
-      className="group flex flex-col overflow-hidden rounded-xl border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_12px_30px_-18px_var(--brand)]"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_12px_30px_-18px_var(--brand)]"
     >
       <Thumb v={v} />
       <span className="flex flex-1 flex-col p-4">

@@ -1,15 +1,16 @@
 import { motion } from "motion/react"
 import {
   ArrowRight, BookOpen, Clock, PlayCircle, Search, Sparkles, Target, Terminal, Trophy, ListChecks, Layers3, BrainCircuit,
-  CheckCircle2, Route, Link2, ImageIcon,
+  CheckCircle2, Route, Link2, ImageIcon, NotebookPen, GraduationCap,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { AgentLoop } from "@/components/course/AgentLoop"
 import { Illustration, SectionHead, VideoCard, fade } from "@/components/course/bits"
-import { modules, lessons, totalMinutes, videoCount, courses, paths, pathMinutes, fmtHours, moduleById, glossary, resourceCount, CHECKED, CC_VERSION } from "@/data"
+import { modules, lessons, totalMinutes, videoCount, courses, paths, pathMinutes, fmtHours, moduleById, glossary, resourceCount, CHECKED, CC_VERSION, allVideos, isNew } from "@/data"
 import { useDone } from "@/lib/store"
+import { ScrollRow } from "@/components/course/ScrollRow"
 import { cn } from "@/lib/utils"
 
 const faqs = [
@@ -32,6 +33,7 @@ const features = [
   { icon: ImageIcon, t: "Diagrams that explain", d: "Simple diagrams show how each concept works at a glance, so the ideas click before you touch the keyboard." },
   { icon: PlayCircle, t: "Curated videos", d: `${videoCount} hand-picked talks and walkthroughs, checked link by link, matched to each module.` },
   { icon: Layers3, t: "Real capstone", d: "Build a small team app from an empty folder using every technique: specs, hooks, subagents and parallel worktrees." },
+  { icon: NotebookPen, t: "Your notes and bookmarks", d: "Bookmark any lesson and keep private notes as you go. Find them all on your progress page." },
 ]
 
 export function Home() {
@@ -39,6 +41,7 @@ export function Home() {
   const doneCount = lessons.filter((l) => done.has(l.id)).length
   const next = lessons.find((l) => !done.has(l.id))
   const started = doneCount > 0
+  const fresh = allVideos.filter(isNew).slice(0, 10)
 
   return (
     <div>
@@ -46,18 +49,18 @@ export function Home() {
       <section className="relative overflow-hidden border-b">
         <div className="glow pointer-events-none absolute inset-0" />
         <div className="grid-bg pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr]">
+        <div className="relative mx-auto grid max-w-[1240px] items-center gap-8 px-4 pt-10 pb-12 md:gap-12 md:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr]">
           <motion.div {...fade}>
             <Badge variant="outline" className="h-7 gap-1.5 rounded-full bg-background/70 px-3 text-[13px] backdrop-blur">
               <Sparkles className="size-3.5 text-primary" /> Updated for Claude Code {CC_VERSION.split(".").slice(0, 2).join(".")}, {CHECKED}
             </Badge>
-            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-balance md:text-6xl md:leading-[1.04]">
+            <h1 className="mt-5 text-[2.35rem] leading-[1.08] font-semibold tracking-tight text-balance md:text-6xl md:leading-[1.04]">
               Learn to build real software with <span className="bg-gradient-to-r from-primary to-[color-mix(in_oklab,var(--brand)_55%,#7c3aed)] bg-clip-text text-transparent">Claude Code</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground md:text-xl">
               A free, self-paced course for developers. Go from your first session to running several agents in parallel, with a hands-on exercise in every lesson.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
               <Button asChild className="h-12 rounded-xl px-6 text-[15px] shadow-[0_14px_30px_-14px_var(--brand)]">
                 <a href={"#" + (next?.id ?? "m1-1")}>
                   {started && next ? <>Continue: lesson {next.n}</> : started ? "Review the course" : "Start learning"} <ArrowRight />
@@ -67,7 +70,7 @@ export function Home() {
                 <a href="#paths"><Route /> Choose a path</a>
               </Button>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-4 gap-4">
+            <dl className="mt-8 grid max-w-lg grid-cols-4 gap-3 md:mt-10 md:gap-4">
               {[
                 [modules.length, "modules"],
                 [lessons.length, "lessons"],
@@ -82,7 +85,7 @@ export function Home() {
               ))}
             </dl>
           </motion.div>
-          <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} className="px-10 py-6">
+          <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} className="mx-auto w-full max-w-[340px] px-2 sm:max-w-none sm:px-10 sm:py-6">
             <AgentLoop />
           </motion.div>
         </div>
@@ -100,7 +103,7 @@ export function Home() {
               </div>
             </div>
             {next ? (
-              <Button asChild className="h-11 rounded-xl px-5">
+              <Button asChild className="h-auto min-h-11 max-w-full shrink rounded-xl px-5 py-2.5 text-left whitespace-normal">
                 <a href={"#" + next.id}>Next: {next.title} <ArrowRight /></a>
               </Button>
             ) : null}
@@ -197,7 +200,7 @@ export function Home() {
       {/* features */}
       <section className="mx-auto max-w-[1240px] px-4 py-16 md:px-6 md:py-20">
         <SectionHead eyebrow="How it works" title="Built for learning by doing" />
-        <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f) => (
             <div key={f.t} className="flex gap-4">
               <div className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-primary shadow-sm"><f.icon className="size-5" /></div>
@@ -233,14 +236,23 @@ export function Home() {
       {courses.length ? (
         <section className="border-y bg-muted/30">
           <div className="mx-auto max-w-[1240px] px-4 py-16 md:px-6">
-            <SectionHead eyebrow="Watch alongside" title="Free official courses and talks" desc={`Every module links to hand-picked videos. Start with these free courses, then browse all ${videoCount} videos.`}>
+            <SectionHead eyebrow="Watch alongside" title="Fresh talks and free courses" desc={`${videoCount} hand-picked videos matched to the modules, refreshed in ${CHECKED}. Start with the newest, or take a free full course.`}>
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" className="h-11 rounded-xl px-5"><a href="#videos"><PlayCircle /> Open the video library</a></Button>
                 {resourceCount ? <Button asChild variant="outline" className="h-11 rounded-xl px-5"><a href="#resources"><Link2 /> Tools and links ({resourceCount})</a></Button> : null}
               </div>
             </SectionHead>
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              {courses.slice(0, 3).map((v) => <VideoCard key={v.url} v={v} />)}
+            {fresh.length ? (
+              <>
+                <h3 className="mt-10 mb-4 flex items-center gap-2 font-semibold"><Sparkles className="size-4.5 text-primary" /> Recently added</h3>
+                <ScrollRow label="Recently added videos" innerClassName="gap-4 pb-1">
+                  {fresh.map((v) => <div key={v.url} className="w-[78vw] max-w-[290px] shrink-0 sm:w-[290px]"><VideoCard v={v} /></div>)}
+                </ScrollRow>
+              </>
+            ) : null}
+            <h3 className="mt-10 mb-4 flex items-center gap-2 font-semibold"><GraduationCap className="size-4.5 text-primary" /> Free full courses</h3>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {courses.slice(0, 6).map((v) => <VideoCard key={v.url} v={v} />)}
             </div>
           </div>
         </section>

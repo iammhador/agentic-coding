@@ -1,5 +1,5 @@
 window.COURSE = {
-  title: "Claude Code field course",
+  title: "Agentic Coding with Claude Code",
   modules: [
     { id: "m1", title: "Foundations", blurb: "What changes when an AI agent, not you, types most of the code, and what stays your job.", lessons: [
       ["m1-1", "What agentic engineering means", 8],

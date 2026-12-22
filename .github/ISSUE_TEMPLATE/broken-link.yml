@@ -1,0 +1,22 @@
+name: Broken link or video
+description: A link, video or tool in the course is dead, moved or points somewhere wrong.
+labels: [links]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where you found it
+      description: The page or lesson, for example "Videos, module 7" or 10.2.
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: The broken link
+    validations:
+      required: true
+  - type: input
+    id: replacement
+    attributes:
+      label: Replacement (optional)
+      description: The new address, if you know it.

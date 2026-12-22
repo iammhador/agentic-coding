@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { motion } from "motion/react"
 import { ArrowRight, BookOpen, CheckCircle2, Circle, Clock, ExternalLink, Lightbulb, Target, TriangleAlert, PlayCircle, BookA, FileText, Link2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -12,6 +13,11 @@ import { ScrollRow } from "@/components/course/ScrollRow"
 import { cn } from "@/lib/utils"
 
 export function ModulePage({ m }: { m: Module }) {
+  const [tab, setTab] = useState("lessons")
+  const openTab = (t: string) => {
+    setTab(t)
+    document.getElementById("module-tabs")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })
+  }
   const { done } = useDone()
   const { scores } = useQuizScores()
   const x = extraFor(m.id)
@@ -60,8 +66,9 @@ export function ModulePage({ m }: { m: Module }) {
       </section>
 
       <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-10 md:px-6 lg:grid-cols-[1fr_320px]">
-        <Tabs defaultValue="lessons" className="min-w-0">
-          <ScrollRow className="mb-6" innerClassName="gap-0">
+        <Tabs value={tab} onValueChange={setTab} className="min-w-0">
+          <ScrollRow className="mb-6 scroll-mt-20" innerClassName="gap-0">
+          <span id="module-tabs" className="sr-only" />
           <TabsList className="justify-start gap-1 rounded-xl p-1 group-data-horizontal/tabs:h-auto">
             <TabsTrigger value="lessons" className="h-9 px-3"><BookOpen /> Lessons</TabsTrigger>
             {x ? <TabsTrigger value="terms" className="h-9 px-3"><BookA /> Key terms</TabsTrigger> : null}
@@ -88,6 +95,44 @@ export function ModulePage({ m }: { m: Module }) {
                 )
               })}
             </ol>
+
+            {/* At a glance: a preview of the other tabs, so the page reads as one module rather than an empty list */}
+            {x?.terms.length ? (
+              <div className="mt-8">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 font-semibold"><BookA className="size-4.5 text-primary" /> Key terms</h2>
+                  <button type="button" onClick={() => openTab("terms")} className="text-sm font-medium text-primary hover:underline">See definitions</button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {x.terms.map((t) => (
+                    <button key={t.term} type="button" onClick={() => openTab("terms")} title={t.def} className="rounded-lg border bg-card px-2.5 py-1.5 text-sm font-medium transition-colors hover:border-primary/40 hover:text-primary">{t.term}</button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {vids.length ? (
+              <div className="mt-8">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 font-semibold"><PlayCircle className="size-4.5 text-primary" /> Watch</h2>
+                  <button type="button" onClick={() => openTab("videos")} className="text-sm font-medium text-primary hover:underline">All {vids.length} videos</button>
+                </div>
+                <ScrollRow label="Videos for this module" innerClassName="gap-3 pb-1">
+                  {vids.map((v) => <div key={v.url} className="w-60 shrink-0"><VideoCard v={v} stacked /></div>)}
+                </ScrollRow>
+              </div>
+            ) : null}
+
+            {x?.quiz.length ? (
+              <div className="mt-8 flex flex-wrap items-center gap-4 rounded-2xl border bg-gradient-to-br from-brand-soft/70 to-card p-5">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground"><Target className="size-5" /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold">Check your judgment: {x.quiz.length} questions</p>
+                  <p className="text-sm text-muted-foreground">{scores[m.id] !== undefined ? `Your best score is ${scores[m.id]}/${x.quiz.length}. Take it again any time.` : "Every answer comes with an explanation. Your best score is saved."}</p>
+                </div>
+                <Button onClick={() => openTab("quiz")} className="h-10 rounded-xl px-4">{scores[m.id] !== undefined ? "Retake the quiz" : "Take the quiz"} <ArrowRight /></Button>
+              </div>
+            ) : null}
           </TabsContent>
 
           {x ? (

@@ -62,7 +62,7 @@ export default function App() {
   const isReader = !!lesson || hash === "cheatsheet"
 
   let page: React.ReactNode
-  let title = "Claude Code field course"
+  let title = "Agentic Coding with Claude Code"
   if (lesson) { page = <LessonPage lesson={lesson} />; title = `${lesson.n} ${lesson.title} · ${title}` }
   else if (hash === "cheatsheet") { page = <LessonPage lesson={cheat} />; title = `Cheat sheet · ${title}` }
   else if (mod) { page = <ModulePage m={mod} />; title = `${mod.title} · ${title}` }

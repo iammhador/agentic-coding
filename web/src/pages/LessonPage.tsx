@@ -212,8 +212,10 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
         {vids.length ? (
           <div className="mt-8">
             <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><PlayCircle className="size-4 text-primary" /> Watch: {m!.title}</h2>
-            <div className="space-y-2.5">{vids.map((v) => <VideoCard key={v.url} v={v} compact />)}</div>
-            <a href="#videos" className="mt-3 block text-sm font-medium text-primary hover:underline">Open the video library</a>
+            <div className="space-y-3">{vids.slice(0, 3).map((v) => <VideoCard key={v.url} v={v} stacked />)}</div>
+            <a href={"#" + m!.id} className="mt-3 block text-sm font-medium text-primary hover:underline">
+              {vids.length > 3 ? `All ${vids.length} videos for this module` : "Open the module"}
+            </a>
           </div>
         ) : null}
       </aside>

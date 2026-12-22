@@ -20,7 +20,7 @@ const nav = [
 
 export function Logo() {
   return (
-    <a href="#" className="flex items-center gap-2.5 font-semibold tracking-tight">
+    <a href="#" aria-label="Agentic Coding with Claude Code, home" className="flex shrink-0 items-center gap-2.5">
       <svg viewBox="0 0 256 256" className="size-8 shrink-0 drop-shadow-[0_6px_10px_rgb(34_88_229/0.35)]" aria-hidden="true">
         <rect width="256" height="256" rx="60" fill="#2258e5" />
         <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="26">
@@ -28,8 +28,10 @@ export function Logo() {
           <path stroke="#fff" d="M84 186V58" />
         </g>
       </svg>
-      <span className="hidden sm:inline">Claude Code field course</span>
-      <span className="sm:hidden">Field course</span>
+      <span className="flex flex-col leading-none">
+        <span className="text-[15px] font-semibold tracking-tight whitespace-nowrap">Agentic Coding</span>
+        <span className="mt-1 text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground">with Claude Code</span>
+      </span>
     </a>
   )
 }

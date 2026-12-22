@@ -6,6 +6,7 @@ import { PageHead } from "@/pages/Extras"
 import { KindBadge, CopyCmd, kindMeta } from "@/components/course/Links"
 import { directory, resourceCount, linksFor, lessons, moduleById, CHECKED, isNew, type ResourceKind } from "@/data"
 import { NewBadge } from "@/components/course/bits"
+import { ResourcesHeadPanel } from "@/components/course/HeadPanels"
 import { ScrollRow } from "@/components/course/ScrollRow"
 import { cn } from "@/lib/utils"
 
@@ -32,7 +33,7 @@ export function ResourcesPage() {
 
   return (
     <div>
-      <PageHead icon={Link2} title="Tools and links" desc={`${resourceCount} direct links to everything the course installs or references: Claude Code itself, official docs, skills, plugins, MCP servers and the tools used in the exercises. Every link was checked in ${CHECKED}.`}>
+      <PageHead aside={<ResourcesHeadPanel />} icon={Link2} title="Tools and links" desc={`${resourceCount} direct links to everything the course installs or references: Claude Code itself, official docs, skills, plugins, MCP servers and the tools used in the exercises. Every link was checked in ${CHECKED}.`}>
         <div className="relative mt-6 max-w-md">
           <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tools, skills, MCP servers…" className="h-12 rounded-xl bg-background pl-10 text-base" aria-label="Search tools and links" />
@@ -77,7 +78,7 @@ export function ResourcesPage() {
           {cats.map((c) => (
             <section key={c.category} id={"cat-" + slug(c.category)} className="scroll-mt-32">
               <h2 className="mb-4 text-xl font-semibold">{c.category}</h2>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="columns-1 gap-3 md:columns-2">
                 {c.items.map((i, k) => (
                   <motion.div
                     key={i.url + i.name}
@@ -85,15 +86,15 @@ export function ResourcesPage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: Math.min(k, 6) * 0.03 }}
-                    className="flex min-w-0 flex-col rounded-2xl border bg-card p-4 transition-shadow hover:shadow-[0_18px_40px_-28px_var(--brand)]"
+                    className="mb-3 flex min-w-0 break-inside-avoid flex-col rounded-2xl border bg-card p-4 transition-[box-shadow,border-color] hover:border-primary/30 hover:shadow-[0_18px_40px_-28px_var(--brand)]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="flex flex-wrap items-center gap-1.5 font-semibold">{i.name}{isNew(i) ? <NewBadge /> : null}</h3>
                       <KindBadge kind={i.kind} />
                     </div>
-                    <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{i.desc}</p>
+                    <p className="mt-1.5 text-sm text-muted-foreground">{i.desc}</p>
                     {i.cmd ? <CopyCmd cmd={i.cmd} className="mt-3" /> : null}
-                    <a href={i.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex h-9 w-fit items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-transform hover:translate-x-0.5">
+                    <a href={i.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex h-8 w-fit items-center gap-1.5 rounded-lg border bg-background px-3 text-sm font-medium text-primary transition-colors hover:border-primary/40 hover:bg-brand-soft">
                       {i.kind === "install" ? "Install guide" : i.kind === "repo" || i.kind === "skill" ? "View on site" : "Open"} <ExternalLink className="size-3.5" />
                     </a>
                   </motion.div>
