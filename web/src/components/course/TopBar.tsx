@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
+import { Suspense, lazy, useEffect, useState } from "react"
+import { AnimatePresence, m as motion } from "motion/react"
 import { Search, Moon, Sun, Menu, PlayCircle, BookA, BarChart3, LayoutGrid, Link2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { CommandMenu } from "./CommandMenu"
+// search (and its cmdk dependency) loads on first use, or when the pointer heads for the search box
+const loadMenu = () => import("./CommandMenu")
+const CommandMenu = lazy(() => loadMenu().then((m) => ({ default: m.CommandMenu })))
 import { Outline } from "./Outline"
 import { useDone, useMode, useHash } from "@/lib/store"
 import { lessons } from "@/data"
@@ -38,6 +40,8 @@ export function Logo() {
 
 export function TopBar({ withOutline, wide }: { withOutline?: boolean; wide?: boolean }) {
   const [open, setOpen] = useState(false)
+  const [menuUsed, setMenuUsed] = useState(false)
+  if (open && !menuUsed) setMenuUsed(true)
   const [menu, setMenu] = useState(false)
   const { mode, toggle } = useMode()
   const { done } = useDone()
@@ -76,6 +80,8 @@ export function TopBar({ withOutline, wide }: { withOutline?: boolean; wide?: bo
         <div className="flex-1" />
         <button
           onClick={() => setOpen(true)}
+          onPointerEnter={loadMenu}
+          onFocus={loadMenu}
           className="flex h-10 w-10 items-center justify-center gap-2 rounded-xl border bg-muted/40 text-sm text-muted-foreground transition-colors hover:bg-muted md:w-64 md:justify-start md:px-3"
           aria-label="Search the course"
         >
@@ -83,15 +89,17 @@ export function TopBar({ withOutline, wide }: { withOutline?: boolean; wide?: bo
           <span className="hidden md:inline">Search lessons…</span>
           <Kbd className="ml-auto hidden md:inline-flex">Ctrl K</Kbd>
         </button>
+        {done.size ? (
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="hidden items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium xl:flex">
+            <a href="#progress" aria-label={`Progress: ${lessons.filter((l) => done.has(l.id)).length} of ${lessons.length} lessons complete`} className="hidden items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium hover:bg-muted xl:flex">
               <span className="h-1.5 w-20 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary transition-all" style={{ width: pct * 100 + "%" }} /></span>
               <span className="tabular-nums">{Math.round(pct * 100)}%</span>
-            </div>
+            </a>
           </TooltipTrigger>
-          <TooltipContent>{done.size ? `${lessons.filter((l) => done.has(l.id)).length} of ${lessons.length} lessons complete` : "Mark lessons complete to track progress"}</TooltipContent>
+          <TooltipContent>{lessons.filter((l) => done.has(l.id)).length} of {lessons.length} lessons complete</TooltipContent>
         </Tooltip>
+        ) : null}
         <Button
           variant="outline"
           size="icon"
@@ -116,7 +124,11 @@ export function TopBar({ withOutline, wide }: { withOutline?: boolean; wide?: bo
           </AnimatePresence>
         </Button>
       </div>
-      <CommandMenu open={open} onOpenChange={setOpen} />
+      {menuUsed ? (
+        <Suspense fallback={null}>
+          <CommandMenu open={open} onOpenChange={setOpen} />
+        </Suspense>
+      ) : null}
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent side="left" className="w-[min(360px,90vw)] gap-0 p-0">
           <SheetHeader className="border-b">

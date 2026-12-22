@@ -54,37 +54,37 @@
         "explain": "Session and weekly limits are seat-based windows shared across all models, so switching models doesn't restore access. Only after a model-specific message, such as hitting an Opus limit, does switching to another model family keep them working. Usage credits (/usage-credits) are the other way to keep going before the reset."
       },
       {
-        "q": "Security wants to guarantee that nobody's Claude Code can read .env files, on laptops and in cloud sessions. Which approach actually covers both?",
+        "q": "A security lead wants managed settings with allowManagedPermissionRulesOnly turned on in the first week of the rollout. What will developers notice first?",
         "options": [
-          "A permissions.deny rule in server-managed settings, set in the admin console",
-          "A managed-settings.json file with a deny rule, pushed to every laptop by MDM",
-          "A deny rule committed to each repository's .claude/settings.json file",
-          "A line in the managed policy CLAUDE.md telling Claude never to read .env"
+          "A flood of permission prompts, since their own allow rules are ignored",
+          "Nothing, because repo allow rules still apply on top of managed rules",
+          "Claude Code refuses to start until each repo adds a managed file",
+          "Bypass mode turns on, since managed rules replace the permission mode"
         ],
         "answer": 0,
-        "explain": "Server-managed settings reach both local sessions and cloud sessions, and managed deny rules can't be removed by lower layers. A device file or MDM profile never reaches a cloud session, a repo file can be edited by anyone with a checkout, and CLAUDE.md is guidance Claude can decide doesn't apply."
+        "explain": "allowManagedPermissionRulesOnly makes managed rules the only permission rules that count, so every project and personal allow rule is discarded and routine commands prompt again. Start by locking down what must never happen, and let the repos handle convenience. Repo allow rules don't survive this setting."
       },
       {
-        "q": "A teammate's hooks and MCP servers seem to misbehave, and the problem goes away when they start claude --safe-mode. What is the most useful next step?",
+        "q": "Claude keeps showing \"Autocompact is thrashing\" while it works through a 40 MB application log. What is the best fix?",
         "options": [
-          "Reinstall Claude Code, since safe mode proves the binary itself is broken",
-          "Report it with /bug immediately, because safe mode rules out their own configuration",
-          "Check /context, /mcp and /hooks, then turn customizations back on one by one",
-          "Delete ~/.claude and ~/.claude.json and start over with a clean setup"
+          "Run /compact more often, so that each summary stays smaller",
+          "Raise the effort level, so Claude digests the log more carefully",
+          "Restart with claude --continue, which resumes in a fresh process",
+          "Have Claude read the log in ranges, or hand it to a subagent"
+        ],
+        "answer": 3,
+        "explain": "Thrashing means a file or tool output refilled the window right after compaction. Reading the log in ranges or moving the work to a subagent keeps the bulk out of the main window, and /clear also works. Restarting with --continue is the fix for a critical memory warning, not for a window that keeps refilling."
+      },
+      {
+        "q": "Your Agent SDK app made bad edits in yesterday's session. A teammate suggests resuming that session by its session_id to roll the files back. Will that work?",
+        "options": [
+          "Yes. Resuming restores the files to how they were at that point",
+          "Yes, if you also pass forkSession so the edits move to a branch",
+          "No. Sessions save the conversation; files need git or checkpointing",
+          "No. Only the CLI can resume a session; the SDK starts fresh each time"
         ],
         "answer": 2,
-        "explain": "Safe mode turns off customizations such as CLAUDE.md, skills, plugins, hooks and MCP servers, so the cause is one of them, not the install. Narrow it down with the inspection commands and by re-enabling items one at a time. Deleting configuration destroys the evidence and the setup."
-      },
-      {
-        "q": "You're adding an AI assistant to an internal web app. It must show each proposed file edit to the user for approval in the app's UI and keep one conversation per support ticket. What should you build on?",
-        "options": [
-          "A shell script around claude -p with stream-json output, storing the text per ticket",
-          "The Agent SDK, with a canUseTool callback for approvals and resume per ticket",
-          "The VS Code extension, installed for support staff and shared per ticket",
-          "claude -p with --dangerously-skip-permissions so no prompts block the web app"
-        ],
-        "answer": 1,
-        "explain": "Approvals decided in your own UI and resumable per-ticket conversations are what the Agent SDK's canUseTool callback and session resume are for. claude -p suits scripts and CI that run one task and exit, and skipping permissions removes exactly the approval step the app needs."
+        "explain": "A session is the conversation history: prompts, tool calls, results and responses. Resuming or forking it gives Claude that context back, but it doesn't snapshot or restore files. Undo file changes with git or the SDK's file checkpointing. The SDK can resume by session_id, so the last option is wrong too."
       }
     ]
   }

@@ -271,6 +271,32 @@ jobs:
   <h3>GitLab CI/CD (beta)</h3>
   <p>For GitLab there is a beta integration maintained by GitLab. Add a masked <code>ANTHROPIC_API_KEY</code> variable under Settings, CI/CD, Variables, then add a job that installs Claude Code and runs <code>claude -p</code> with the task. <code>@claude</code> mentions in issues and merge requests work through a project webhook on comments that triggers the pipeline. Bedrock and Google Cloud are supported as providers. Follow GitLab's current setup guide for the job definition, since it's still in beta.</p>
 
+  <h2>Cloud scheduled tasks run without a workflow file or your laptop</h2>
+  <p>The action runs in your CI, from a workflow file the team owns. A cloud scheduled task is the other way to run Claude unattended. It's a saved prompt, one or more repositories and a set of connectors, run as a cloud session on Anthropic's infrastructure, so it keeps working when your laptop is closed. These tasks used to be called routines. They're a research preview, available on Pro, Max, Ultra, Team and Enterprise plans.</p>
+  <p>A task starts from one or more triggers:</p>
+  <ul>
+    <li><b>Schedule</b>: hourly, daily, weekly, a custom cron expression, or once at a set time. Nothing can run more often than once an hour.</li>
+    <li><b>API</b>: a POST to the task's own endpoint with its bearer token, for example from an alerting tool or a deploy script.</li>
+    <li><b>GitHub event</b>: a pull request, release or issue event on a repository that has the Claude GitHub App installed, narrowed with filters such as base branch, labels or draft status.</li>
+  </ul>
+  <p>Create one from a session with <code>/schedule</code> (the old <code>/routines</code> still works). Claude asks about the schedule, repositories and prompt, then saves the task to your claude.ai account. You can also manage tasks at claude.ai/code/routines, which is where you add an API trigger.</p>
+  <pre data-label="in a Claude Code session"><code class="language-bash">/schedule daily PR review at 9am
+/schedule in 2 weeks, open a cleanup PR that removes the feature flag
+/schedule add a GitHub trigger to my nightly review for pull requests opened in acme/webapp
+/schedule list</code></pre>
+  <p>Write the prompt the way you'd write an issue for <code>@claude</code>: self-contained, with a clear definition of done, because nobody answers questions mid-run. Runs start in auto mode where it's available, so the classifier approves most actions, not you. Every connector you've connected is included by default, writes included, so remove the ones the task doesn't need. Claude pushes to <code>claude/</code>-prefixed branches, and your branch protection decides what those pushes can't reach.</p>
+  <h3>Pick the right scheduler</h3>
+  <table>
+    <thead><tr><th></th><th><code>/loop</code></th><th>Cloud scheduled task</th><th>GitHub Actions workflow</th></tr></thead>
+    <tbody>
+      <tr><td>Runs on</td><td>Your machine, in an open session</td><td>Anthropic's cloud</td><td>Your CI runners</td></tr>
+      <tr><td>Sees local files</td><td>Yes</td><td>No, a fresh clone each run</td><td>No, a fresh checkout</td></tr>
+      <tr><td>Shortest interval</td><td>1 minute</td><td>1 hour</td><td>Set by the workflow's triggers</td></tr>
+      <tr><td>Belongs to</td><td>Your session</td><td>Your claude.ai account</td><td>The repository</td></tr>
+    </tbody>
+  </table>
+  <p><code>/loop</code> is for polling while you work, such as <code>/loop 5m check if the deployment finished and tell me what happened</code>. It runs only while the session is open, and a loop you forget to cancel ends after 30 days. A cloud scheduled task is for work that should happen whether or not you're at your desk. It belongs to you alone: teammates can't see it, its runs count against your usage, and its commits and pull requests carry your GitHub user. That makes it a good fit for your own chores and a poor fit for anything the team depends on. Team automation belongs in a workflow file, which lives in the repo and gets reviewed like code.</p>
+
   <div class="try"><h3>Try it</h3><ol>
     <li>In a GitHub repo where you have admin rights (a personal practice repo is ideal), run <code>/install-github-app</code> and choose only the mention workflow.</li>
     <li>Review the PR it opens. Add <code>timeout-minutes</code> and <code>claude_args: "--max-turns 15"</code> if they're missing, then merge.</li>
@@ -283,6 +309,7 @@ jobs:
     <li>The action is <code>anthropics/claude-code-action@v1</code>; it authenticates with <code>ANTHROPIC_API_KEY</code> or <code>CLAUDE_CODE_OAUTH_TOKEN</code> stored as secrets.</li>
     <li>Without a <code>prompt</code> input, an <code>@claude</code> comment is the request; <code>claude_args</code> passes flags such as <code>--max-turns</code>.</li>
     <li>Only users with write access can trigger it; add a job timeout and keep branch protection on.</li>
+    <li><code>/schedule</code> creates cloud scheduled tasks that run on a schedule, an API call or a GitHub event. They belong to your account, so keep team automation in a workflow file.</li>
   </ul>
   <details class="quiz"><summary>Claude pushed a fix to a PR branch via the action, but your CI checks never ran on that commit. Why?</summary><p>The workflow most likely passes <code>github_token: ${{ secrets.GITHUB_TOKEN }}</code>. GitHub doesn't start other workflows from pushes made with that token, a safeguard against loops. Remove the input so the action signs in as the Claude GitHub App, or pass a custom app token.</p></details>
   <details class="quiz"><summary>Why add timeout-minutes and --max-turns when the default workflow works without them?</summary><p>They bound the cost and duration of a run you're not watching. A vague request or a task Claude can't finish could otherwise keep working, using runner minutes and tokens. Limits turn a runaway into a short, cheap failure you can retry with a better prompt.</p></details>
@@ -400,12 +427,51 @@ jobs:
     <li><b>Pick the model for the job.</b> <code>--model sonnet</code> is a reasonable default for routine reviews. Save the most capable model for the PRs where it matters, for example through a separate, label-triggered workflow.</li>
     <li><b>Keep CLAUDE.md lean.</b> It's loaded on every run (<a href="#m5-3">lesson 5.3</a>).</li>
   </ul>
-  <p>Check the actual spend after a week (your Anthropic Console usage if you use an API key) and adjust. Measured cost beats guessed cost.</p>
+  <p>Check the actual spend after a week (your Anthropic Console usage if you use an API key) and adjust. Measured cost beats guessed cost. <a href="#m16-2">Lesson 16.2</a> covers budgeting for Claude Code across a whole team.</p>
+
+  <h2>Managed review, and review before you push</h2>
+  <p>The workflows above run in your CI, and you maintain them. Claude Code also offers review that Anthropic hosts, and review you run in your own session before a pull request exists.</p>
+
+  <h3>Claude Ship: review, fixes and approvals on GitHub</h3>
+  <p>Claude Ship is a set of three agents for GitHub pull requests, for organizations on Team and Enterprise plans. An Owner or a Claude Ship admin turns them on in the organization settings. They run on Anthropic's infrastructure and bill your organization's usage credits by tokens, separately from the plan's included usage.</p>
+  <table>
+    <thead><tr><th>Agent</th><th>What it does</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Code Review</td><td>Several agents read the diff and the code around it, a verification step drops false positives, and findings appear as inline comments ranked by severity. It doesn't approve or block a PR. Anyone with write access can ask for a review by commenting <code>@claude review</code>.</td><td>Generally available</td></tr>
+      <tr><td>PR Steward</td><td>Pushes commits for failing checks, merge conflicts, people's review comments and Code Review's Important findings. It isn't designed to approve or merge. Comment <code>@claude stop</code> to stop it on a PR.</td><td>Public beta</td></tr>
+      <tr><td>Claude Approvals</td><td>A check that reads a policy in <code>.claude/approvals.yml</code> and reports who still has to approve, such as two people for billing code. Where the policy allows, Claude posts an approving review.</td><td>Public beta</td></tr>
+    </tbody>
+  </table>
+  <p>Code Review follows a <code>REVIEW.md</code> at the repository root, read from the base or default branch and never from the pull request's own changes. That's the home for the checklist you wrote above if you use Code Review instead of a workflow. A minimal Approvals policy looks like this:</p>
+  <pre data-label=".claude/approvals.yml"><code class="language-yaml">version: 1
+mode: observe
+rules:
+  - purpose: "A change takes two people, and Claude doesn't approve."
+    paths: ["**"]
+    verdict: { claude: comments, seats: 2 }
+    advisory: [claude/code_review]</code></pre>
+  <p>The docs recommend turning on one agent at a time, in one repository: Code Review first, then PR Steward in its manual mode, then Approvals in observe mode, where the check reports what the policy would decide without enforcing it. Three details catch teams out. Observe mode is still billed. Once a policy file is on the default branch, automatic Code Reviews stop on the pull requests it covers unless a rule lists <code>claude/code_review</code>, which is why the example has the <code>advisory</code> line. And PR Steward has no spend limit until an Owner sets one.</p>
+  <p>Approvals can also let changes merge with no person involved. With <code>seats: 1</code> the author alone can satisfy a rule, <code>seats: 0</code> needs no human review at all, and <code>claude: approves</code> lets Claude approve an unreviewed change. If a GitHub rule requires one approval, Claude's approving review can be that approval. To keep a person in the loop, add an unconditional <code>claude: comments</code> rule for every path to an enforced root policy file. And for the check to block anything, make <b>Claude Approvals</b> a required check in GitHub.</p>
+
+  <h3>/code-review and /ship in your own session</h3>
+  <p><code>/code-review</code> works on any plan and runs in your session, so it counts toward your usage. In a terminal it runs as a background subagent, and the findings arrive when it's done. The first argument sets the effort level: <code>low</code> reports only the findings it's most confident in, and <code>medium</code> through <code>max</code> broaden coverage. Without a level, it reuses the last one you typed.</p>
+  <pre data-label="in a Claude Code session"><code class="language-bash">/code-review low --fix        # few false positives, then apply the fixes
+/code-review high 1234        # review pull request 1234
+/code-review --stack --comment  # this branch and the ones it's stacked on, posted per PR
+/code-review ultra            # deep multi-agent review in the cloud
+/eval-builder                 # test /code-review on your repo's past bugs</code></pre>
+  <ul>
+    <li><b><code>--stack</code></b> reviews a branch and the branches it's stacked on in one run, with findings grouped by branch. With <code>--comment</code>, each finding goes to its own branch's pull request.</li>
+    <li><b><code>ultra</code></b> runs ultrareview, a research preview. A fleet of reviewer agents works in a cloud sandbox and reproduces each finding before reporting it. It typically takes 5 to 15 minutes, needs a claude.ai sign-in, and bills usage credits after 3 free runs on Pro, Max and Ultra. Save it for changes where a missed bug is expensive.</li>
+    <li><b><code>/eval-builder</code></b>, in public beta, finds pull requests in your history that introduced bugs you later fixed, runs <code>/code-review</code> on them, and reports how many bugs it caught and how noisy it was on healthy pull requests. Use it to test a <code>REVIEW.md</code> rule before you merge it, instead of guessing. It needs a Claude subscription sign-in.</li>
+  </ul>
+  <p><code>/ship</code> goes further. It works with GitHub (through a signed-in <code>gh</code>), GitLab, Bitbucket and Azure DevOps. When your change is finished, it commits your work, pushes the branch, opens a pull request if there isn't one, and reviews it with <code>/code-review</code>. Then it watches the pull request from your session for up to seven days, pushing fixes for failing checks, conflicts and review comments. You merge. <code>/steward</code> starts the same watch on your open pull request without the review, and <code>/ship stop</code> ends it. Before you type <code>/ship</code>, run <code>git status</code>: it can commit every uncommitted change, new files included, and it checks for secrets only by file name, such as <code>.env</code>.</p>
+  <div class="warn"><p>A watch uses your <code>git</code> and <code>gh</code> sign-ins. When Claude acts on its own during a watch, Claude Code blocks its commands that merge, approve, turn on auto-merge or force-push. But code from the base branch, other people's pushes and your tests can run on your machine with your credentials. Run a watch only where you trust everyone who can merge to the base branch or push to your branch, and turn off auto-merge on the pull request if a human should make the final call.</p></div>
 
   <h2>Keep a human in charge of merging</h2>
   <p>An AI review is an extra reviewer, not the reviewer. Make that structural, not a matter of discipline:</p>
   <ol class="steps">
-    <li><b>Require human approval</b>Use branch protection or rulesets on your main branch to require at least one approving review from a person (and from code owners for sensitive paths), plus passing status checks. Claude's comments are not approvals.</li>
+    <li><b>Require human approval</b>Use branch protection or rulesets on your main branch to require at least one approving review from a person (and from code owners for sensitive paths), plus passing status checks. Claude's comments are not approvals. If you use Claude Approvals, make sure Claude's approving review can't stand in for a person's, as described above.</li>
     <li><b>Keep review jobs read-only</b>The review workflows above have read permissions only. Don't give a review job <code>contents: write</code>, and never give any Claude workflow a way to merge.</li>
     <li><b>Treat findings as suggestions</b>Authors resolve or dismiss each comment. If a finding is wrong, say why in a reply, and if the same false positive keeps coming up, add it to the "do not comment on" list.</li>
     <li><b>Review the reviewer</b>Once a month, skim a sample of its comments. Were they right? Were the important bugs caught by humans that it missed? Tune the checklist, not just the prompt.</li>
@@ -425,6 +491,7 @@ jobs:
     <li>A custom prompt plus a versioned checklist gives reviews that match your team; "do not comment on" and "post nothing" matter as much as what to check.</li>
     <li>Control cost with triggers, <code>paths-ignore</code>, <code>concurrency</code>, <code>--max-turns</code>, job timeouts and model choice.</li>
     <li>Require human approval through branch protection; keep review jobs read-only and never give a Claude workflow a way to merge.</li>
+    <li>Claude Ship (Code Review, PR Steward, Claude Approvals) hosts review and fixes for Team and Enterprise; <code>/code-review</code>, <code>/ship</code> and <code>/eval-builder</code> work from your own session.</li>
   </ul>
   <details class="quiz"><summary>Two weeks after rollout, developers say they've stopped reading the bot's comments. What do you change?</summary><p>Cut the noise. Look at a sample of comments, find the categories that were nitpicks or false positives, and add them to the "do not comment on" list. Lower the comment limit, tell it to post nothing when nothing meets the bar, and make sure it isn't commenting on style your formatter already enforces. The goal is that every comment is worth reading.</p></details>
   <details class="quiz"><summary>Why should the review job have only read permissions when the reviewer is meant to be helpful?</summary><p>Because its job is to comment, not to change code. Read-only permissions limit the damage if the reviewer misbehaves or is manipulated by content in the PR. Comments are posted through the allowed inline comment tool, and any code changes go through a human or the separate <code>@claude</code> workflow, where branch protection still applies.</p></details>

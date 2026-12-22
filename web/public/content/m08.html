@@ -105,7 +105,7 @@ Summarize the changes above in two or three bullets, then list any risks.</code>
       <tr><td>Plugin</td><td><code>&lt;plugin&gt;/skills/&lt;name&gt;/SKILL.md</code></td><td>Wherever the plugin is enabled</td></tr>
     </tbody>
   </table>
-  <p>When two skills share a name, <b>enterprise beats personal, and personal beats project</b>. That ordering surprises people: a personal skill called <code>deploy</code> in your home directory will shadow the team's project <code>deploy</code> skill. Plugin skills are namespaced (<code>/plugin-name:skill-name</code>), so they never collide with yours.</p>
+  <p>When two skills share a name, <b>enterprise beats personal, and personal beats project</b>. That ordering surprises people: a personal skill called <code>deploy</code> in your home directory will shadow the team's project <code>deploy</code> skill. Plugin skills are namespaced (<code>/plugin-name:skill-name</code>), so they never collide with yours. MCP servers can also provide skills, which show up the same way as <code>/&lt;server&gt;:&lt;skill&gt;</code> (<a href="#m10-1">lesson 10.1</a>).</p>
   <figure class="fig">
     <svg viewBox="0 0 680 228" role="img" aria-labelledby="fig-m8-2-t">
       <title id="fig-m8-2-t">Skill precedence on a name clash: enterprise beats personal, personal beats project, so a personal deploy skill shadows the project one. Plugin skills are namespaced and never collide.</title>

@@ -14,6 +14,18 @@ const ctx = { window: {} }
 vm.runInNewContext(fs.readFileSync(path.join(root, "course.js"), "utf8"), ctx)
 vm.runInNewContext(fs.readFileSync(path.join(root, "videos.js"), "utf8"), ctx)
 const course = ctx.window.COURSE
+// hands-on minutes: given in course.js, or estimated from the number of steps in the lesson's "Try it" block
+for (const m of course.modules) {
+  const file = path.join(root, "content", `m${m.id.slice(1).padStart(2, "0")}.html`)
+  const html = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : ""
+  for (const l of m.lessons) {
+    if (typeof l[3] === "number") continue
+    const sec = html.match(new RegExp(`<section id="${l[0]}">([\\s\\S]*?)</section>`))?.[1] ?? ""
+    const tryBlock = sec.match(/<div class="try">([\s\S]*?)<\/div>/)?.[1] ?? ""
+    const steps = (tryBlock.match(/<li/g) ?? []).length
+    l[3] = steps ? Math.min(20, Math.max(8, Math.round((steps * 3 + 3) / 5) * 5)) : 0
+  }
+}
 fs.writeFileSync(out("src/data/gen/course.json"), JSON.stringify(course, null, 1))
 fs.writeFileSync(out("src/data/gen/videos.json"), JSON.stringify(ctx.window.VIDEOS, null, 1))
 
@@ -44,6 +56,14 @@ for (const f of dataFiles.filter((f) => /^resources.*\.json$/.test(f))) {
   resources.directory.push(...(r.directory ?? []))
 }
 fs.writeFileSync(out("src/data/gen/resources.json"), JSON.stringify(resources, null, 1))
+// small counts for pages that shouldn't load the full extras and resources data (same https filter as the app)
+fs.writeFileSync(
+  out("src/data/gen/counts.json"),
+  JSON.stringify({
+    resources: resources.directory.flatMap((c) => c.items ?? []).filter((i) => /^https:\/\//.test(i.url)).length,
+    terms: Object.values(extras).reduce((a, m) => a + (m.terms?.length ?? 0), 0),
+  }),
+)
 const il = path.join(dataDir, "illustrations.ts")
 let ilSrc = fs.existsSync(il) ? fs.readFileSync(il, "utf8") : "export const illustrations: Record<string, string> = {}\n"
 const extraIl = {}

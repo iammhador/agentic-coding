@@ -216,6 +216,30 @@ claude --teleport                    # later: pick a cloud session and pull it i
   <p>The <b>Claude desktop app</b> can also run parallel sessions in their own worktrees. Its Linux version is in beta.</p>
   <div class="tip"><p>On Linux, you don't need any of these. <code>claude -w</code>, background sessions with <code>claude agents</code>, cloud sessions and tmux cover everything this module teaches, and they're the options this course assumes.</p></div>
 
+  <h2>Let Claude take on some of the coordination</h2>
+  <p>In every option so far, you're the coordinator. You start the sessions, carry news between them and decide what happens next. Three newer features hand part of that job to Claude. Each one costs more tokens than a single session, so use them when coordination is the bottleneck, not by default.</p>
+  <table>
+    <thead><tr><th>Feature</th><th>Who coordinates</th><th>Good for</th></tr></thead>
+    <tbody>
+      <tr><td>Cross-session messaging</td><td>You run the sessions; Claude passes messages between them</td><td>Telling one session what another just learned or changed</td></tr>
+      <tr><td>Agent teams (experimental)</td><td>A lead session, with teammates and a shared task list</td><td>Research, review and debugging from several angles at once</td></tr>
+      <tr><td>Dynamic workflows</td><td>A script Claude writes, run in the background</td><td>Audits and migrations across dozens or hundreds of files</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Cross-session messaging</h3>
+  <p>Claude in one session can message your other Claude Code sessions on the same machine, background sessions included. On macOS, Linux and WSL 2 it's on from version 2.1.224, with nothing to enable. In the morning routine below, the feature session could check on the bug fix with <code>Ask @invoice-rounding whether the fix changed any public method on InvoiceTotals</code>. Type <code>@</code> and the start of a session's name to pick it, and run <code>/list-agents</code> to see which sessions Claude can reach. That's where naming sessions with <code>--name</code> pays off.</p>
+  <p>A message is plain text, never the sender's history or files. It can't answer a permission prompt, a command inside it doesn't run, and the receiving session's own permission rules still apply. Each delivered message counts toward usage like a prompt you type. To stop a session taking messages, set <code>crossSessionInbound</code> to <code>hold</code> or <code>refuse</code>.</p>
+
+  <h3>Agent teams</h3>
+  <p>Agent teams are experimental and off by default. Turn them on by setting <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS</code> to <code>1</code> in your environment or in the <code>env</code> block of your settings. Then describe the team you want, for example <code>Spawn three teammates to review PR #142: one for security, one for performance, one for test coverage. Have them report findings.</code> Your session becomes the lead. It spawns teammates, each with its own context window, tracks the work in a shared task list and combines the results. Unlike subagents, teammates message each other directly, and you can talk to any of them from the agent panel below the prompt.</p>
+  <p>The docs suggest three to five teammates, and starting with research and review rather than parallel implementation, because two teammates editing the same file overwrite each other. Token use grows with every teammate. Expect rough edges: a session has one team, teammates can't spawn teammates of their own, and in-process teammates stay stopped after you exit and resume. Turning teams on also changes ordinary delegation, because a subagent that Claude names launches as a teammate.</p>
+
+  <h3>Dynamic workflows</h3>
+  <p>A dynamic workflow is a JavaScript script that Claude writes to orchestrate many subagents. A runtime runs it in the background while your session stays free. Because the plan lives in the script instead of Claude's context, one run can handle dozens to hundreds of agents and apply a pattern such as having agents check each other's findings. Ask for one in plain words, or include <code>ultracode</code> in the prompt:</p>
+  <pre data-label="a prompt that asks for a workflow"><code class="language-bash">use a workflow to audit every route handler under src/routes/ for missing authentication checks, and adversarially verify each finding before reporting it</code></pre>
+  <p>Claude Code asks before the run starts: every run in manual mode, and only the first in auto mode. <code>/workflows</code> opens the progress view, where <code>p</code> pauses, <code>x</code> stops and <code>s</code> saves the script as a command, in <code>.claude/workflows/</code> to share it through the repo or in <code>~/.claude/workflows/</code> for yourself. Claude Code ships one workflow of its own, <code>/deep-research</code>. Workflows are available on all paid plans; on Pro, turn them on in <code>/config</code>. A run can use far more tokens than the same task done in conversation, so try it on one directory first. Workflows suit mechanical work that one session can coordinate. Separate features that you want to review as separate pull requests still belong in their own worktrees.</p>
+
   <h2>A morning routine: three tasks in parallel</h2>
   <p>Here is a realistic start to the day on a Laravel app, using what you planned in the <a href="#m13-1">lesson 13.1</a> exercise: a feature with a reviewed spec, a well-understood bug and an open-ended investigation.</p>
   <figure class="fig">
@@ -281,6 +305,7 @@ claude --teleport                    # later: pick a cloud session and pull it i
     <li><code>claude --bg</code> and <code>claude agents</code> run isolated background sessions and show which ones are <code>blocked</code> on you. They push branches but never merge.</li>
     <li><code>claude --cloud</code> runs on managed VMs, and <code>claude --teleport</code> brings a session back to your terminal.</li>
     <li><code>isolation: worktree</code> gives subagents their own checkout for work one session coordinates.</li>
+    <li>Cross-session messaging, agent teams (experimental) and dynamic workflows (<code>/workflows</code>) let Claude carry some of the coordination, at a higher token cost.</li>
     <li>Conductor is macOS-only. On Linux, use the built-in options.</li>
   </ul>
   <details class="quiz"><summary>Why dispatch the well-specified bug fix to the background and keep the feature in the foreground, rather than the other way around?</summary><p>The bug fix has a clear brief and a test that defines done, so it rarely needs you. The feature involves judgment and questions, so it gets your live attention. Putting low-supervision work in the background leaves your attention for the task that actually needs it.</p></details>

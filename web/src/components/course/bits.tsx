@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { motion } from "motion/react"
+import { m as motion } from "motion/react"
 import { PlayCircle, GraduationCap, ExternalLink, Play } from "lucide-react"
 import { illustrations } from "@/data/gen/illustrations"
 import { isNew, type Video } from "@/data"

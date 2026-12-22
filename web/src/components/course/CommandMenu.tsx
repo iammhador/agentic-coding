@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { BookOpen, LayoutGrid, PlayCircle, BookA, BarChart3, ScrollText, Home, Hash, Link2, ExternalLink, Bookmark } from "lucide-react"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
-import { modules, glossary, lessonById, moduleById, directory } from "@/data"
+import { modules, lessonById, moduleById } from "@/data"
+import { glossary, directory } from "@/data/extras"
 
 const tools = directory.flatMap((c) => c.items.map((i) => ({ ...i, category: c.category })))
 import { go, useBookmarks } from "@/lib/store"

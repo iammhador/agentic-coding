@@ -4,17 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Agentic Coding with Claude Code</title>
-    <meta name="claude:search" content="A free, self-paced course website for learning to build software with Claude Code: 16 modules and 74 lessons with hands-on exercises, module overview pages with key terms, common mistakes and scored quizzes, a searchable glossary, a curated video library and a progress dashboard. Modern shadcn-style design with illustrations, light mode by default and a dark mode switch. Like an online bootcamp or documentation-style learning platform." />
+    <meta name="claude:search" content="A free, self-paced course website for learning to build software with Claude Code: 16 modules and 75 lessons with hands-on exercises, module overview pages with key terms, common mistakes and scored quizzes, a searchable glossary, a curated video library and a progress dashboard. Modern shadcn-style design with illustrations, light mode by default and a dark mode switch. Like an online bootcamp or documentation-style learning platform." />
     <link rel="icon" href="./favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="theme-color" content="#2258e5" />
-    <meta name="description" content="A free, self-paced course for developers on building real software with Claude Code: 16 modules, 74 lessons with hands-on exercises, quizzes, a curated video library and tools you can install." />
+    <meta name="description" content="A free, self-paced course for developers on building real software with Claude Code: 16 modules, 75 lessons with hands-on exercises, quizzes, a curated video library and tools you can install." />
     <link rel="canonical" href="https://iammhador.github.io/agentic-coding/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Agentic Coding with Claude Code" />
     <meta property="og:title" content="Agentic Coding with Claude Code: a free course on building real software with an AI coding agent" />
-    <meta property="og:description" content="A free, self-paced course for developers on building real software with Claude Code: 16 modules, 74 lessons with hands-on exercises, quizzes, a curated video library and tools you can install." />
+    <meta property="og:description" content="A free, self-paced course for developers on building real software with Claude Code: 16 modules, 75 lessons with hands-on exercises, quizzes, a curated video library and tools you can install." />
     <meta property="og:url" content="https://iammhador.github.io/agentic-coding/" />
     <meta property="og:image" content="https://iammhador.github.io/agentic-coding/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -22,13 +22,37 @@
     <meta property="og:image:alt" content="Agentic Coding with Claude Code: a free course on building real software with an AI coding agent" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Agentic Coding with Claude Code" />
-    <meta name="twitter:description" content="A free, self-paced course for developers on building real software with Claude Code: 16 modules, 74 lessons with hands-on exercises, quizzes, a curated video library and tools you can install." />
+    <meta name="twitter:description" content="A free, self-paced course for developers on building real software with Claude Code: 16 modules, 75 lessons with hands-on exercises, quizzes, a curated video library and tools you can install." />
     <meta name="twitter:image" content="https://iammhador.github.io/agentic-coding/og.png" />
     <script>try{var m=localStorage.getItem("ccfc-mode");if(m==="dark"||(!m&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
-    <style>#boot{font:16px/1.5 system-ui,sans-serif;color:#64748b;display:grid;place-items:center;min-height:100vh;margin:0}</style>
   </head>
   <body>
-    <div id="root"><p id="boot">Loading Agentic Coding with Claude Code…</p></div>
+    <div id="root">
+      <!-- Static copy of the home hero so the headline paints before the app loads; React replaces it. Hidden on other pages. -->
+      <div id="shell">
+        <div class="h-[57px] border-b"></div>
+        <section class="relative overflow-hidden border-b">
+          <div class="relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 pt-12 pb-14 md:gap-12 md:px-6 md:pt-20 md:pb-24 lg:grid-cols-[1.12fr_1fr]">
+            <div>
+              <h1 class="text-[2.75rem] leading-[1] font-bold text-balance sm:text-6xl md:text-[4.6rem] md:leading-[0.98]">Learn to build real software with Claude Code</h1>
+              <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">A free, self-paced course for developers. Go from your first session to running several agents in parallel, with a hands-on exercise in every lesson.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+      <script>
+        // not the home page: hide the hero copy; on a lesson, start fetching its module file now (the app reuses it)
+        if (!/^#?(paths|syllabus)?$/.test(location.hash)) document.getElementById("shell").hidden = true
+        var lm = location.hash.match(/^#m(\d+)-\d+$/) || (location.hash === "#cheatsheet" && [0, "cheatsheet"])
+        if (lm) {
+          var pl = document.createElement("link")
+          pl.rel = "preload"; pl.as = "fetch"; pl.crossOrigin = "anonymous"
+          pl.href = "content/" + (lm[1] === "cheatsheet" ? "cheatsheet" : "m" + ("0" + lm[1]).slice(-2)) + ".html"
+          document.head.appendChild(pl)
+        }
+      </script>
+      <noscript><p style="padding:2rem;font:16px system-ui">This course site needs JavaScript. The lessons are also in the content/ folder of the GitHub repository.</p></noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

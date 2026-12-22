@@ -11,7 +11,7 @@ From your first session to running several agents in parallel.
 &nbsp;
 [![Deploy](https://github.com/iammhador/agentic-coding/actions/workflows/pages.yml/badge.svg)](https://github.com/iammhador/agentic-coding/actions/workflows/pages.yml)
 
-16 modules · 74 lessons · about 12 hours · 95 videos · 161 checked links · updated for Claude Code 2.1.354 (December 2026)
+16 modules · 75 lessons · about 12 hours of reading and 24 of hands-on practice · 95 videos · 161 checked links · updated for Claude Code 2.1.354 (December 2026)
 
 </div>
 
@@ -32,7 +32,7 @@ experience with AI tools.
 
 ## What's inside
 
-- **74 lessons** in 16 modules, with diagrams, prompts you can copy and exercises you run in a real repo
+- **75 lessons** in 16 modules, with diagrams, prompts you can copy and exercises you run in a real repo
 - **Video library**: 95 hand-picked talks and walkthroughs matched to the modules, plus free full courses
 - **Tools and links**: 161 direct links to docs, skills, plugins and MCP servers, each checked by hand
 - **Glossary** of 125 terms, a **cheat sheet** and **learning paths** for different goals

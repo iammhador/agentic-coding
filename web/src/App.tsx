@@ -1,6 +1,8 @@
 import { Component, Suspense, lazy, useEffect, useRef } from "react"
 import type { ErrorInfo, ReactNode } from "react"
-import { AnimatePresence, MotionConfig, motion } from "motion/react"
+import { AnimatePresence, LazyMotion, MotionConfig, m as motion } from "motion/react"
+
+const motionFeatures = () => import("@/lib/motion-features").then((r) => r.default)
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { TopBar, Logo } from "@/components/course/TopBar"
 
@@ -93,7 +95,7 @@ function scrollWhenReady(y: number) {
 /** Hashes that are sections of the home page rather than pages of their own. */
 const HOME_SECTIONS = new Set(["", "paths", "syllabus"])
 
-const cheat = { id: "cheatsheet" as const, title: "Cheat sheet", minutes: 5, moduleId: "" as const, index: -1 as const, n: "" as const }
+const cheat = { id: "cheatsheet" as const, title: "Cheat sheet", minutes: 5, practice: 0, moduleId: "" as const, index: -1 as const, n: "" as const }
 
 function Footer() {
   return (
@@ -186,6 +188,7 @@ export default function App() {
   }
 
   return (
+    <LazyMotion features={motionFeatures} strict>
     <MotionConfig reducedMotion="user">
       <TooltipProvider delayDuration={200}>
         <div className="min-h-screen bg-background">
@@ -194,13 +197,17 @@ export default function App() {
           <AnimatePresence mode="wait" initial={false} onExitComplete={afterExit}>
             <motion.main id="main" tabIndex={-1} className="outline-none" key={key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
               <PageErrorBoundary resetKey={hash}>
-                <Suspense fallback={<div className="min-h-[70vh]" />}>{page}</Suspense>
+                {/* the footer waits for the page, so it doesn't sit on screen and then jump down */}
+                <Suspense fallback={<div className="min-h-screen" />}>
+                  {page}
+                  {!isReader ? <Footer /> : null}
+                </Suspense>
               </PageErrorBoundary>
-              {!isReader ? <Footer /> : null}
             </motion.main>
           </AnimatePresence>
         </div>
       </TooltipProvider>
     </MotionConfig>
+    </LazyMotion>
   )
 }

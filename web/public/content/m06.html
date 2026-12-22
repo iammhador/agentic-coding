@@ -415,3 +415,134 @@
   <details class="quiz"><summary>Why does auto mode drop an allow rule like <code>Bash(*)</code> when you enter it?</summary><p>Because a rule that broad would approve every shell command before the classifier ever saw it, which defeats the point of auto mode. Narrow rules stay because they describe commands you deliberately reviewed.</p></details>
   </div>
 </section>
+
+<section id="m6-4">
+  <p class="lead">Permissions decide what Claude may do. This lesson covers what they don't: whether the code Claude wrote is safe to ship, and where your code, prompts and secrets go once Claude has read them.</p>
+
+  <h2>Review agent code like a new hire's pull request</h2>
+  <p>Agent-written code looks finished, which makes it easy to skim. Review it like a pull request from a capable new hire who doesn't know your threat model yet.</p>
+  <pre data-label="An Express route, before and after review"><code class="language-typescript">// What a thin prompt gets you
+app.get("/api/orders", async (req, res) =&gt; {
+  const { rows } = await db.query(
+    `SELECT * FROM orders WHERE customer_id = ${req.query.customerId}`
+  );
+  res.json(rows);
+});
+
+// What you want
+app.get("/api/orders", requireAuth, async (req, res) =&gt; {
+  const { rows } = await db.query(
+    "SELECT id, total, status FROM orders WHERE customer_id = $1",
+    [req.user.id]
+  );
+  res.json(rows);
+});</code></pre>
+  <p>The first version is open to SQL injection, and it trusts a customer id from the query string, so any caller can read anyone's orders. Check every diff for these:</p>
+  <ul>
+    <li><b>Injection:</b> SQL, shell or HTML built from strings, such as interpolated <code>whereRaw</code>, <code>child_process.exec</code>, <code>dangerouslySetInnerHTML</code> or <code>{!! !!}</code> in Blade.</li>
+    <li><b>Missing authorization:</b> a record loaded by id with no policy, <code>Gate::authorize()</code> or user-scoped query. Logged in is not the same as allowed.</li>
+    <li><b>Secrets in code or logs:</b> keys in config defaults or fixtures, and log lines that dump a whole request or user.</li>
+    <li><b>Unsafe deserialization:</b> PHP <code>unserialize()</code> or Python <code>pickle</code> on user input.</li>
+    <li><b>Over-broad CORS:</b> <code>cors({ origin: true, credentials: true })</code>, or <code>'allowed_origins' =&gt; ['*']</code> on an authenticated API.</li>
+    <li><b>Tests that only test mocks:</b> if auth and the database are both mocked, a green test says nothing about access control.</li>
+  </ul>
+  <p>Prevention is cheaper than review. Put the security requirements in the prompt, like any acceptance criteria (<a href="#m3-4">lesson 3.4</a>):</p>
+  <div class="cmp"><div><p><code>Add an endpoint that returns an invoice by id.</code></p></div><div class="good"><p><code>Add GET /invoices/{invoice}. Only the owner or an admin may see it: use InvoicePolicy, 403 otherwise. No raw SQL. Don't log the invoice. Add feature tests for owner, other user and guest with RefreshDatabase and the real auth middleware. List any security assumptions you made.</code></p></div></div>
+  <p>The last sentence turns hidden decisions ("admins have <code>is_admin</code>") into lines you can check.</p>
+
+  <h2>Let the built-in reviewers take the first pass</h2>
+  <ul>
+    <li><b><code>/security-review</code></b> checks the diff between your branch and the default branch on <code>origin</code> for risks such as injection, auth issues and data exposure. It needs an <code>origin</code> remote. If it fails on <code>origin/HEAD</code>, run <code>git remote set-head origin main</code> (your default branch) and retry.</li>
+    <li><b>The security guidance plugin</b> (<code>/plugin install security-guidance@claude-plugins-official</code>) reviews Claude's changes as it works: a pattern check on each edit, a separate model review of each turn's diff, and a deeper review when Claude commits or pushes. Claude fixes the findings in the same session. It works on all plans, needs Python, and its model reviews add to your usage.</li>
+    <li><b>The Claude Security plugin</b> (<code>/plugin install claude-security@claude-plugins-official</code>, then <code>/claude-security</code>) scans a whole repository or a branch with several agents and suggests patches, which it never applies for you. Scans can use a lot of tokens. Scan only code you own or may test.</li>
+    <li><b>Code Review</b> reviews pull requests on GitHub, on Team and Enterprise plans (<a href="#m12-3">lesson 12.3</a>).</li>
+  </ul>
+  <figure class="fig">
+    <svg viewBox="0 0 680 212" role="img" aria-labelledby="fig-m6-4-t">
+      <title id="fig-m6-4-t">Four review layers from left to right: the security guidance plugin while Claude writes, /security-review before you push, Code Review on the pull request, and your existing scanners in CI. Under all four sits your own review of the diff.</title>
+      <defs><marker id="arr-m6-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--il-ink)"/></marker></defs>
+      <text x="85" y="24" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">In session</text>
+      <text x="255" y="24" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">Before you push</text>
+      <text x="425" y="24" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">On the pull request</text>
+      <text x="595" y="24" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">In CI</text>
+      <rect x="12" y="40" width="146" height="76" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="85" y="66" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">security-guidance</text>
+      <text x="85" y="92" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">while Claude writes</text>
+      <line x1="158" y1="78" x2="180" y2="78" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m6-4)"/>
+      <rect x="182" y="40" width="146" height="76" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="255" y="66" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">/security-review</text>
+      <text x="255" y="92" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">your branch's diff</text>
+      <line x1="328" y1="78" x2="350" y2="78" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m6-4)"/>
+      <rect x="352" y="40" width="146" height="76" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="425" y="66" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Code Review</text>
+      <text x="425" y="92" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">Team, Enterprise</text>
+      <line x1="498" y1="78" x2="520" y2="78" stroke="var(--il-ink)" stroke-width="1.5" marker-end="url(#arr-m6-4)"/>
+      <rect x="522" y="40" width="146" height="76" rx="10" fill="var(--il-surface)" stroke="var(--il-ink)" stroke-width="1.5"/>
+      <text x="595" y="66" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">Your scanners</text>
+      <text x="595" y="92" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="var(--il-muted)">static, dependencies</text>
+      <rect x="12" y="140" width="656" height="52" rx="10" fill="var(--il-primary-soft)" stroke="var(--il-primary)" stroke-width="1.5"/>
+      <text x="340" y="166" font-size="14" text-anchor="middle" dominant-baseline="middle" fill="var(--il-ink)">You read the diff before it merges</text>
+    </svg>
+    <figcaption>Each layer catches some of what the one before it missed, and none of them replaces your own reading of the diff.</figcaption>
+  </figure>
+  <p>The docs are plain about the limits: these reviewers can miss issues, and a review with no findings doesn't mean the code is secure. Use them to raise the floor, and keep reading the diff.</p>
+
+  <h2>Keep secrets out of the conversation</h2>
+  <p>Deny rules from <a href="#m6-2">lesson 6.2</a> keep <code>.env</code> and key files away from Claude's file tools, and the sandbox from <a href="#m6-3">lesson 6.3</a> covers the shell. The rest is habit: never paste a secret into a prompt. Everything in the conversation goes to the model provider, and it is also written to disk. Transcripts are stored in plaintext under <code>~/.claude/projects/</code>, including file contents, command output and pasted text, for 30 days by default (<code>cleanupPeriodDays</code>). Give Claude the name instead: <code>the key is in STRIPE_SECRET; read it with config('services.stripe.secret')</code>.</p>
+  <p>If a secret does end up in a session:</p>
+  <ol class="steps">
+    <li><b>Rotate it</b>Revoke the key where it was issued and make a new one. This is the step that fixes the leak; the rest is cleanup.</li>
+    <li><b>Clear local copies</b><code>claude purge ~/work/my-repo --dry-run</code> lists the transcripts, auto memory and prompt history held for that project. Run it without <code>--dry-run</code> to delete them; it asks before removing anything.</li>
+    <li><b>Clear Anthropic's copies</b>For sessions run with a claude.ai account, search Settings on claude.ai for "Delete sessions stored by Anthropic".</li>
+    <li><b>Skip <code>/feedback</code> in that session</b>A feedback report includes the conversation, code included, and is kept for 5 years.</li>
+  </ol>
+
+  <h2>Know where your code and prompts go</h2>
+  <p>Claude Code sends your prompts and the model's outputs over the network, encrypted with TLS 1.2 or later. The context holds the files and command output Claude read, so assume whatever Claude reads leaves your machine. What happens next depends on the account you sign in with, not the machine:</p>
+  <table>
+    <thead><tr><th>Account</th><th>Used for training?</th><th>Standard retention</th></tr></thead>
+    <tbody>
+      <tr><td>Free, Pro, Max, Ultra</td><td>Only if your model-improvement setting is on</td><td>5 years if on, 30 days if off</td></tr>
+      <tr><td>Team, Enterprise, API</td><td>No, unless your organization opted in</td><td>30 days</td></tr>
+      <tr><td>Bedrock, Agent Platform, Foundry</td><td>No, unless your organization opted in</td><td>Set by that platform</td></tr>
+    </tbody>
+  </table>
+  <p>Consumer users change the setting at claude.ai/settings/data-privacy-controls. <b>Zero data retention</b> (ZDR) is available to qualified Claude for Enterprise accounts; it isn't in the standard plan, and Anthropic enables it per organization. With ZDR, prompts and responses aren't stored after the response is returned, except to comply with law or combat misuse. ZDR turns off features that need stored sessions, such as cloud sessions and <code>/feedback</code>, and doesn't cover data that MCP servers or other integrations process.</p>
+  <p>Separately, Claude Code sends metrics (never code, prompts or file paths), error reports (Pro, Max and Ultra sign-ins only, with known secret patterns redacted), <code>/feedback</code> reports and survey ratings. Each has its own switch: <code>DISABLE_TELEMETRY</code>, <code>DISABLE_ERROR_REPORTING</code>, <code>DISABLE_FEEDBACK_COMMAND</code> and <code>CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY</code>. One variable turns them all off, along with auto-updates and release notes:</p>
+  <pre data-label="~/.claude/settings.json"><code class="language-json">{
+  "env": {
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+  }
+}</code></pre>
+  <p>It also disables feature-flag fetching, which makes Remote Control unavailable. It doesn't stop the WebFetch check that sends a hostname to <code>api.anthropic.com</code>; <code>skipWebFetchPreflight</code> does. On Bedrock, Agent Platform and Foundry, metrics, error reports and <code>/feedback</code> are off by default.</p>
+  <div class="note"><p>These details depend on plan, provider and organization settings. For a compliance decision, read the data usage and zero data retention pages in the docs and your agreement with Anthropic.</p></div>
+
+  <h2>Content and add-ons you didn't write can steer Claude</h2>
+  <p><a href="#m6-3">Lesson 6.3</a> covered prompt injection: an issue, web page, dependency README or pull request description can carry instructions for Claude. When you automate, note that a <code>claude -p</code> run shows neither the workspace trust dialog nor the approval prompt for a repo's <code>.mcp.json</code> servers. Read an outside contributor's issue before you hand it to Claude, and don't pipe untrusted text into a run.</p>
+  <p>Extensions are the other way in, and they run with your permissions:</p>
+  <ul>
+    <li><b>Plugins</b> can run arbitrary code with your user privileges. Their hooks run as shell commands with no permission check, and hooks and MCP servers run outside the sandbox. Read the "Will install" list in <code>/plugin</code>, then the plugin's <code>hooks/hooks.json</code>, <code>.mcp.json</code> and <code>bin/</code> (<a href="#m10-4">lesson 10.4</a>).</li>
+    <li><b>MCP servers</b> receive what Claude sends them, and their output lands in Claude's context. Anthropic does not security-audit MCP servers, and <code>.mcp.json</code> doesn't list servers added at user scope or by plugins (<a href="#m10-2">lesson 10.2</a>).</li>
+    <li><b>Skills</b> are instructions, and a skill's <code>allowed-tools</code> lets Claude use those tools without asking. For a project skill, that holds even in a <code>-p</code> run in a folder you never trusted. Review a repo's skills before you run Claude there (<a href="#m8-2">lesson 8.2</a>).</li>
+  </ul>
+
+  <div class="try"><h3>Try it</h3><ol>
+    <li>In your practice repo, run <code>git switch -c security-practice</code>.</li>
+    <li>Prompt: <code>add an endpoint that returns a user's orders by user id</code>. Check the diff against the six failure classes; note what you find.</li>
+    <li>Commit, then run <code>/security-review</code>. With no remote, ask instead: <code>review the changes on this branch against main for security vulnerabilities</code>. Compare with your notes.</li>
+    <li>On a fresh branch, repeat with a strong prompt that says who may see the data, bans raw SQL and asks for tests against the real auth middleware. Compare the diffs.</li>
+    <li>Open the newest <code>.jsonl</code> file in your project's folder under <code>~/.claude/projects/</code> and search it for a line of code Claude read. Then switch back and delete both branches.</li>
+  </ol><p>What to notice: how much review work the strong prompt saved, and that the code Claude read sits in plaintext on your disk.</p></div>
+
+  <div class="recap"><h2>Recap</h2><ul class="check">
+    <li>Review agent code for injection, missing authorization, leaked secrets, unsafe deserialization, loose CORS and mock-only tests.</li>
+    <li>Put security requirements in the prompt, and ask Claude to list its assumptions.</li>
+    <li><code>/security-review</code>, the two security plugins and Code Review are layers, not a guarantee.</li>
+    <li>Never paste secrets; if one leaks, rotate it first, then clean up.</li>
+    <li>Training and retention follow your account type; disabling nonessential traffic doesn't stop model traffic.</li>
+  </ul>
+  <details class="quiz"><summary>Your company is on the Team plan. Is the code Claude reads at work used to train Anthropic's models?</summary><p>Not under commercial terms, unless the organization opted in. But only if you sign in with the Team account. With a personal Pro or Max account, consumer terms apply and your model-improvement setting decides.</p></details>
+  <details class="quiz"><summary>You set <code>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1</code>. Does your code still leave your machine?</summary><p>Yes. That variable stops telemetry, error reports, feedback, surveys and updates. Your prompts and the files Claude reads still go to the model provider; your account type, provider or ZDR decides how long they are kept.</p></details>
+  <details class="quiz"><summary><code>/security-review</code> finds nothing. Can you merge without reading the authorization code?</summary><p>No. AI reviewers can miss issues, and the docs say so. A clean result doesn't prove each route checks who may see the data, so read the diff and make sure a test runs the real auth middleware.</p></details>
+  </div>
+</section>

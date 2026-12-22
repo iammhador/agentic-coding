@@ -84,15 +84,15 @@
     ],
     "quiz": [
       {
-        "q": "Your CLAUDE.md has a 150-line section on writing database migrations, and most sessions never touch a migration. What does moving it into a skill change?",
+        "q": "You want your React conventions applied whenever Claude edits files in src/components/, but a /react-conventions command makes no sense. Which frontmatter fits?",
         "options": [
-          "Nothing, because CLAUDE.md and skill bodies are both loaded at session start",
-          "Only its description loads each session; the body loads when a migration task comes up",
-          "Claude will follow the migration rules every time without exception, because skills are enforced by the harness",
-          "The section stops costing context entirely, even in sessions that write migrations"
+          "disable-model-invocation: true, plus paths for the component folders",
+          "context: fork, so the conventions are applied in a separate subagent",
+          "user-invocable: false, plus paths that match the component folders",
+          "allowed-tools: Edit, so Claude can apply them without any prompts"
         ],
-        "answer": 1,
-        "explain": "Skills use progressive disclosure: the description is always in context, the body loads on use. That saves context in unrelated sessions. Skills are still guidance the model can decide not to apply, so they are not enforcement, and the body does cost context when the skill runs."
+        "answer": 2,
+        "explain": "user-invocable: false hides the skill from the / menu while Claude can still invoke it, and paths activates it when Claude works with matching files. disable-model-invocation: true sounds similar but does the opposite: only you can start the skill, and its description leaves context, so Claude would never apply it on its own."
       },
       {
         "q": "Your new-endpoint skill starts scaffolding when someone asks to fix a 500 error in an existing endpoint. What should you change first?",
@@ -106,37 +106,37 @@
         "explain": "Claude chooses a skill from its description alone, and the body is not loaded until after that choice, so trigger problems are fixed in the description. Making it manual-only would stop the false trigger but also lose the correct automatic triggers, which is a bigger change than the problem calls for."
       },
       {
-        "q": "The same skill triggers reliably, but the generated tests keep leaving out the 401 case. Where is the fix?",
+        "q": "Your review-changes skill sets context: fork and agent: code-reviewer, and injects !`git diff HEAD`. No allow rule covers git diff. You run /review-changes in auto mode. What happens?",
         "options": [
-          "In the template and the rules in the skill body, making the 401 test explicit",
-          "In the description, adding the words \"401\" and \"unauthorized\" so tests include them",
-          "In when_to_use, so the trigger text mentions authentication and auth failures",
-          "In CLAUDE.md, because a skill body cannot specify individual test cases"
-        ],
-        "answer": 0,
-        "explain": "The description controls whether the skill is chosen, and that part works. What Claude produces once the skill runs comes from the body and its templates, so that is where the missing case belongs. Editing trigger text cannot change the output."
-      },
-      {
-        "q": "A teammate says the project skill new-endpoint behaves differently on their machine than on everyone else's. What is the most likely cause to check first?",
-        "options": [
-          "Project skills are cached per machine until /reload-skills is run on a schedule",
-          "A plugin skill also named new-endpoint is overriding the project skill on their machine",
-          "They have a same-named personal skill in ~/.claude/skills/, which wins",
-          "Their CLAUDE.local.md mentions the skill, which changes how and when it is loaded"
-        ],
-        "answer": 2,
-        "explain": "Precedence for same-named skills is enterprise, then personal, then project, so a personal copy in ~/.claude/skills/ silently wins. Plugin skills are namespaced as /plugin-name:skill-name and cannot collide with yours, which rules out the tempting plugin answer."
-      },
-      {
-        "q": "You are writing a deploy skill. Which frontmatter choice fits best, and why?",
-        "options": [
-          "user-invocable: false, so only Claude can start a deploy when it judges the time is right",
-          "disable-model-invocation: true, so only you start it, and it costs no context until used",
-          "No invocation fields, so Claude can deploy on its own whenever a task finishes and tests pass",
-          "context: fork, which prevents the skill from running commands with side effects"
+          "The classifier approves git diff and the review runs normally",
+          "The skill aborts; add allowed-tools: Bash(git diff *) to fix it",
+          "Claude Code prompts you to approve git diff before the skill loads",
+          "The reviewer runs git diff itself, since the diff is missing"
         ],
         "answer": 1,
-        "explain": "Anything with side effects you want to start yourself should be manual-only, and that setting also removes the description from context in sessions where you do not deploy. user-invocable: false does the opposite of what you want: it hides the skill from you and leaves it to Claude. Forking changes where the skill runs, not whether it can act."
+        "explain": "Injected commands never prompt. Because this skill forks into a subagent, an unmatched command aborts it with a permission check failure, even in auto mode. Pre-approving it with allowed-tools: Bash(git diff *) fixes it. Expecting a prompt is the tempting answer, but injection runs before Claude sees the skill and never asks. The reviewer has no Bash, so it can't fetch the diff either."
+      },
+      {
+        "q": "Your repo has a project skill named deploy. You install a plugin that also ships a skill named deploy. What happens when you type /deploy?",
+        "options": [
+          "Your project skill runs; the plugin's is /plugin-name:deploy",
+          "The plugin's skill runs, because plugins load after the repo's skills",
+          "Claude Code refuses to load the plugin until one skill is renamed",
+          "Claude picks whichever of the two descriptions fits your message"
+        ],
+        "answer": 0,
+        "explain": "Plugin skills are namespaced as /plugin-name:skill-name, so they never collide with yours. /deploy still means the project skill. Name clashes that shadow a skill happen between enterprise, personal and project skills, not with plugins."
+      },
+      {
+        "q": "A teammate saves the team's security checklist as .claude/skills/security-review/SKILL.md. What happens when someone in the repo types /security-review?",
+        "options": [
+          "The built-in review runs, because built-in commands always win",
+          "Both run: the built-in review first, then the team's checklist",
+          "Claude Code asks which of the two commands you meant to run",
+          "The team's skill runs in place of the built-in /security-review"
+        ],
+        "answer": 3,
+        "explain": "A skill with the same name as a bundled skill or a built-in command replaces it. That is why the lesson names its skill security-checklist: the team checklist should complement the built-in review, not hide it. Assuming built-ins always win is the tempting mistake."
       }
     ]
   },
@@ -229,26 +229,26 @@
     ],
     "quiz": [
       {
-        "q": "Your CLAUDE.md says \"never edit files in src/gen/\", and Claude edited one during a long refactor. What is the best response?",
+        "q": "You have corrected Claude twice this week for commit messages that say what changed but not why. A teammate suggests writing a hook for it. What fits best?",
         "options": [
-          "Reword the CLAUDE.md line in capital letters and move it to the top so it stands out",
-          "Move the rule into a skill so it loads whenever generated files are involved",
-          "Add a PostToolUse hook on Edit|Write that warns Claude when it touches src/gen/",
-          "Add a deny rule or a PreToolUse hook on Edit|Write that blocks paths under src/gen/"
+          "A Stop hook that exits 2 until the latest commit message contains a reason",
+          "Better CLAUDE.md guidance on commit messages, since this is judgment",
+          "A deny rule on Bash(git commit *) so that only you can create commits",
+          "A PostToolUse hook on Bash that reverts any commit with a short message"
         ],
-        "answer": 3,
-        "explain": "The rule is mechanical and has no exceptions, so it should not depend on the model remembering it. A PreToolUse hook or deny rule stops the edit before it happens. A PostToolUse hook is tempting, but it fires after the edit has already landed, and CLAUDE.md or skill wording is still guidance."
+        "answer": 1,
+        "explain": "The module's rule of thumb: a repeated mechanical correction calls for a hook, a repeated judgment call calls for better CLAUDE.md guidance. Whether a message explains why is judgment, and the module names \"write good commit messages\" as a poor fit for hooks. A Stop hook that looks for a reason sounds strict, but a script can only match words, not tell whether the reason is real."
       },
       {
-        "q": "A PreToolUse guard has a bug and exits with code 127. It has no onFailure setting. What happens to the tool call it was meant to block?",
+        "q": "Your format hook runs on PostToolUse with the matcher \"Edit\". Files Claude changes come out formatted, but new files it creates do not. Why?",
         "options": [
-          "The tool call runs, because only exit code 2 blocks",
-          "The tool call is blocked, because any non-zero exit is a failure",
-          "Claude Code pauses and asks you whether to proceed",
-          "The session ends with an error so you can fix the hook"
+          "PostToolUse fires only for edits to existing files, never for new ones",
+          "New files are formatted later, by the Stop hook at the end of the turn",
+          "New files come from the Write tool, and \"Edit\" matches only the Edit tool",
+          "The matcher is a regex, so \"Edit\" needs ^ and $ before it matches anything"
         ],
-        "answer": 0,
-        "explain": "Exit 2 is the blocking code. Any other non-zero code is a non-blocking error, so the action proceeds unless the handler sets onFailure to block. Assuming every failure blocks is the mistake that leaves broken guards waving actions through."
+        "answer": 2,
+        "explain": "On tool events the matcher is tested against the tool name, and a matcher made only of letters is an exact name. Claude creates files with Write, so the matcher should be \"Edit|Write\". PostToolUse fires after any successful tool call, so the event is not the problem. Only matchers with other characters are treated as regexes."
       },
       {
         "q": "What does blocking a Stop hook (exit 2 with a reason) actually do?",
@@ -273,15 +273,15 @@
         "explain": "Regex checks on shell strings are a speed bump, because the same command can be written many ways. Deny rules and the sandbox are the real control, and a PreToolUse hook with onFailure: \"block\" adds a clear message as a second layer. A prompt hook is slower, costs tokens and is not deterministic, so it should not stand alone."
       },
       {
-        "q": "Your hook works when you pipe JSON into it by hand, but inside Claude Code it behaves as if it returned nothing. What is a likely cause?",
+        "q": "A team format hook on PostToolUse for Edit|Write runs npx prettier --write . after every edit. Sessions now stall for seconds after each change. What is the best fix?",
         "options": [
-          "Hooks cannot read stdin inside a session, only when run from a terminal",
-          "Claude Code passes the event as command-line arguments, so the hook read an empty stdin",
-          "Claude Code ignores JSON output from command hooks and reads only the exit code",
-          "A shell profile or other code printed to stdout, so it is no longer pure JSON"
+          "Turn it into a prompt hook so a fast model decides when formatting is needed",
+          "Remove the timeout so the hook never cuts a slow formatting run short",
+          "Change the matcher to \"*\" so it runs once per turn instead of per edit",
+          "Format only the edited file, with node_modules/.bin/prettier instead of npx"
         ],
         "answer": 3,
-        "explain": "A command hook's stdout must contain only the JSON object, so anything else printed there, such as shell profile output, breaks parsing. Send diagnostics to stderr, and use claude --debug and the debug log to see what the hook produced. Hooks do receive JSON on stdin, and JSON output is supported."
+        "explain": "The hook fires after every edit, so each run must be small: format the one file in tool_input.file_path and call the local binary, which starts faster than npx and never offers to download a package. A prompt hook is slower and costs tokens on every match. A \"*\" matcher makes the hook fire after every tool call, so it runs more often, not less."
       }
     ]
   },
@@ -370,26 +370,26 @@
     ],
     "quiz": [
       {
-        "q": "Your team wants Claude to query the staging PostgreSQL database while debugging. Everyone has psql installed and working credentials. What should you try first?",
+        "q": "A vendor's docs offer its hosted MCP server at an SSE endpoint and at an HTTP endpoint. Which do you add, and how?",
         "options": [
-          "A PostgreSQL MCP server at user scope, so it is available in every project",
-          "psql through Bash with permission rules, and an MCP server only if needed",
-          "A skill that contains the connection string and password so Claude can connect",
-          "A project-scope MCP server in .mcp.json with the credentials inline for the team"
+          "The HTTP endpoint, with claude mcp add --transport http and its URL",
+          "The SSE endpoint, since SSE is the standard transport for remote servers",
+          "Either one over stdio, since stdio is the default for claude mcp add",
+          "The SSE endpoint, since Claude Code tries SSE first and falls back to HTTP"
         ],
-        "answer": 1,
-        "explain": "Claude knows psql well, it costs no context when unused, and permission rules can scope it. An MCP server earns its place if you want something narrower than a shell, such as read-only queries with a read-only user. Credentials never belong in a skill or committed config."
+        "answer": 0,
+        "explain": "HTTP is the recommended transport for remote servers, and SSE is deprecated. Claude Code tries HTTP first and only falls back to SSE for servers that haven't moved. stdio is the default for claude mcp add, but it starts a local process, so it can't reach a hosted URL."
       },
       {
-        "q": "Why can an MCP server whose tools are all read-only still be a security risk?",
+        "q": "You added the Sentry MCP server, which uses OAuth, and wrote a nightly script that runs claude -p to list new errors. Nobody has signed in to Sentry through Claude Code yet. What happens?",
         "options": [
-          "Read-only servers can still write files on your machine through the MCP protocol",
-          "Read-only servers bypass permission rules, so their calls are never checked",
-          "What it returns enters Claude's context and can carry instructions to misuse other tools",
-          "It cannot be; a server with only read-only tools has no way to cause harm"
+          "The run opens a browser window and waits until someone signs in to Sentry",
+          "The run signs in to Sentry with your Claude subscription login",
+          "The run works, because claude -p skips MCP authentication",
+          "It can't use Sentry; sign in once interactively, then script it"
         ],
-        "answer": 2,
-        "explain": "Prompt injection travels through content others control: web pages, issue text, tickets. Read-only limits what the server itself can change, not what the returned text can ask Claude to do with Bash or file edits. Read-only credentials and permission rules on write tools reduce the risk."
+        "answer": 3,
+        "explain": "claude -p runs can't complete an OAuth sign-in. Authenticate first in an interactive session through /mcp, or with claude mcp login sentry, and the script can use the server after that. Nobody is there to finish a browser sign-in in a scripted run, and your Claude login is not a Sentry login."
       },
       {
         "q": "A server named api exists at local scope with one URL and at project scope in .mcp.json with a different URL and extra headers. What does Claude Code use?",
@@ -403,26 +403,26 @@
         "explain": "Precedence is local, then project, then user, and the winning definition is used whole. Expecting a merge is the tempting mistake: headers defined only in .mcp.json will not apply if a local entry with the same name exists."
       },
       {
-        "q": "You moved your format hook into a plugin. It works in the repo where you built it and fails with \"No such file or directory\" everywhere else. What is the likely mistake?",
+        "q": "You moved the Playwright server from your repo's .mcp.json into your team plugin. Now every browser step asks for approval, though .claude/settings.json allows mcp__playwright__*. Why?",
         "options": [
-          "The plugin was installed at user scope instead of project scope",
-          "Plugin hooks only run after you run /reload-plugins once in each repo",
-          "The plugin manifest is missing a version field, so other repos skip it",
-          "The command still uses $CLAUDE_PROJECT_DIR instead of ${CLAUDE_PLUGIN_ROOT}"
-        ],
-        "answer": 3,
-        "explain": "The hook command still points at $CLAUDE_PROJECT_DIR/.claude/hooks/format.sh. $CLAUDE_PROJECT_DIR is the repo the session started in, so the script only exists in the original repo. ${CLAUDE_PLUGIN_ROOT}/scripts/format.sh resolves to the plugin's own folder wherever it is installed. Scope and version do not change path resolution."
-      },
-      {
-        "q": "Playwright MCP let Claude reproduce and verify a signup fix. Why also have Claude write a Playwright test file for the same flow?",
-        "options": [
-          "Playwright MCP cannot submit forms, so the test file is needed to finish the check",
-          "It runs in CI on every change with no Claude or tokens, so it catches regressions",
-          "MCP results are shown only to Claude, so you have no record of what was checked",
-          "The test file is required before Claude Code will connect the Playwright MCP server"
+          "Tools from plugin MCP servers can't be pre-approved and always prompt",
+          "Plugin MCP tools get longer names, so the old allow rule doesn't match",
+          "The plugin's .mcp.json must sit inside .claude-plugin/ for rules to apply",
+          "Allow rules in .claude/settings.json are ignored for any plugin's tools"
         ],
         "answer": 1,
-        "explain": "The MCP run is a one-off check inside a session. A committed test runs with no Claude, no MCP server and no tokens, and protects the result on every future change. MCP is for exploring and verifying while working; the test runner is for your suite."
+        "explain": "Tools from a plugin's MCP servers are named mcp__plugin_<plugin>_<server>__<tool>, so a rule written for mcp__playwright__* stops matching. Update the allow rule, and any hook matchers, to the new names. Only plugin.json belongs in .claude-plugin/; the plugin's .mcp.json sits at the plugin root."
+      },
+      {
+        "q": "Users report that search on your Laravel app's /products page finds nothing for accented words. The dev server runs on http://localhost:8000 and Playwright MCP is set up. Which prompt gets the most useful browser run?",
+        "options": [
+          "Use the browser to test the search page thoroughly and report anything broken",
+          "Read the search controller and tell me whether accented queries would match",
+          "Open localhost:8000/products, search \"café\" and check that \"Café Bistro\" is listed",
+          "Open the products page, try a few searches, and fix whatever looks wrong"
+        ],
+        "answer": 2,
+        "explain": "Good browser prompts give the URL, the exact input and what success looks like, so Claude has a pass or fail check it can repeat after the fix. \"Test it thoroughly\" sounds diligent, but Claude has to guess what to try and when it's done. Reading the controller skips the browser, which is the one check that shows what users see."
       }
     ]
   },
@@ -515,37 +515,37 @@
     ],
     "quiz": [
       {
-        "q": "A teammate says, \"We already use plan mode, so specs add nothing.\" What is the strongest counterargument?",
+        "q": "Your team has four tickets this sprint. Which one most deserves an OpenSpec change with full specs?",
         "options": [
-          "Plan mode cannot read the codebase, so its plans are less accurate than specs",
-          "Specs make Claude write code faster, because it can skip the planning step",
-          "A plan stays on one machine; a spec lives in the repo and records what must not change",
-          "Plan mode is deprecated, and OpenSpec is now the built-in way to plan"
-        ],
-        "answer": 2,
-        "explain": "Plans are saved under ~/.claude/plans/, outside the repo, are used by one task, and nobody reads them after it ships. Specs are reviewed by the team, persist and tell future sessions what is deliberate. The two complement each other: the spec says what, a plan works out how."
-      },
-      {
-        "q": "Claude's MODIFIED block for \"Redeem a reset link\" contains only the one scenario you asked to change. What happens if you archive it as is?",
-        "options": [
-          "The other scenarios are lost, because MODIFIED replaces the whole requirement",
-          "The archive merges the new scenario in and keeps the existing ones unchanged",
-          "The archive stops with an error that lists the scenarios the block left out",
-          "Nothing is lost; archiving keeps the old requirement next to the new one"
+          "Change who may delete a shared project, which the mobile app and support rely on",
+          "Bump the ORM to its next minor version; the test suite covers every query",
+          "Fix a typo in the sign-up email subject line that a customer pointed out",
+          "Build a throwaway dashboard prototype to show at Friday's product demo"
         ],
         "answer": 0,
-        "explain": "MODIFIED replaces the requirement wholesale, so the scenarios left out disappear from the main spec at archive time. Assuming a line-by-line merge is the tempting error. The fix is to paste the full current requirement and edit only what should change."
+        "explain": "A spec pays off when the change touches behavior a user or another system depends on and more than one person needs to agree. Deletion rights affect the mobile app and support, so the decision is the hard part. A dependency bump changes no visible behavior, a typo fix is obvious, and a throwaway prototype gets a spec only once you build the real version."
       },
       {
-        "q": "Halfway through /openspec-apply-change, Claude finds that the session library cannot revoke sessions per user, which a requirement depends on. What should you do?",
+        "q": "To make every proposal list affected API endpoints, a developer added a line to .claude/skills/openspec-propose/SKILL.md. After the team runs openspec update, the line is gone. Where should it have gone?",
         "options": [
-          "Let Claude finish the other tasks and leave that requirement unimplemented",
-          "Tell Claude to skip the task and tick its checkbox so apply can finish",
-          "Archive the change now and fix the gap in a follow-up change next sprint",
-          "Stop, revise the change with /openspec-update-change, review it, then resume"
+          "In openspec/project.md, which every OpenSpec skill reads first",
+          "Back in the same SKILL.md, after a run of openspec update --dry-run",
+          "In a rules entry for proposal artifacts in openspec/config.yaml",
+          "In the current change's proposal.md, so later changes inherit it"
         ],
-        "answer": 3,
-        "explain": "Code that ships without the behavior while the spec still claims it creates exactly the drift spec-driven development is meant to prevent. Revising the requirement or the design with /openspec-update-change keeps code and spec in agreement before anything is archived."
+        "answer": 2,
+        "explain": "openspec update replaces the built-in skill folders entirely, so edits inside them are lost. Instructions for one artifact type belong under rules in config.yaml, which OpenSpec applies whenever it writes that artifact; your own separately named skill also works. --dry-run only previews what update will replace. project.md is from old versions, and its content moved to config.yaml."
+      },
+      {
+        "q": "Reviewing a spec delta, you spot one scenario headed \"### Scenario: Expired link\" with WHEN and THEN steps. The other scenarios use four hashes. What do you do?",
+        "options": [
+          "Leave it, because the WHEN and THEN steps are what the tooling looks for",
+          "Change it to four hashes; a three-hash scenario is silently skipped",
+          "Leave it, since openspec validate --strict would have flagged the heading",
+          "Rewrite it as plain bullets under the requirement text so that it parses"
+        ],
+        "answer": 1,
+        "explain": "Each scenario heading needs exactly four hashes. A scenario with three hashes, or written as plain bullets, isn't seen by the tooling, and no error message tells you, so the expired-link rule would quietly have no scenario. Trusting validate is the tempting mistake: the module warns that this one fails without any error."
       },
       {
         "q": "A product manager asks for the reset page to say \"No account found for that email\", which contradicts a requirement to show the same message either way. What is the right first move?",
@@ -559,15 +559,15 @@
         "explain": "Explore reads and reasons without writing code, which turns a vague worry into a specific decision. If the team agrees to drop the protection, it goes through a proposal with a MODIFIED or REMOVED delta marked BREAKING. Specs can change, but on purpose and through review, not by hand-editing the source of truth."
       },
       {
-        "q": "Would you write an OpenSpec spec for upgrading your test runner to its next major version?",
+        "q": "A hotfix raised the reset email limit from 3 to 5 per hour. It shipped without an OpenSpec change, so the spec still says 3. The team has agreed to keep 5. What do you do?",
         "options": [
-          "Yes, every change needs at least one ADDED requirement before it can be archived",
-          "Yes, with a design.md that records which test runner features you depend on",
-          "No; it changes no behavior, so use plan mode or a change with skip_specs: true",
-          "No, because OpenSpec cannot track dependency or tooling changes in any form"
+          "Leave the spec; the next change to password reset will correct it",
+          "Revert the hotfix so that production matches the spec again",
+          "Add a line to CLAUDE.md saying the spec's limit is out of date",
+          "Write a small change whose delta says 5 per hour, review it and archive it"
         ],
-        "answer": 2,
-        "explain": "Specs describe user-visible behavior, and an upgrade has none to describe; the existing tests passing is the acceptance criterion. Use plan mode, or a change with skip_specs: true if your team tracks all work as changes. skip_specs exists for this case, so the tempting \"OpenSpec cannot track it\" answer is wrong."
+        "answer": 3,
+        "explain": "The spec is only the source of truth if you correct it when it's wrong. A small change whose delta describes what production does now gets reviewed and archived like any other. Waiting for the next change leaves openspec/specs/ describing behavior that isn't true, a CLAUDE.md note adds a second place to disagree, and reverting ignores what the team decided."
       }
     ]
   },
@@ -671,48 +671,48 @@
         "explain": "With no explicit mode, -p starts in the default (manual) mode and denies calls that would need approval unless a PermissionRequest hook or --permission-prompt-tool approves them. Reads in the working directory still work. Adding --allowedTools \"Write\" lets the second attempt succeed."
       },
       {
-        "q": "Your CI job runs claude -p without --bare on every pull request, including PRs from forks. What could a malicious PR do?",
+        "q": "Your script pipes a list of 20 files into a while read loop and runs claude -p on each one to fix lint errors. Only the first file gets fixed, and the loop ends. What went wrong?",
         "options": [
-          "Add a hook or MCP server to the repo config, which CI runs with its secrets",
-          "Nothing, because -p always shows the workspace trust dialog before loading config",
-          "Only change the review comment Claude posts, since -p cannot run project hooks",
-          "Read your laptop's ~/.claude/settings.json through the runner's network access"
+          "The first run read the rest of the file list from stdin as its input",
+          "claude -p exits non-zero after one file, and that ends the while loop",
+          "--max-turns caps the whole loop, so later files had no turns left",
+          "Each claude -p run locks the repo, so the later runs exit at once"
         ],
         "answer": 0,
-        "explain": "A non-bare -p run discovers hooks in .claude/settings.json and servers in .mcp.json and shows no trust dialog, so the PR's configuration becomes instructions your job executes with its secrets available. --bare skips that discovery. The trust dialog only appears in interactive sessions."
+        "explain": "Inside a while read loop, stdin is the list of files, and claude -p reads piped stdin as input. Without < /dev/null on the claude line, the first run swallows the remaining file names and the loop has nothing left to read. --max-turns limits each run separately, not the whole script."
       },
       {
-        "q": "Claude pushed a fix to a PR branch through the action, but your CI checks never ran on that commit. Why?",
+        "q": "Your CI job ran claude -p with CLAUDE_CODE_OAUTH_TOKEN set as a secret. After you add --bare for safety, the job fails to authenticate. Why?",
         "options": [
-          "The action pushes to a hidden branch, which your CI workflows do not watch",
-          "It pushed with GITHUB_TOKEN, and those pushes do not trigger other workflows",
-          "GitHub skips CI for commits whose author is the Claude GitHub App",
-          "The workflow was missing the id-token: write permission that CI needs"
-        ],
-        "answer": 1,
-        "explain": "The workflow passes github_token: ${{ secrets.GITHUB_TOKEN }}, and GitHub does not start other workflows from pushes made with GITHUB_TOKEN, to prevent loops. Leave github_token out so the action signs in as the Claude GitHub App, or pass a custom app token."
-      },
-      {
-        "q": "A pre-commit hook uses claude -p with --json-schema and blocks the commit when structured_output.ok is not true. Why should it check that structured_output exists first?",
-        "options": [
-          "Because --json-schema only works together with --bare, and the hook may not set it",
-          "Because structured_output is always present, but may hold empty text instead of an object",
-          "Because jq cannot read a nested field like .ok without checking its parent first",
-          "Because the field is absent when the run fails, so an API error would block the commit"
-        ],
-        "answer": 3,
-        "explain": "structured_output is absent when the run fails or declines. A missing field makes jq return null, the comparison with true fails, and the hook blocks as if a real problem were found. Checking first lets the hook fail open with a warning, which keeps a flaky check from getting uninstalled."
-      },
-      {
-        "q": "Two weeks after rolling out automated PR review, developers say they no longer read its comments. What is the best fix?",
-        "options": [
-          "Switch to the most capable model so its comments are sharper and more relevant",
-          "Run the review on every push instead of only when a PR opens, so it stays current",
-          "Tell it what not to flag, lower its comment limit, and let it post nothing",
-          "Give the review job write access so it can fix issues instead of commenting"
+          "--bare also skips environment variables, so the job sees no credentials",
+          "--bare works only inside claude-code-action, not in a plain CI step",
+          "Bare mode signs in only with ANTHROPIC_API_KEY, not that token",
+          "The token is rejected whenever a run skips the workspace trust dialog"
         ],
         "answer": 2,
-        "explain": "The problem is noise, and the cure is telling the reviewer what not to flag: sample its comments, add the nitpick and false-positive categories to the \"do not comment on\" list, lower the comment limit and allow it to post nothing. A bigger model does not fix unclear instructions, more frequent runs add cost and noise, and write access breaks the rule that review jobs stay read-only."
+        "explain": "Bare mode authenticates with ANTHROPIC_API_KEY. It doesn't use your subscription login or CLAUDE_CODE_OAUTH_TOKEN, so the job needs an API key secret. It still reads environment variables, which is how it finds the API key, and the module's own CI example pipes gh pr diff into claude --bare -p in a plain step."
+      },
+      {
+        "q": "A maintainer with write access comments @claude on a pull request from a fork. The workflow run is green, but Claude never replies. What happened?",
+        "options": [
+          "Fork PRs are skipped by default, and the step still reports success",
+          "The trigger phrase is /claude, so the @claude comment matched nothing",
+          "Claude answers on issues only, not in pull request conversations",
+          "Claude replied in the Actions log, because fork PRs can't get comments"
+        ],
+        "answer": 0,
+        "explain": "The action doesn't run on pull requests from forks unless you set allow_fork_prs: \"true\", and the step still succeeds. That's why a green run, or a passing required check, doesn't mean Claude looked at the PR. The trigger is @claude, not /claude, and issue_comment fires for pull request conversations as well as issues."
+      },
+      {
+        "q": "Your team uses the documented review workflow. Authors push to their PRs many times a day, and the review bill is far higher than expected. What change targets the main cause?",
+        "options": [
+          "Give the job contents: write so it fixes problems instead of commenting",
+          "Drop synchronize from the triggers and let authors ask for re-reviews by label",
+          "Add paths-ignore for test files so each review run reads less code",
+          "Switch to the most capable model so each review needs fewer turns"
+        ],
+        "answer": 1,
+        "explain": "The documented workflow also reviews on synchronize, which means every push to the PR. Reviewing when a PR opens or leaves draft, with a label such as claude-review for re-reviews, removes most runs. paths-ignore is for docs and generated files; skipping tests hides changes the checklist wants reviewed. A more capable model costs more per run, and a review job should never get write access."
       }
     ]
   },
@@ -805,59 +805,59 @@
     ],
     "quiz": [
       {
-        "q": "Two tasks touch completely different source files, but both add a column to the orders table. Should they run in parallel?",
+        "q": "You fix a wrong API URL in .env inside a claude -w session and change nothing else. When you exit, the worktree has no other changes. What happens to your fix?",
         "options": [
-          "Yes, because git only reports conflicts when two branches change the same files",
-          "Only if both sessions share one database so they see each other's changes",
-          "Yes, as long as each task runs in its own worktree on its own branch",
-          "Probably not; run them in sequence, or give each worktree its own database"
-        ],
-        "answer": 3,
-        "explain": "Shared state outside the code matters as much as shared files. Both tasks create migrations on the same table, so they can conflict in ordering and in local database state. Separate worktrees isolate files, not a shared database, so if you do run them in parallel, expect to fix migration order at merge time."
-      },
-      {
-        "q": "You start claude -w hotfix expecting it to include three unpushed local commits, and they are missing. Why?",
-        "options": [
-          "worktree.baseRef defaults to \"fresh\", which branches from the remote default branch",
-          "Worktrees only include committed files that are older than one day",
-          "claude -w always starts the worktree from an empty branch with no history",
-          "Unpushed commits are stashed when a worktree is created and come back when you exit it"
-        ],
-        "answer": 0,
-        "explain": "The default branches from the remote default branch, not your current HEAD. Push the commits first or set worktree.baseRef to \"head\". Worktrees share history, so the commits exist; the new branch just does not start from them."
-      },
-      {
-        "q": "Three branches are ready: a large feature, a one-file bug fix, and a branch adding a shared helper the feature could use. What merge order fits best?",
-        "options": [
-          "Feature first, since it took the most work and is the riskiest",
-          "Shared helper, then the bug fix, then the feature",
-          "Bug fix, then the feature, then the helper",
-          "All three at once to avoid repeated rebases"
-        ],
-        "answer": 1,
-        "explain": "Foundations go first so later branches can build on them, small low-risk changes next, and the large feature last so it rebases once onto everything and is reviewed in its final context."
-      },
-      {
-        "q": "A cloud session produced unformatted code because a formatter hook you rely on never ran. Why?",
-        "options": [
-          "Cloud sessions disable all hooks, including project hooks committed to the repo",
-          "The hook only runs in the cloud if the session is started with --bare",
-          "Cloud sessions do not read your local ~/.claude/settings.json, where that hook lives",
-          "Cloud sessions skip formatting hooks to keep their diffs small and fast to review"
+          "Claude asks whether to keep the worktree, since the .env file changed",
+          ".worktreeinclude copies the changed .env back to the main checkout",
+          "It counts as clean, so the worktree is removed and your fix is lost",
+          "It stays, because worktrees are only removed after cleanupPeriodDays"
         ],
         "answer": 2,
-        "explain": "Cloud sessions run on a managed VM. Your local settings and user- or local-scope plugins are not available there, so personal hooks do not follow you. Anything the session depends on, such as formatting config, project settings and scripts, needs to be committed to the repo or run in CI."
+        "explain": "Claude ignores gitignored files when it decides whether a worktree is clean, so an .env edit doesn't count as work, and a clean worktree is removed on exit. .worktreeinclude only copies files into new worktrees, never back. Make config changes in the main checkout."
       },
       {
-        "q": "You have a well-specified bug fix with a failing test that defines done, and a feature that needs design judgment. How do you split them?",
+        "q": "You rebase a feature branch onto main and git stops on a conflict in package-lock.json. What should Claude do?",
         "options": [
-          "Bug fix in a background session, feature in the foreground to answer its questions",
-          "Feature in a background session so it can work uninterrupted, bug fix in the foreground",
-          "Both in the same session, so the feature can reuse what the bug fix taught Claude",
-          "Both as background sessions, checking agent view once at the end of the day"
+          "Merge the two lockfile versions by hand, keeping both sides' entries",
+          "Take main's lockfile, then reinstall the packages this branch added",
+          "Delete package-lock.json and node_modules, then run a fresh install",
+          "Keep this branch's lockfile, since it has the newest dependencies"
+        ],
+        "answer": 1,
+        "explain": "Don't hand-merge lockfiles. Taking main's version and reinstalling what the branch added lets npm regenerate a consistent lockfile. A hand merge looks careful but easily produces a lockfile that matches neither side. Deleting the lockfile throws away every pinned version."
+      },
+      {
+        "q": "During a claude -w session, Claude runs a shell script that uses cp to copy generated files into the main checkout. What happens?",
+        "options": [
+          "Claude Code blocks it, since isolated sessions can't write to the main checkout",
+          "Git refuses it, since the main checkout's branch is in use by another worktree",
+          "The copy lands in the worktree, since Claude rewrites the target path",
+          "It succeeds: the guard covers Edit, Write and git, not shell commands like cp"
+        ],
+        "answer": 3,
+        "explain": "In an isolated session, Claude Code blocks Edit and Write calls aimed at the main checkout and git commands redirected there. That stops a confused agent from editing the wrong copy, but it isn't a security boundary: cp or a script can still write anywhere your user can. For real containment, use sandboxing."
+      },
+      {
+        "q": "You dispatched a bug fix with claude --bg. A teammate asks whether it will merge into main on its own once it finishes. What do you tell them?",
+        "options": [
+          "No. It pushes its branch and may open a draft PR, but we merge it",
+          "Yes. Once its tests pass it merges, unless branch protection stops it",
+          "No. Its commits stay in the worktree until you attach and push them",
+          "Yes, but only into main in your local clone, never on the remote"
         ],
         "answer": 0,
-        "explain": "Low-supervision work belongs in the background, leaving your live attention for the task that needs it. Backgrounding the feature is tempting, but it is the task most likely to block on you, and checking only once a day leaves blocked sessions idle."
+        "explain": "When a background session finishes and the repo has a remote, it commits and pushes its branch and may open a draft pull request. It never pushes to main or master, never force-pushes and never merges. Merging stays your job, after review."
+      },
+      {
+        "q": "Today's backlog has a billing page, an admin audit log, and a major version bump of your ORM. You want to run two of them in parallel. Which pair splits best?",
+        "options": [
+          "The upgrade and the audit log, since the log only adds new files",
+          "The upgrade and the billing page, since different teams own them",
+          "All three at once, each in its own worktree with its own database",
+          "The billing page and the audit log; run the ORM upgrade on its own"
+        ],
+        "answer": 3,
+        "explain": "Features in different areas parallelize well. A dependency upgrade next to anything else invites lockfile conflicts, and a major ORM bump can touch code the other tasks rely on. Separate worktrees and databases keep files and data apart while you work, but they don't prevent the conflicts you meet at merge time."
       }
     ]
   },
@@ -950,59 +950,59 @@
     ],
     "quiz": [
       {
-        "q": "Why does Standup store each entry's day as a YYYY-MM-DD string in the team time zone instead of a timestamp?",
+        "q": "You ask Claude to add the missing validateEntry tests from the spec and tell it not to change entries.ts. A new test for the 1000-character limit fails. What should happen next?",
         "options": [
-          "Strings take less space than timestamps in SQLite, which keeps the database small",
-          "A standup belongs to a calendar day, and an instant falls on different days by time zone",
-          "Prisma cannot store timestamps in SQLite, so a string is the only option",
-          "It lets each user's browser decide the day, so every entry matches that user's local calendar"
-        ],
-        "answer": 1,
-        "explain": "Converting an instant back to a day depends on who converts it, which puts evening entries on the wrong day. Computing the day once, in one known time zone, removes the ambiguity, and the strings sort correctly as text. Letting each browser decide is the tempting option, but it reintroduces exactly the disagreement the decision is meant to remove."
-      },
-      {
-        "q": "The spec says one entry per member per day. Why enforce it with a unique index instead of only in the server action?",
-        "options": [
-          "Server actions cannot read the database, so they have no way to check for an existing entry",
-          "The unique index makes the form submit faster, because Prisma skips validation",
-          "An app check can be bypassed by a race or a script; the index holds for every writer",
-          "Spec rules must always live in the database schema and never in application code"
+          "Claude adjusts validateEntry until the suite is green, then reports back",
+          "Claude deletes the failing test, since the spec may be out of date",
+          "Claude shows you the failure, and you decide if code or test is wrong",
+          "Claude marks the test as skipped and lists it as a follow-up task"
         ],
         "answer": 2,
-        "explain": "Two quick submits, a future code path or a script can slip past an application check. The database constraint makes the rule true regardless, and it gives Prisma the compound key for the upsert. That does not mean code checks are wrong; validation still belongs in code for good error messages."
+        "explain": "A failing test written from the spec is information: either the code misses a rule or the test misreads it, and you decide which. Quietly editing the implementation to pass Claude's own test is exactly what \"do not change entries.ts\" prevents. Deleting or skipping the test hides the question."
       },
       {
-        "q": "Claude used toISOString() to compute today's date even though CLAUDE.md forbids it, and you corrected it once. It happens again in a later slice. What is the strongest fix?",
+        "q": "While planning the Prisma schema, Claude proposes an Entry model with a blockers text column and a blocked Boolean column. How do you respond?",
         "options": [
-          "Add a lint rule or hook that catches it, since CLAUDE.md is guidance Claude can skip",
-          "Repeat the CLAUDE.md line three times, in capitals, so it stands out from the rest",
-          "Move the rule into a skill so it loads whenever Claude works on dates",
-          "Ask Claude to promise not to do it again and save that promise to memory"
-        ],
-        "answer": 0,
-        "explain": "Once a written rule has been ignored, adding more words rarely helps. Mechanical rules that must always hold need enforcement that runs every time, such as a lint rule that fails npm run lint or a hook. A skill is still guidance."
-      },
-      {
-        "q": "Why approve the first slice (dates, validation, database client) with manual edit approval, but the UI slice with auto-accepted edits?",
-        "options": [
-          "Auto-accept is not available for files under src/lib/, where the rules live",
-          "UI code cannot be reviewed in a diff, so approving each edit adds nothing",
-          "Claude Code requires manual edit approval in any session that creates a new migration file",
-          "The first slice holds rules everything depends on; UI mistakes are cheap to spot later"
-        ],
-        "answer": 3,
-        "explain": "Trust follows risk: watch each file when foundational code lands, and trade per-edit approval for speed once the risky decisions are made and tested, when UI mistakes are cheap to spot in the browser. You still watch the first minute of the faster slice."
-      },
-      {
-        "q": "In the retrospective, an intervention was caused by Claude ignoring a line that was already in CLAUDE.md. Which fix fits that cause?",
-        "options": [
-          "Rewrite the prompt you used that day so the rule is stated in it directly",
-          "Enforce it with a lint rule, a hook or a permission rule that runs every time",
-          "Add a longer explanation of the rule to CLAUDE.md, with an example of the mistake",
-          "Approve plans more slowly next time, so you catch the ignored rule earlier"
+          "Accept it, since a boolean column is simpler to query than a text check",
+          "Drop blocked: the spec defines it as blockers text that isn't empty",
+          "Keep blocked and drop blockers, since the feed only shows a label",
+          "Accept it, and add a unique index on blocked to keep it consistent"
         ],
         "answer": 1,
-        "explain": "Missing context is fixed by writing it down; ignored context is not, because it was already written. Adding more words to CLAUDE.md is the tempting answer for the wrong cause. Slower plan approval addresses a wrong plan, and a better prompt addresses a vague one."
+        "explain": "The interview decided that an entry is blocked when its blockers text isn't empty, and isBlocked() checks exactly that. A second column adds state that can disagree with the text, so push back on anything the spec doesn't need. Dropping blockers would lose the text the feed displays."
+      },
+      {
+        "q": "A member's blockers text starts with =HYPERLINK(. A lead exports the week to CSV and opens it in a spreadsheet. What should the export do with that cell?",
+        "options": [
+          "Drop the entry, since text that starts with = is invalid input",
+          "Prefix it with a single quote, so the spreadsheet treats it as text",
+          "Write it unchanged; a CSV file is plain text, so nothing in it will run",
+          "Wrap it in double quotes, which stops spreadsheets running formulas"
+        ],
+        "answer": 1,
+        "explain": "A leading =, +, - or @ makes spreadsheets treat a cell as a formula, so toCsv() prefixes those cells with a quote. Double quotes only protect commas, quotes and newlines inside a value; they don't stop a formula. Dropping the entry would reject text the spec allows."
+      },
+      {
+        "q": "Standup runs on a VPS, and a manager asks for a public URL so contractors can post entries from anywhere. What do you do?",
+        "options": [
+          "Share the URL; names come from a seeded list, so only members can post",
+          "Move it to a serverless host, which adds its own login screen for you",
+          "Publish it, but remove the CSV route so the exports stay internal",
+          "Keep it behind the VPN or host access protection until login is in scope"
+        ],
+        "answer": 3,
+        "explain": "Standup has no login by design, so anyone who can reach it can post as anyone. Keep it behind a VPN, or the access protection your host or reverse proxy provides, until authentication is in scope. Picking a name from a list is a convenience, not access control."
+      },
+      {
+        "q": "A teammate's deploy script for Standup runs npx prisma migrate dev on the production server. What should you change?",
+        "options": [
+          "Nothing, as long as the script also runs npx prisma generate after it",
+          "Run migrate dev on your laptop, then copy your dev.db file to the server",
+          "Use npx prisma migrate deploy, which applies the committed migrations",
+          "Switch to npx prisma migrate reset, so every deploy starts clean"
+        ],
+        "answer": 2,
+        "explain": "Production applies the migrations you committed, with prisma migrate deploy, run as a deliberate step. migrate dev is a development command, and the lesson says never to run it in production. Copying a dev database over would replace real entries, and the project's settings deny migrate reset for good reason."
       }
     ]
   }

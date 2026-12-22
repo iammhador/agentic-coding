@@ -1,11 +1,12 @@
 import { useState } from "react"
-import { motion } from "motion/react"
+import { m as motion } from "motion/react"
 import { ArrowRight, BookOpen, CheckCircle2, Circle, Clock, ExternalLink, Lightbulb, Target, TriangleAlert, PlayCircle, BookA, FileText, Link2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Illustration, VideoCard, fade } from "@/components/course/bits"
 import { Quiz } from "@/components/course/Quiz"
-import { extraFor, videosFor, modules, fmtHours, linksFor, type Module } from "@/data"
+import { videosFor, modules, fmtHours, type Module } from "@/data"
+import { extraFor, linksFor } from "@/data/extras"
 import { KindBadge } from "@/components/course/Links"
 import { useDone, useQuizScores } from "@/lib/store"
 import { ScrollRow } from "@/components/course/ScrollRow"
@@ -41,7 +42,7 @@ export function ModulePage({ m }: { m: Module }) {
             <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{x?.summary ?? m.blurb}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5"><BookOpen className="size-4" /> {m.lessons.length} lessons</span>
-              <span className="flex items-center gap-1.5"><Clock className="size-4" /> {fmtHours(m.minutes)}</span>
+              <span className="flex items-center gap-1.5"><Clock className="size-4" /> {fmtHours(m.minutes)} reading, about {fmtHours(m.practice)} hands-on</span>
               {vids.length ? <span className="flex items-center gap-1.5"><PlayCircle className="size-4" /> {vids.length} videos</span> : null}
               {x?.quiz.length ? <span className="flex items-center gap-1.5"><Target className="size-4" /> Quiz {scores[m.id] !== undefined ? `best ${scores[m.id]}/${x.quiz.length}` : `${x.quiz.length} questions`}</span> : null}
             </div>
@@ -84,7 +85,7 @@ export function ModulePage({ m }: { m: Module }) {
                       {ok ? <CheckCircle2 className="size-5 shrink-0 text-ok" /> : <Circle className="size-5 shrink-0 text-muted-foreground/50" />}
                       <span className="w-10 shrink-0 font-mono text-sm text-muted-foreground tabular-nums">{l.n}</span>
                       <span className={cn("flex-1 font-medium", ok && "text-muted-foreground")}>{l.title}</span>
-                      <span className="hidden text-sm text-muted-foreground sm:block">{l.minutes} min</span>
+                      <span className="hidden text-sm text-muted-foreground sm:block" title={`${l.minutes} min reading, ${l.practice} min hands-on`}>{fmtHours(l.minutes + l.practice)}</span>
                       <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
                     </a>
                   </li>

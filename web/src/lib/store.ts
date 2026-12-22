@@ -162,6 +162,45 @@ export function useOutlineHidden() {
   }
 }
 
+/* Export and import everything this site keeps (progress, quiz scores, bookmarks, notes, preferences). */
+export function exportData(): string {
+  const out: Record<string, unknown> = {}
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i)
+    if (k?.startsWith("ccfc-")) {
+      try {
+        out[k] = JSON.parse(localStorage.getItem(k) ?? "null")
+      } catch {
+        out[k] = localStorage.getItem(k)
+      }
+    }
+  }
+  return JSON.stringify({ site: "agentic-coding", exported: new Date().toISOString(), data: out }, null, 2)
+}
+/** Returns the number of entries restored; throws on a file that isn't an export from this site. */
+export function importData(text: string): number {
+  const parsed: unknown = JSON.parse(text)
+  const data = (parsed as { site?: string; data?: Record<string, unknown> })?.data
+  if ((parsed as { site?: string })?.site !== "agentic-coding" || !data || typeof data !== "object") throw new Error("not an export from this site")
+  const keys = Object.keys(data).filter((k) => k.startsWith("ccfc-"))
+  keys.forEach((k) => write(k, data[k]))
+  return keys.length
+}
+
+/* The learning path the learner chose last, so "Continue" follows it. */
+const PATH = "ccfc-path-v1"
+const pathStore = createStore<string>(() => read<string>(PATH, ""))
+export function useChosenPath() {
+  const path = useSyncExternalStore(pathStore.subscribe, pathStore.get)
+  return {
+    path,
+    choose(id: string) {
+      write(PATH, id)
+      pathStore.set(id)
+    },
+  }
+}
+
 /* Bookmarks and per-lesson notes. Kept separate from progress: "Reset progress" leaves them alone. */
 const BOOKMARKS = "ccfc-bookmarks-v1"
 const NOTES = "ccfc-notes-v1"

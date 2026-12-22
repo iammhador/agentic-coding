@@ -1,5 +1,6 @@
 window.COURSE = {
   title: "Agentic Coding with Claude Code",
+  // lessons: [id, title, reading minutes, optional hands-on minutes (otherwise estimated from the Try it steps)]
   modules: [
     { id: "m1", title: "Foundations", blurb: "What changes when an AI agent, not you, types most of the code, and what stays your job.", lessons: [
       ["m1-1", "What agentic engineering means", 8],
@@ -40,7 +41,8 @@ window.COURSE = {
     { id: "m6", title: "Settings, permissions and safety", blurb: "Decide what Claude may do without asking, and make that decision once.", lessons: [
       ["m6-1", "The settings.json layers", 8],
       ["m6-2", "Permission rules that save you clicks", 10],
-      ["m6-3", "Sandboxing and safe autonomy", 9]
+      ["m6-3", "Sandboxing and safe autonomy", 9],
+      ["m6-4", "Secure code and your data", 11]
     ]},
     { id: "m7", title: "Subagents", blurb: "Hand side work to isolated helpers so the main session stays focused.", lessons: [
       ["m7-1", "What subagents are", 8],
@@ -85,12 +87,12 @@ window.COURSE = {
       ["m13-4", "Reviewing and merging parallel work", 9]
     ]},
     { id: "m14", title: "Capstone project", blurb: "Build a small but real app from an empty folder using everything in the course.", lessons: [
-      ["m14-1", "The project brief", 8],
-      ["m14-2", "Setting up the repo and Claude", 12],
-      ["m14-3", "Writing the spec and data model", 12],
-      ["m14-4", "Building the core feature", 14],
-      ["m14-5", "Testing, review and the pull request", 12],
-      ["m14-6", "Shipping and your retrospective", 8]
+      ["m14-1", "The project brief", 8, 20],
+      ["m14-2", "Setting up the repo and Claude", 12, 45],
+      ["m14-3", "Writing the spec and data model", 12, 60],
+      ["m14-4", "Building the core feature", 14, 120],
+      ["m14-5", "Testing, review and the pull request", 12, 60],
+      ["m14-6", "Shipping and your retrospective", 8, 30]
         ]},
     { id: "m15", title: "Real-world playbooks", blurb: "Step-by-step recipes for the work you actually do: bugs, tests, refactors, upgrades and docs.", lessons: [
       ["m15-1", "Onboarding to an unfamiliar codebase", 10],

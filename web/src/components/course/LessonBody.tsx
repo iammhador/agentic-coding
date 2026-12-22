@@ -133,7 +133,7 @@ export function LessonBody({ id, onHeadings }: { id: string; onHeadings?: (h: He
   return (
     <>
       {state === "loading" ? (
-        <div className="space-y-3" aria-label="Loading lesson">
+        <div className="min-h-[150vh] space-y-3" role="status" aria-busy="true" aria-label="Loading lesson">
           {[92, 100, 85, 96, 70].map((w, i) => (
             <div key={i} className="h-4 animate-pulse rounded bg-muted" style={{ width: w + "%" }} />
           ))}

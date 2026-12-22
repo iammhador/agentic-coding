@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { motion, AnimatePresence } from "motion/react"
+import { m as motion, AnimatePresence } from "motion/react"
 import { CheckCircle2, XCircle, RotateCcw, Trophy, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"

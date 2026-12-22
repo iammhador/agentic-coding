@@ -1,12 +1,12 @@
-import { useMemo, useState } from "react"
-import { motion } from "motion/react"
-import { Search, PlayCircle, GraduationCap, BookA, RotateCcw, ArrowRight, Target, Trophy, BookOpen, Flame, Bookmark, NotebookPen, Sparkles } from "lucide-react"
+import { useMemo, useRef, useState } from "react"
+import { Search, PlayCircle, GraduationCap, BookA, RotateCcw, ArrowRight, Target, Trophy, BookOpen, Flame, Bookmark, NotebookPen, Sparkles, Download, Upload } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Illustration, VideoCard, CourseRow, fade } from "@/components/course/bits"
-import { modules, courses, videosFor, videoCount, glossary, moduleById, lessons, lessonById, extraFor, totalMinutes, fmtHours, CHECKED, isNew } from "@/data"
-import { useDone, useQuizScores, useBookmarks, useNotes } from "@/lib/store"
+import { Illustration, VideoCard, CourseRow } from "@/components/course/bits"
+import { modules, courses, videosFor, videoCount, moduleById, lessons, lessonById, totalMinutes, fmtHours, CHECKED, isNew } from "@/data"
+import { glossary, extraFor } from "@/data/extras"
+import { useDone, useQuizScores, useBookmarks, useNotes, exportData, importData } from "@/lib/store"
 import { ScrollRow } from "@/components/course/ScrollRow"
 import { VideoHeadPanel, GlossaryHeadPanel, ProgressHeadPanel } from "@/components/course/HeadPanels"
 import { cn } from "@/lib/utils"
@@ -14,24 +14,14 @@ import { cn } from "@/lib/utils"
 /** Page header: title and description on the left, an optional panel on the right (wide screens, or always with asideOnMobile). */
 export function PageHead({ title, desc, children, aside, asideOnMobile }: { icon?: typeof Search; title: string; desc: string; children?: React.ReactNode; aside?: React.ReactNode; asideOnMobile?: boolean }) {
   return (
-    <section className="relative overflow-hidden border-b">
-      <div className="glow pointer-events-none absolute inset-0 opacity-60" />
+    <section className="border-b bg-muted/30">
       <div className={cn("relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 py-10 md:px-6 md:py-14", aside && "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14")}>
-        <motion.div {...fade} className="min-w-0">
-          <h1 className=" text-[2.6rem] leading-[1.02] font-bold text-balance md:text-[3.6rem]">{title}</h1>
+        <div className="min-w-0">
+          <h1 className="text-[2.6rem] leading-[1.02] font-bold text-balance md:text-[3.6rem]">{title}</h1>
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{desc}</p>
           {children}
-        </motion.div>
-        {aside ? (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className={cn("min-w-0", !asideOnMobile && "hidden lg:block")}
-          >
-            {aside}
-          </motion.div>
-        ) : null}
+        </div>
+        {aside ? <div className={cn("min-w-0", !asideOnMobile && "hidden lg:block")}>{aside}</div> : null}
       </div>
     </section>
   )
@@ -177,11 +167,48 @@ export function ProgressPage() {
   const { notes } = useNotes()
   const marked = lessons.filter((l) => bookmarks.includes(l.id))
   const noted = Object.entries(notes).filter(([id]) => lessonById[id]).sort(([, a], [, b]) => b.updated - a.updated)
+  const fresh = !d.length && !quizzes.length && !marked.length && !noted.length
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [msg, setMsg] = useState("")
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([exportData()], { type: "application/json" }))
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `agentic-coding-progress-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+    URL.revokeObjectURL(url)
+    setMsg("Progress file downloaded.")
+  }
+  const upload = async (f?: File) => {
+    if (!f) return
+    try {
+      const n = importData(await f.text())
+      setMsg(`Restored ${n} saved items. Reloading…`)
+      setTimeout(() => location.reload(), 700)
+    } catch {
+      setMsg("That file isn't a progress export from this site, so nothing was changed.")
+    }
+  }
 
   return (
     <div>
       <PageHead aside={<ProgressHeadPanel />} asideOnMobile icon={Trophy} title="My progress" desc="Lessons, quiz scores, bookmarks and notes, all in one place. Everything here is saved in this browser only, so it won't follow you to another device." />
       <div className="mx-auto max-w-[1240px] px-4 py-10 md:px-6">
+        {fresh ? (
+          <div className="max-w-2xl rounded-2xl border bg-card p-6 md:p-8">
+            <h2 className="text-[1.5rem] font-bold">Nothing here yet</h2>
+            <p className="mt-2 text-muted-foreground">Mark a lesson complete, take a module quiz, bookmark a lesson or write a note, and it shows up on this page. Start with the first lesson, or pick the path that fits what you already know.</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Button asChild className="h-11 rounded-xl px-5"><a href="#m1-1">Start lesson 1.1 <ArrowRight /></a></Button>
+              <Button asChild variant="outline" className="h-11 rounded-xl px-5"><a href="#paths">Choose a path</a></Button>
+            </div>
+            <p className="mt-6 border-t pt-4 text-sm text-muted-foreground">
+              Moving from another browser?{" "}
+              <button type="button" onClick={() => fileRef.current?.click()} className="font-medium text-primary hover:underline">Import a progress file</button>
+            </p>
+          </div>
+        ) : (
+        <>
         <div>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
@@ -215,7 +242,7 @@ export function ProgressPage() {
                   <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: (md / m.lessons.length) * 100 + "%" }} /></span>
                   <span className="w-10 text-right text-sm tabular-nums text-muted-foreground">{md}/{m.lessons.length}</span>
                 </span>
-                <span className={cn("w-24 text-right text-sm tabular-nums", scores[m.id] !== undefined ? "font-medium" : "text-muted-foreground")}>{scores[m.id] !== undefined ? `Quiz ${scores[m.id]}/${qn}` : qn ? "No quiz yet" : ""}</span>
+                <span className="w-24 text-right text-sm font-medium tabular-nums">{scores[m.id] !== undefined ? `Quiz ${scores[m.id]}/${qn}` : ""}</span>
               </a>
             )
           })}
@@ -268,9 +295,12 @@ export function ProgressPage() {
           </section>
         </div>
 
+        <div className="mt-10 flex flex-wrap items-center gap-3 border-t pt-6">
+          <Button variant="outline" className="h-10 rounded-xl px-4" onClick={download}><Download /> Export progress</Button>
+          <Button variant="outline" className="h-10 rounded-xl px-4" onClick={() => fileRef.current?.click()}><Upload /> Import</Button>
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline" className="mt-8 h-10 rounded-xl px-4"><RotateCcw /> Reset progress</Button>
+            <Button variant="ghost" className="h-10 rounded-xl px-4 text-muted-foreground"><RotateCcw /> Reset progress</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -279,10 +309,16 @@ export function ProgressPage() {
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
-              <DialogClose asChild><Button variant="destructive" onClick={reset}>Reset progress</Button></DialogClose>
+              <DialogClose asChild><Button variant="destructive" onClick={() => { reset(); setMsg("Progress reset. Bookmarks and notes are kept.") }}>Reset progress</Button></DialogClose>
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">The export is a small JSON file with your progress, quiz scores, bookmarks and notes. Import it in another browser to carry on there.</p>
+        </>
+        )}
+        <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
+        <p role="status" className="mt-3 text-sm font-medium">{msg}</p>
       </div>
     </div>
   )

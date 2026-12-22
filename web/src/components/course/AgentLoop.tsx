@@ -1,83 +1,88 @@
-import { useEffect, useState } from "react"
-import { motion, useReducedMotion } from "motion/react"
-import { Search, ListChecks, Hammer, CircleCheck } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { m as motion, useInView, useReducedMotion } from "motion/react"
+import { Search, ListChecks, Hammer, CircleCheck, RotateCw } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const steps = [
-  { label: "Explore", icon: Search, line: "Reading routes/, tests/ and CLAUDE.md", pos: "left-1/2 top-0 -translate-x-1/2 -translate-y-1/2" },
-  { label: "Plan", icon: ListChecks, line: "Plan: 3 steps, 2 files, 1 new test", pos: "right-0 top-1/2 translate-x-1/2 -translate-y-1/2" },
-  { label: "Build", icon: Hammer, line: "Edit app/api/export/route.ts  +38", pos: "left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2" },
-  { label: "Verify", icon: CircleCheck, line: "npm test  ✓ 12 passed", pos: "left-0 top-1/2 -translate-x-1/2 -translate-y-1/2" },
+  { label: "Explore", icon: Search, lines: ["Read app/api/reports/route.ts and 2 tests", "CLAUDE.md: validate input with zod, test with Vitest"] },
+  { label: "Plan", icon: ListChecks, lines: ["1. Add GET /api/reports/export (CSV stream)", "2. Test the header row and escaped commas"] },
+  { label: "Build", icon: Hammer, lines: ["Edit app/api/reports/export/route.ts  +38", "Write tests/reports-export.test.ts  +41"] },
+  { label: "Verify", icon: CircleCheck, lines: ["npm test       ✓ 14 passed", "npm run lint   ✓ no problems"] },
 ]
+const LOOPS = 2
 
-/** Hero picture: the agent loop as an orbit, with the active step lit and a live terminal line in the middle. */
+/**
+ * Hero picture: one session going round the agent loop. All four steps are always on screen (later ones dimmed),
+ * so the terminal is never empty. It plays twice while visible, then rests on the finished run.
+ */
 export function AgentLoop({ className }: { className?: string }) {
   const reduce = useReducedMotion()
-  const [i, setI] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { amount: 0.4 })
+  const [i, setI] = useState(reduce ? 3 : 0)
+  const [loops, setLoops] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const running = !reduce && inView && !paused && loops < LOOPS
+
   useEffect(() => {
-    if (reduce) return
-    const t = setInterval(() => setI((x) => (x + 1) % 4), 2200)
+    if (!running) return
+    const t = setInterval(() => {
+      if (document.hidden) return
+      setI((x) => {
+        if (x < 3) return x + 1
+        setLoops((n) => n + 1)
+        return 0
+      })
+    }, 2000)
     return () => clearInterval(t)
-  }, [reduce])
+  }, [running])
+  const shown = loops >= LOOPS ? 3 : i
 
   return (
-    <div className={cn("relative mx-auto aspect-square w-full max-w-[460px]", className)} aria-label="The agent loop: explore, plan, build, verify" role="img">
-      <div className="absolute inset-[12%] rounded-full bg-brand-soft/70 blur-2xl" />
-      <svg viewBox="0 0 100 100" className="absolute inset-[11%] size-[78%] overflow-visible">
-        <circle cx="50" cy="50" r="50" fill="none" stroke="var(--border)" strokeWidth="0.6" />
-        <circle cx="50" cy="50" r="50" fill="none" stroke="var(--brand)" strokeWidth="0.8" strokeDasharray="2 3" opacity="0.5" />
-      </svg>
-      {/* orbiting dot */}
-      <motion.div className="absolute inset-[11%]" animate={{ rotate: i * 90 }} transition={{ type: "spring", stiffness: 60, damping: 16 }}>
-        <span className="absolute left-1/2 top-0 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_0_6px_color-mix(in_oklab,var(--brand)_22%,transparent)]" />
-      </motion.div>
+    <div
+      ref={ref}
+      className={cn("mx-auto w-full max-w-[540px]", className)}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      role="img"
+      aria-label="A Claude Code session going round the agent loop: explore, plan, build, verify"
+    >
+      <ol className="relative grid grid-cols-4 gap-1 rounded-xl border bg-card p-1 text-[13px] font-medium sm:text-sm" aria-hidden="true">
+        {steps.map((s, k) => (
+          <li key={s.label} className={cn("relative flex items-center justify-center gap-1.5 rounded-lg py-2 transition-colors duration-300", k === shown ? "text-primary-foreground" : k < shown ? "text-foreground" : "text-muted-foreground")}>
+            {k === shown ? <motion.span layoutId="loop-pill" className="absolute inset-0 rounded-lg bg-primary" transition={{ type: "spring", stiffness: 380, damping: 32 }} /> : null}
+            <s.icon className="relative size-4 shrink-0" />
+            <span className="relative">{s.label}</span>
+          </li>
+        ))}
+      </ol>
 
-      {/* nodes */}
-      <div className="absolute inset-[11%]">
-        {steps.map((s, k) => {
-          const on = k === i
-          return (
-            <div key={s.label} className={cn("absolute", s.pos)}>
-              <motion.div
-                animate={{ scale: on ? 1.08 : 1 }}
-                className={cn(
-                  "flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium shadow-sm transition-colors duration-500",
-                  on ? "border-primary bg-primary text-primary-foreground shadow-[0_12px_28px_-12px_var(--brand)]" : "bg-card",
-                )}
-              >
-                <s.icon className="size-4" />
-                {s.label}
-              </motion.div>
-            </div>
-          )
-        })}
-      </div>
-
-      {/* centre terminal */}
-      <div className="absolute inset-[20%] flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0c1222] text-[#d6dcef] shadow-[0_30px_60px_-30px_rgba(15,30,90,.7)]">
-        <div className="flex items-center gap-1.5 border-b border-white/10 bg-[#141b2f] px-3 py-2">
-          <i className="size-2 rounded-full bg-[#ff6058]" />
-          <i className="size-2 rounded-full bg-[#ffbd2e]" />
-          <i className="size-2 rounded-full bg-[#28c941]" />
-          <span className="ml-1.5 font-mono text-[10px] text-[#8b93b3]">claude</span>
+      <div className="mt-3 overflow-hidden rounded-2xl border border-white/10 bg-[#0c1222] text-[#d6dcef] shadow-[0_30px_60px_-34px_rgba(15,30,90,.75)]" aria-hidden="true">
+        <div className="flex items-center gap-1.5 border-b border-white/10 bg-[#141b2f] px-4 py-2.5">
+          <i className="size-2.5 rounded-full bg-[#ff6058]" />
+          <i className="size-2.5 rounded-full bg-[#ffbd2e]" />
+          <i className="size-2.5 rounded-full bg-[#28c941]" />
+          <span className="ml-2 font-mono text-xs text-[#8b93b3]">~/acme-reports  claude</span>
         </div>
-        <div className="flex flex-1 flex-col gap-1.5 px-3.5 py-3 font-mono text-[10px] leading-snug sm:text-[11.5px]">
-          <p className="text-white"><span className="text-[#7d9bff]">&gt;</span> Add CSV export. Plan first.</p>
-          {steps.slice(0, i + 1).map((st, j) => (
-            <motion.p
-              key={st.label}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={cn(j < i ? "text-[#6f7896]" : j === 3 ? "text-[#4fd18b]" : "text-[#8fa9ff]")}
-            >
-              {j < i ? "✓" : "●"} {st.line}
-            </motion.p>
-          ))}
-          <p className="mt-auto text-[#8b93b3]">
-            {steps[i].label.toLowerCase()}…<span className="caret ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 rounded-[1px] bg-[#fbb13c]" />
+        <div className="space-y-3 px-4 py-4 font-mono text-[12px] leading-relaxed sm:px-5 sm:text-[13px]">
+          <p className="text-white">
+            <span className="text-[#7d9bff]">&gt;</span> Add a CSV export to the reports page. Plan first, then build it with a test.
           </p>
+          {steps.map((s, k) => (
+            <div key={s.label} className={cn("transition-opacity duration-500", k > shown && "opacity-30")}>
+              <p className={cn("font-semibold", k === shown ? (k === 3 ? "text-[#4fd18b]" : "text-[#8fa9ff]") : k < shown ? "text-[#9aa3c0]" : "text-[#6f7896]")}>
+                {k < shown || (k === 3 && k === shown) ? "✓" : k === shown ? "●" : "○"} {s.label}
+              </p>
+              {s.lines.map((l) => (
+                <p key={l} className="pl-4 text-[#aab3cf]">{l}</p>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
+      <p className="mt-3 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+        <RotateCw className="size-3.5" /> The loop you practice in every lesson
+      </p>
     </div>
   )
 }

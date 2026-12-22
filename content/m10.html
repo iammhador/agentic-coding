@@ -70,7 +70,7 @@ claude mcp remove &lt;name&gt;</code></pre>
     </tbody>
   </table>
   <p>A skill teaches Claude <em>how</em> to do something with the tools it has. An MCP server gives Claude a tool it didn't have. They combine well: a skill can describe your team's process for triaging errors, and call tools from an error-tracker MCP server to do it.</p>
-  <p>A server can also ship skills of its own, generally available since version 2.1.353. They're named <code>&lt;server&gt;:&lt;skill&gt;</code> and run like commands, such as <code>/docs:pdf report.pdf</code> for a <code>pdf</code> skill on a server named <code>docs</code>. In manual mode you approve each one before it loads; in auto mode the classifier decides. On Team and Enterprise plans they stay off until your organization turns them on.</p>
+  <p>A server can also ship skills of its own, generally available since version 2.1.353. They're named <code>&lt;server&gt;:&lt;skill&gt;</code> and run like commands, such as <code>/docs:pdf report.pdf</code> for a <code>pdf</code> skill on a server named <code>docs</code>. In manual mode you approve each one before it loads; in auto mode the classifier decides. On Team and Enterprise plans they stay off until your organization turns them on. <a href="#m10-2">Lesson 10.2</a> covers how far to trust them and how to restrict them.</p>
 
   <h2>Reach for the CLI first</h2>
   <p>Here's an opinion worth adopting: if a solid CLI exists, start there. Claude already knows widely used tools like <code>gh</code>, <code>psql</code>, <code>docker</code> and <code>git</code>, because they are all over its training data. A CLI has advantages an MCP server doesn't:</p>
@@ -173,6 +173,20 @@ claude mcp remove &lt;name&gt;</code></pre>
 
   <div class="warn"><p>Never point an MCP server that has write access at production with credentials you'd be uncomfortable seeing used by a stranger. If a single injected instruction could cause an incident, the credentials are too broad.</p></div>
 
+  <h3>Skills from a server are instructions, so trust them like code</h3>
+  <p>A tool returns data. A skill from a server (<a href="#m10-1">lesson 10.1</a>) is a set of instructions Claude follows, and it can direct Claude to run code. The server supplies that content and can change it at any time. Anthropic scans skills from some claude.ai connectors, such as third-party Directory connectors, but not from servers you add with <code>claude mcp add</code>. Before you add a server that ships skills, ask whether you'd accept a skill from that vendor into your repo.</p>
+  <p>When Claude loads a server skill in auto mode, the classifier decides. In manual and <code>acceptEdits</code> mode you get a prompt, and <b>Allow this version</b> skips it until the skill's files change. A skill you type as a command loads without a prompt. To set your own policy, add rules with the server's name, here a server called <code>docs</code>:</p>
+  <table>
+    <thead><tr><th>To</th><th>List</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Block all its skills, typed commands included</td><td><code>deny</code></td><td><code>Skill(mcp__docs__*)</code></td></tr>
+      <tr><td>Block only its <code>pdf</code> skill</td><td><code>deny</code></td><td><code>Skill(docs:pdf)</code></td></tr>
+      <tr><td>Be asked each time Claude loads one</td><td><code>ask</code></td><td><code>Skill(mcp__docs__*)</code></td></tr>
+      <tr><td>Approve every version of its skills</td><td><code>allow</code></td><td><code>Skill(mcp__docs__*)</code></td></tr>
+    </tbody>
+  </table>
+  <p>The <code>allow</code> rule works only from user or managed settings, and only for servers added at user or local scope or managed by your organization. It doesn't cover connectors, <code>.mcp.json</code> servers or plugin servers. Two more limits matter in practice. Server skills ignore <code>allowed-tools</code> and <code>!</code> commands, so unlike a local skill (<a href="#m8-2">lesson 8.2</a>) they can't pre-approve tools. And they don't load in <code>claude -p</code>, GitHub Actions or the Agent SDK, so don't build automation that depends on them. If you administer a Team or Enterprise organization, note that MCP skills turn on by default there on January 21, 2027, unless an admin keeps them off.</p>
+
   <h2>Scopes decide who gets the server</h2>
   <p>Pass <code>--scope</code> (or <code>-s</code>) to <code>claude mcp add</code>:</p>
   <table>
@@ -235,6 +249,7 @@ claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \
     <li>Check for a CLI, the server's trustworthiness, untrusted content, write power and audience before adding a server.</li>
     <li>Connected servers add tool definitions to every session; check <code>/context</code>, disable or remove what you don't use.</li>
     <li>Tool output can carry prompt injection: use read-only credentials and permission rules on write tools.</li>
+    <li>Skills a server provides are instructions Claude follows; control them with <code>Skill(mcp__&lt;server&gt;__*)</code> deny, ask or allow rules.</li>
     <li>Scopes: local (default, you, this repo), project (<code>.mcp.json</code>, shared), user (you, everywhere). Use <code>${VAR}</code> for secrets.</li>
     <li>Authenticate OAuth servers with <code>/mcp</code> or <code>claude mcp login</code>, interactively, before any scripted use.</li>
   </ul>

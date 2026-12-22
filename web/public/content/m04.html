@@ -205,6 +205,14 @@ src/services/projects.ts  3) tests: 200 for viewer, 403 for non-member,
     <li><b><code>claude --permission-mode plan</code></b> starts the whole session in plan mode, handy for a planning-only session on a big change.</li>
   </ul>
   <p>Claude can also suggest plan mode itself when the approach looks unclear. Don't rely on that: you know better than Claude which changes are risky.</p>
+  <h3>In fullscreen, /plan can open a sidebar instead</h3>
+  <p>From version 2.1.346, <code>/plan</code> can show Claude's plan in a sidebar next to the conversation. You get the sidebar only when the session starts in fullscreen mode, in a terminal at least 110 columns wide. When the plan is ready, use these keys with the prompt input empty:</p>
+  <ul>
+    <li><b><code>Enter</code></b> carries out the plan.</li>
+    <li><b><code>→</code></b> lets you comment on a line first: pick the line with <code>↑</code> and <code>↓</code>, type your comment and press <code>Enter</code>.</li>
+  </ul>
+  <p>Line comments are the sidebar's real advantage. You can point at step 3 and write "use the existing InvoiceMailer here", the way you'd comment on a pull request, instead of describing the step in a reply. <code>/plan open</code> opens the session's plan in the sidebar or in your editor.</p>
+  <p>There's one catch. In a session where <code>/plan</code> opens the sidebar, it doesn't switch to plan mode. You stay in your current permission mode, and Claude can do anything that mode allows while it plans, including edits. <code>Shift+Tab</code> also skips plan mode in those sessions. When you want the guarantee that nothing changes before you approve, start with <code>claude --permission-mode plan</code>. To get the old behavior in every session, run <code>/plugin</code>, find the <code>cc-plugin-plan</code> mod on the <b>Built-in</b> tab, and disable it.</p>
 
   <h2>Let Claude interview you first</h2>
   <p>A plan built on guesses is a confident-looking wrong plan. For anything with real ambiguity, ask Claude to question you before it plans:</p>
@@ -248,7 +256,7 @@ src/services/projects.ts  3) tests: 200 for viewer, 403 for non-member,
 
   <div class="try"><h3>Try it</h3><ol>
     <li>Pick a feature in your practice repo with at least one open question (an edge case, a choice between two approaches).</li>
-    <li>Run <code>/plan</code> and ask Claude to read the relevant code and interview you before planning.</li>
+    <li>Run <code>/plan</code> (or start with <code>claude --permission-mode plan</code> if <code>/plan</code> opens a sidebar) and ask Claude to read the relevant code and interview you before planning.</li>
     <li>Answer its questions, then let it write the plan.</li>
     <li>Reject the first plan with at least one concrete change using <code>No, keep planning</code>, or edit it with <code>Ctrl+G</code>.</li>
     <li>Approve the revised plan with <code>Yes, manually approve edits</code> and stop after the first edit.</li>
@@ -257,6 +265,7 @@ src/services/projects.ts  3) tests: 200 for viewer, 403 for non-member,
   <div class="recap"><h2>Recap</h2><ul class="check">
     <li>Plan mode blocks file edits until you approve; shell commands still go to the classifier or prompt.</li>
     <li>Enter with <code>Shift+Tab</code>, <code>/plan [description]</code> or <code>--permission-mode plan</code>.</li>
+    <li>In fullscreen, <code>/plan</code> may open a sidebar where you comment on lines, but it keeps your current mode, so edits aren't blocked.</li>
     <li>Ask Claude to interview you when requirements are ambiguous.</li>
     <li>Review files, approach, scope, tests and order; revise with <code>No, keep planning</code> or <code>Ctrl+G</code>.</li>
     <li>Plans live in <code>~/.claude/plans/</code> and survive compaction; ask Claude to copy one into the repo if you need it there.</li>

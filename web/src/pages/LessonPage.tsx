@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react"
-import { motion, AnimatePresence, useScroll, useSpring } from "motion/react"
-import { ArrowLeft, ArrowRight, Check, Clock, PlayCircle, Target, ListTree, Link2, ExternalLink, PanelLeftClose, PanelLeftOpen } from "lucide-react"
+import { m as motion, AnimatePresence, useScroll, useSpring } from "motion/react"
+import { ArrowLeft, ArrowRight, Check, Clock, PlayCircle, Target, ListTree, Link2, ExternalLink, PanelLeftClose, PanelLeftOpen, Terminal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Outline } from "@/components/course/Outline"
 import { LessonBody, type Heading } from "@/components/course/LessonBody"
 import { VideoCard } from "@/components/course/bits"
-import { lessons, moduleById, videosFor, extraFor, linksFor, type Lesson } from "@/data"
+import { lessons, moduleById, videosFor, fmtHours, type Lesson } from "@/data"
+import { extraFor, linksFor } from "@/data/extras"
 import { LessonLinks } from "@/components/course/Links"
 import { BookmarkButton, LessonNotes } from "@/components/course/LessonNotes"
 import { useDone, go, useOutlineHidden } from "@/lib/store"
@@ -30,7 +31,7 @@ function useActiveHeading(heads: Heading[]) {
   return active
 }
 
-export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; title: string; minutes: number; moduleId: ""; index: -1; n: "" } }) {
+export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; title: string; minutes: number; practice: number; moduleId: ""; index: -1; n: "" } }) {
   const isCheat = lesson.id === "cheatsheet"
   const m = isCheat ? undefined : moduleById[lesson.moduleId]
   const i = isCheat ? -1 : lesson.index
@@ -109,7 +110,8 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
           </div>
           <h1 className="mt-3 text-[2.15rem] leading-[1.06] font-bold text-balance md:text-[2.9rem] md:leading-[1.04]">{lesson.title}</h1>
           <div className="mt-4 mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5"><Clock className="size-4" /> About {lesson.minutes} min</span>
+            <span className="flex items-center gap-1.5"><Clock className="size-4" /> {lesson.minutes} min read</span>
+            {lesson.practice ? <span className="flex items-center gap-1.5"><Terminal className="size-4" /> About {fmtHours(lesson.practice)} hands-on</span> : null}
             {!isCheat ? <BookmarkButton id={lesson.id} /> : null}
             {isDone ? <span className="flex items-center gap-1.5 text-ok"><Check className="size-4" /> Completed</span> : null}
           </div>

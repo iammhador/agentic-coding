@@ -84,37 +84,37 @@
   ],
   "quiz": [
    {
-    "q": "You ask for a guided tour of the checkout flow in a codebase you've just joined. The answer is clear, cites files, and marks one step as inferred. What should you do before writing it into the team's docs?",
+    "q": "You mapped every HTTP route in a Laravel service you just inherited. The next morning, a nightly process changes rows you thought nothing touched. What did your map most likely miss?",
     "options": [
-     "Paste it into CLAUDE.md so every future session starts with the full architecture",
-     "Ask Claude to drop the inferred step so the tour reads cleanly for new joiners",
-     "Check a few cited files and tests, and list the inferred step as an open question",
-     "Re-run the same prompt and keep whichever of the two answers is more detailed"
-    ],
-    "answer": 2,
-    "explain": "Fluent explanations can describe a typical app rather than this one. Checking a few claims against the files tells you how far to trust the rest, and the inferred step marks exactly where to look next. The map belongs in a notes file, not CLAUDE.md."
-   },
-   {
-    "q": "Claude's fix for a 'negative invoice total' issue adds Math.max(0, total) and the new test passes. What is the best next step?",
-    "options": [
-     "Ask which line makes the total negative and why, then fix that cause",
-     "Accept it, since the failing test now passes and totals can no longer go negative",
-     "Add a second clamp in the controller as well, as defense in depth",
-     "Delete the test, because the clamp already makes a negative total impossible"
+     "Background entry points, such as scheduled jobs and queue workers",
+     "Route files that plan mode kept Claude from reading all the way through",
+     "Middleware that rewrites requests before they reach a controller",
+     "Old code paths that look central even though nothing calls them"
     ],
     "answer": 0,
-    "explain": "Keep the test as it is. A clamp is a symptom patch: it hides the wrong value without explaining it, so the cause can surface somewhere else. Asking for a line and a mechanism before editing is what separates a fix from a guess."
+    "explain": "Work enters a system through more than HTTP routes: scheduled jobs, queue workers, commands, webhooks and event listeners. Newcomers tend to miss the background ones, and those surprise them in production. Dead code paths are a different trap: they look important and never run. Plan mode doesn't stop Claude from reading files."
    },
    {
-    "q": "You're adding characterization tests to a legacy pricing module and Claude notices that a discount is rounded the wrong way. What should the test do?",
+    "q": "A bug report says the problem started in v2.14. You commit your new failing test on the branch, then run git bisect run with it, starting from v2.13.0. Every commit bisect checks fails. What went wrong?",
     "options": [
-     "Assert the correct rounding and fix the code in the same commit",
-     "Skip that case for now and come back to it once product decides on the rule",
-     "Mock the rounding function so the test passes whichever way it rounds",
-     "Assert today's wrong result, mark it, and log it as an open question"
+     "Old commits lack the test file, so each run fails for the wrong reason",
+     "git bisect run needs a script file, not a test command, to judge commits",
+     "You should have marked the v2.14.0 tag as bad instead of the branch HEAD",
+     "Vitest caches results, so bisect keeps reading the first failing run"
     ],
-    "answer": 3,
-    "explain": "Characterization tests record today's behavior so any change shows up as a failure. Fixing the bug inside the safety net hides a behavior change; it should be a separate, deliberate commit with its own test."
+    "answer": 0,
+    "explain": "Bisect checks out older commits, and a test committed only on your branch doesn't exist in them, so every run fails because the file is missing, not because of the bug. Keep the new test untracked while you bisect so it is present at every commit. git bisect run accepts any command, including a test run."
+   },
+   {
+    "q": "Claude's new test for registerUser mocks the user repository and the mailer, then asserts that insert() and send() were called. What should you ask for instead?",
+    "options": [
+     "More mocks, so every collaborator's calls are checked in order",
+     "A snapshot of the mock calls, so any change shows up in review",
+     "Asserting outcomes such as stored users, mocking only at boundaries",
+     "Separate tests for each private helper, so every step it takes is covered"
+    ],
+    "answer": 2,
+    "explain": "Asserting that mocks were called restates the implementation. These mirror tests break on every refactor and catch few bugs. Check outcomes instead (return values, stored state, responses, events) and mock only boundaries such as email or the network. More mocks or a snapshot of the calls tie the test even tighter to the code."
    },
    {
     "q": "A refactor touches 400 call sites, and almost every one needs the same import change and argument rename. Which approach is most reliable?",
@@ -128,15 +128,15 @@
     "explain": "A codemod is deterministic, you review one script instead of hundreds of edits, and it can be re-run after a rebase. The agent's judgment is best spent on the leftovers the codemod can't handle, such as what the type checker flags afterward."
    },
    {
-    "q": "You need to move a Laravel app from version 10 to 12. Which plan best limits risk?",
+    "q": "You upgrade one package with npm install express@5. git diff --stat shows package-lock.json rewrote hundreds of unrelated entries. What does that tell you?",
     "options": [
-     "Bump straight to 12, delete composer.lock, and fix whatever the tests report",
-     "Ask Claude what changed in Laravel 12 from memory, then upgrade in one go",
-     "Upgrade to 11 with its guide, run every check and commit, then repeat for 12",
-     "Upgrade Laravel and refactor the services in the same PR to save a review cycle"
+     "Nothing unusual: a major bump always refreshes the whole lockfile",
+     "Something re-resolved everything, so find out what before you commit",
+     "The lockfile was stale, so the rewrite is a free cleanup worth keeping",
+     "You need npm ci next, which shrinks the diff back to one package"
     ],
-    "answer": 2,
-    "explain": "One major per step, with a written rollback plan, makes failures attributable and gives you a revert point. Each upgrade guide assumes the previous version, the model's memory may predate the release, and deleting the lockfile hides resolution problems."
+    "answer": 1,
+    "explain": "A one-package upgrade should change that package and what it requires. Hundreds of unrelated changes mean the whole tree was re-resolved, so your tests now run against versions nobody chose. Find the cause, such as a deleted lockfile or a forcing flag. npm ci installs exactly from the lockfile; it doesn't undo a rewrite."
    }
   ]
  }
