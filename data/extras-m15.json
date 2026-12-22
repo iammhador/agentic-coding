@@ -86,10 +86,10 @@
    {
     "q": "You ask for a guided tour of the checkout flow in a codebase you've just joined. The answer is clear, cites files, and marks one step as inferred. What should you do before writing it into the team's docs?",
     "options": [
-     "Paste it into CLAUDE.md so every future session has the architecture",
-     "Ask Claude to remove the inferred step so the tour reads cleanly",
-     "Open a few cited files and run the related tests to check the claims, and list the inferred step as an open question",
-     "Re-run the same prompt and keep whichever answer is longer"
+     "Paste it into CLAUDE.md so every future session starts with the full architecture",
+     "Ask Claude to drop the inferred step so the tour reads cleanly for new joiners",
+     "Check a few cited files and tests, and list the inferred step as an open question",
+     "Re-run the same prompt and keep whichever of the two answers is more detailed"
     ],
     "answer": 2,
     "explain": "Fluent explanations can describe a typical app rather than this one. Checking a few claims against the files tells you how far to trust the rest, and the inferred step marks exactly where to look next. The map belongs in a notes file, not CLAUDE.md."
@@ -97,21 +97,21 @@
    {
     "q": "Claude's fix for a 'negative invoice total' issue adds Math.max(0, total) and the new test passes. What is the best next step?",
     "options": [
-     "Ask which line produces the negative value and why, and fix that cause without changing the test",
-     "Accept it, since the failing test now passes",
-     "Add a second clamp in the controller as defense in depth",
-     "Delete the test, because the clamp makes it redundant"
+     "Ask which line makes the total negative and why, then fix that cause",
+     "Accept it, since the failing test now passes and totals can no longer go negative",
+     "Add a second clamp in the controller as well, as defense in depth",
+     "Delete the test, because the clamp already makes a negative total impossible"
     ],
     "answer": 0,
-    "explain": "A clamp is a symptom patch: it hides the wrong value without explaining it, so the cause can surface somewhere else. Asking for a line and a mechanism before editing is what separates a fix from a guess."
+    "explain": "Keep the test as it is. A clamp is a symptom patch: it hides the wrong value without explaining it, so the cause can surface somewhere else. Asking for a line and a mechanism before editing is what separates a fix from a guess."
    },
    {
     "q": "You're adding characterization tests to a legacy pricing module and Claude notices that a discount is rounded the wrong way. What should the test do?",
     "options": [
      "Assert the correct rounding and fix the code in the same commit",
-     "Skip that case until product decides",
-     "Mock the rounding function so the test passes either way",
-     "Assert the current, wrong result, mark it, and record it as an open question"
+     "Skip that case for now and come back to it once product decides on the rule",
+     "Mock the rounding function so the test passes whichever way it rounds",
+     "Assert today's wrong result, mark it, and log it as an open question"
     ],
     "answer": 3,
     "explain": "Characterization tests record today's behavior so any change shows up as a failure. Fixing the bug inside the safety net hides a behavior change; it should be a separate, deliberate commit with its own test."
@@ -119,24 +119,24 @@
    {
     "q": "A refactor touches 400 call sites, and almost every one needs the same import change and argument rename. Which approach is most reliable?",
     "options": [
-     "Ask one long session to edit all 400 sites by hand",
-     "Have Claude write a codemod, try it on one directory, review that diff, then run it everywhere and let the agent fix what the type checker flags",
-     "Split the 400 sites across ten parallel worktrees with agent edits",
-     "Use find-and-replace across the repo and commit it"
+     "Ask one long session to edit all 400 sites by hand, checking each as it goes",
+     "Have Claude write a codemod, review its diff on one directory, then run it everywhere",
+     "Split the 400 sites across ten parallel worktrees, one agent per batch",
+     "Use the editor's find-and-replace across the repo and commit it in one go"
     ],
     "answer": 1,
-    "explain": "A codemod is deterministic, you review one script instead of hundreds of edits, and it can be re-run after a rebase. The agent's judgment is best spent on the leftovers the codemod can't handle."
+    "explain": "A codemod is deterministic, you review one script instead of hundreds of edits, and it can be re-run after a rebase. The agent's judgment is best spent on the leftovers the codemod can't handle, such as what the type checker flags afterward."
    },
    {
     "q": "You need to move a Laravel app from version 10 to 12. Which plan best limits risk?",
     "options": [
-     "Bump straight to 12, delete composer.lock, and fix whatever breaks",
-     "Ask Claude what changed in Laravel 12 from memory, then upgrade",
-     "Upgrade to 11 with its guide, run every check and commit, then repeat for 12, with a written rollback plan",
+     "Bump straight to 12, delete composer.lock, and fix whatever the tests report",
+     "Ask Claude what changed in Laravel 12 from memory, then upgrade in one go",
+     "Upgrade to 11 with its guide, run every check and commit, then repeat for 12",
      "Upgrade Laravel and refactor the services in the same PR to save a review cycle"
     ],
     "answer": 2,
-    "explain": "One major per step makes failures attributable and gives you a revert point. Each upgrade guide assumes the previous version, the model's memory may predate the release, and deleting the lockfile hides resolution problems."
+    "explain": "One major per step, with a written rollback plan, makes failures attributable and gives you a revert point. Each upgrade guide assumes the previous version, the model's memory may predate the release, and deleting the lockfile hides resolution problems."
    }
   ]
  }

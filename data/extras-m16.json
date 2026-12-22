@@ -35,30 +35,30 @@
         "q": "Your company provides Claude only through Amazon Bedrock. A developer wants to send an overnight migration to a cloud session from claude.ai/code. What do you tell them?",
         "options": [
           "It works the same as on a subscription, as long as Bedrock credentials are in their environment",
-          "Cloud sessions need a claude.ai account, so they would need a Team or Enterprise seat; otherwise run the task locally, for example in a background session or a container",
-          "Set CLAUDE_CODE_USE_BEDROCK=1 in the cloud environment's variables",
-          "Use claude --teleport to push their terminal session to the cloud"
+          "Cloud sessions need a claude.ai account; without a seat, run it locally in a background session",
+          "Set CLAUDE_CODE_USE_BEDROCK=1 in the cloud environment's variables and start again",
+          "Use claude --teleport to push their terminal session up to a cloud session"
         ],
         "answer": 1,
-        "explain": "Cloud sessions, cloud scheduled tasks, Code Review, Remote Control and the Chrome extension require a claude.ai account and aren't available through cloud-provider credentials alone. Teleport only pulls a cloud session into the terminal; it doesn't push one up."
+        "explain": "Cloud sessions, cloud scheduled tasks, Code Review, Remote Control and the Chrome extension require a claude.ai account and aren't available through cloud-provider credentials alone. Without a Team or Enterprise seat, run the task locally, in a background session or a container. Teleport only pulls a cloud session into the terminal; it doesn't push one up."
       },
       {
         "q": "A teammate on a Max plan hits \"You've hit your session limit\" mid-task. They switch from Opus to Sonnet with /model and try again. What happens?",
         "options": [
-          "Sonnet works, because each model has its own allowance",
-          "Sonnet works, but at a reduced effort level",
-          "Claude Code switches them to API billing automatically",
-          "They stay blocked until the window resets or they use usage credits, because the session limit is shared across models"
+          "Sonnet works, because each model family has its own separate allowance",
+          "Sonnet works, but Claude Code lowers the effort level until the window resets",
+          "Claude Code moves them to API billing automatically for the rest of the window",
+          "They stay blocked until the window resets, because the limit is shared across models"
         ],
         "answer": 3,
-        "explain": "Session and weekly limits are seat-based windows shared across all models, so switching models doesn't restore access. Only after a model-specific message, such as hitting an Opus limit, does switching to another model family keep them working. /usage-credits manages or requests usage credits."
+        "explain": "Session and weekly limits are seat-based windows shared across all models, so switching models doesn't restore access. Only after a model-specific message, such as hitting an Opus limit, does switching to another model family keep them working. Usage credits (/usage-credits) are the other way to keep going before the reset."
       },
       {
         "q": "Security wants to guarantee that nobody's Claude Code can read .env files, on laptops and in cloud sessions. Which approach actually covers both?",
         "options": [
-          "A permissions.deny rule in server-managed settings from the claude.ai admin console",
-          "A managed-settings.json file pushed to every laptop by MDM",
-          "A deny rule in each repository's .claude/settings.json",
+          "A permissions.deny rule in server-managed settings, set in the admin console",
+          "A managed-settings.json file with a deny rule, pushed to every laptop by MDM",
+          "A deny rule committed to each repository's .claude/settings.json file",
           "A line in the managed policy CLAUDE.md telling Claude never to read .env"
         ],
         "answer": 0,
@@ -67,10 +67,10 @@
       {
         "q": "A teammate's hooks and MCP servers seem to misbehave, and the problem goes away when they start claude --safe-mode. What is the most useful next step?",
         "options": [
-          "Reinstall Claude Code, since safe mode proves the binary is broken",
+          "Reinstall Claude Code, since safe mode proves the binary itself is broken",
           "Report it with /bug immediately, because safe mode rules out their own configuration",
-          "Check /context, /mcp and /hooks in a normal session and re-enable customizations one at a time until the problem returns",
-          "Delete ~/.claude and ~/.claude.json and start over"
+          "Check /context, /mcp and /hooks, then turn customizations back on one by one",
+          "Delete ~/.claude and ~/.claude.json and start over with a clean setup"
         ],
         "answer": 2,
         "explain": "Safe mode turns off customizations such as CLAUDE.md, skills, plugins, hooks and MCP servers, so the cause is one of them, not the install. Narrow it down with the inspection commands and by re-enabling items one at a time. Deleting configuration destroys the evidence and the setup."
@@ -78,9 +78,9 @@
       {
         "q": "You're adding an AI assistant to an internal web app. It must show each proposed file edit to the user for approval in the app's UI and keep one conversation per support ticket. What should you build on?",
         "options": [
-          "A shell script around claude -p with --output-format stream-json, storing the text output per ticket",
-          "The Agent SDK, using a canUseTool callback for approvals and session IDs with resume for each ticket",
-          "The VS Code extension, shared with support staff",
+          "A shell script around claude -p with stream-json output, storing the text per ticket",
+          "The Agent SDK, with a canUseTool callback for approvals and resume per ticket",
+          "The VS Code extension, installed for support staff and shared per ticket",
           "claude -p with --dangerously-skip-permissions so no prompts block the web app"
         ],
         "answer": 1,

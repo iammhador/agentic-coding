@@ -24,6 +24,16 @@ const readJson = (f) => JSON.parse(fs.readFileSync(path.join(dataDir, f), "utf8"
 const extras = {}
 for (const f of dataFiles.filter((f) => /^extras.*\.json$/.test(f))) Object.assign(extras, readJson(f))
 fs.writeFileSync(out("src/data/gen/extras.json"), JSON.stringify(extras, null, 1))
+
+// quiz guard: if the right answer is usually the longest option, learners can pass by guessing
+{
+  const qs = Object.values(extras).flatMap((m) => m.quiz ?? [])
+  const bad = qs.filter((q) => q.answer < 0 || q.answer >= q.options.length)
+  if (bad.length) throw new Error(`quiz answer index out of range: ${bad.map((q) => q.q.slice(0, 50)).join(" | ")}`)
+  const longest = qs.filter((q) => q.options[q.answer].length === Math.max(...q.options.map((o) => o.length))).length
+  if (qs.length && longest / qs.length > 0.4)
+    throw new Error(`quiz: the correct option is the longest in ${longest} of ${qs.length} questions; balance the option lengths (limit 40%)`)
+}
 const resources = { lessons: {}, directory: [] }
 for (const f of dataFiles.filter((f) => /^resources.*\.json$/.test(f))) {
   const r = readJson(f)

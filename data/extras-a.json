@@ -35,10 +35,10 @@
       {
         "q": "An agent says it fixed a failing test. The only change in the diff is the expected status code in an assertion, from 402 to 200. What should you do?",
         "options": [
-          "Accept it, since the suite is green now",
-          "Ask why the expected value changed, and require a fix in the code under test without modifying the test",
-          "Revert it and paste the code into a chat assistant instead",
-          "Ask the agent to add more tests that mock the payment service"
+          "Accept it, since the full suite is green and the agent ran it to confirm",
+          "Ask why the assertion changed, and require a fix in the code, not the test",
+          "Revert it and paste the failing test into a chat assistant for a second opinion",
+          "Ask the agent to add more tests that mock the payment service, to raise coverage"
         ],
         "answer": 1,
         "explain": "The test now expects the buggy behavior, so the bug is still there and the alarm is switched off. A green suite is tempting, but passing tests only prove what the tests check. Adding mocked tests would raise coverage without adding confidence."
@@ -46,21 +46,21 @@
       {
         "q": "Which task is the best fit for an agent working in the repo, rather than autocomplete or chat?",
         "options": [
-          "Renaming a variable inside a single function",
-          "Comparing two caching libraries before you decide which to adopt",
-          "Fixing a 500 on POST /orders whose cause may span the controller, a service and a migration, with a test that reproduces it",
-          "Writing the fifth similar case in a switch statement"
+          "Renaming a local variable inside one function you already have open in the editor",
+          "Comparing the trade-offs of two caching libraries before you decide which to adopt",
+          "Fixing a 500 on POST /orders whose cause may span a controller, a service and a migration",
+          "Writing the fifth case of a switch statement that follows the same pattern as the first four"
         ],
         "answer": 2,
-        "explain": "The bug crosses several files and is only done when a test passes, which is exactly where an agent that gathers its own context and runs checks wins. Comparing libraries is thinking, not changing code, so chat fits. The other two are small local edits better suited to autocomplete or typing."
+        "explain": "The bug crosses several files and is only done when a test that reproduces it passes, which is exactly where an agent that gathers its own context and runs checks wins. Comparing libraries is thinking, not changing code, so chat fits. The other two are small local edits better suited to autocomplete or typing."
       },
       {
         "q": "Why is reviewing the agent's plan the cheapest place to catch a wrong approach?",
         "options": [
-          "Nothing has been written yet, so redirecting costs one message instead of reading, undoing and re-explaining a large diff",
-          "Plans are checked automatically by the test suite",
-          "An agent cannot change direction once it starts editing",
-          "Plans are produced by a stronger model than the code"
+          "Nothing has been written yet, so redirecting costs one message, not a large diff to undo",
+          "The test suite checks the plan automatically before Claude is allowed to start editing",
+          "An agent cannot change direction once it starts editing, so the plan is your only chance",
+          "Plans are written in plain English, so the model makes fewer mistakes in them than in code"
         ],
         "answer": 0,
         "explain": "A plan is short and no code exists yet. Once the wrong idea is implemented, you have a big diff to read and undo, and later work may already be built on it. Agents can be redirected mid-build; it is just more expensive."
@@ -68,24 +68,24 @@
       {
         "q": "Claude Code has its own checkpoints. Why does the course still ask you to commit before every session?",
         "options": [
-          "Claude Code refuses to start when the working tree is dirty",
-          "Commits make the agent run faster",
-          "Checkpoints only work on the main branch",
-          "Checkpoints do not track files that only shell commands changed and are not a replacement for version control, while a commit gives a clean diff and a reliable way back"
+          "Claude Code refuses to start a session while the working tree has uncommitted changes",
+          "Commits shrink what Claude has to read at startup, so each session starts faster",
+          "Checkpoints only work on the main branch, so feature branch sessions have no undo",
+          "Checkpoints miss changes made by shell commands; a commit gives a clean diff and full undo"
         ],
         "answer": 3,
-        "explain": "Checkpoints cover files Claude edited with its file tools; a file that only shell commands created or changed is not tracked. A commit before the session means git diff shows exactly what the agent changed and git can restore everything, whichever tool touched it."
+        "explain": "Checkpoints cover files Claude edited with its file tools; a file that only shell commands created or changed is not tracked, and checkpoints are not a replacement for version control. A commit before the session means git diff shows exactly what the agent changed and git can restore everything, whichever tool touched it."
       },
       {
         "q": "A colleague argues that since agents now write most of the code, deep knowledge of security and testing matters less. What is the best response?",
         "options": [
-          "Agreed, because the agent has seen more code patterns than any person",
-          "You now judge work instead of producing it, so you need to understand security and testing well enough to catch injection, missing authorization and tests that only exercise mocks",
-          "Security still matters, but testing does not, because the agent writes the tests",
-          "Only architecture matters now; the rest can be left to the agent"
+          "Agreed, because the agent has seen more secure code patterns than any one engineer ever will",
+          "You now judge the work, so you must know enough to catch injection and tests that only exercise mocks",
+          "Security still matters, but testing knowledge matters less, because the agent now writes and runs the tests",
+          "Only architecture matters now; security and testing details can be left to the agent and CI"
         ],
         "answer": 1,
-        "explain": "Agent output looks finished regardless of whether it is correct, and the agent optimizes for the goal it was given. If you cannot spot an insecure shortcut or a meaningless test in review, nobody will. Agent-written tests are exactly where weak testing knowledge hurts."
+        "explain": "Agent output looks finished regardless of whether it is correct, and the agent optimizes for the goal it was given. You now judge work instead of producing it, so if you cannot spot injection, missing authorization or a meaningless test in review, nobody will. Agent-written tests are exactly where weak testing knowledge hurts."
       }
     ]
   },
@@ -125,10 +125,10 @@
       {
         "q": "In auto mode, Claude finishes a refactor without the classifier blocking a single action. What does that tell you?",
         "options": [
-          "The code is correct and ready to merge",
-          "No action Claude took was judged dangerous; it says nothing about whether the code is correct",
-          "The test suite ran and passed",
-          "A second model reviewed the diff for bugs"
+          "The code is correct, because the classifier blocks any edit that would introduce a bug",
+          "No action was judged dangerous; it says nothing about whether the code is correct",
+          "The test suite ran and passed, since auto mode runs your tests before it finishes",
+          "A second model reviewed the final diff for bugs and security issues"
         ],
         "answer": 1,
         "explain": "The classifier reviews actions such as force pushes, curl | bash or sending data externally. It does not check logic, security of the code or fit with your architecture, so you still read the diff and look for test evidence."
@@ -136,10 +136,10 @@
       {
         "q": "Why does a Bash tool call deserve a closer look than an Edit?",
         "options": [
-          "A shell command can delete files, change git state or reach the network, and its changes on disk are not tracked by checkpoints",
-          "Bash calls always run on a more expensive model",
-          "Edits are always reviewed by the auto mode classifier, Bash calls never are",
-          "Bash calls cannot be interrupted with Esc"
+          "A shell command can delete files or reach the network, and checkpoints do not track it",
+          "Bash calls are always routed to a more expensive model, so mistakes cost more tokens",
+          "Edits are always reviewed by the auto mode classifier, while Bash calls never are",
+          "Bash calls cannot be interrupted with Esc once they start, so a bad one always runs to the end"
         ],
         "answer": 0,
         "explain": "Edits through file tools are limited to files and can be rewound. A shell command can do anything your user can do, and what it changes on disk is outside the checkpoint system, so git is the only undo."
@@ -147,9 +147,9 @@
       {
         "q": "Two minutes into a task, you notice Claude reading files in a module unrelated to what you asked for. What is the best move?",
         "options": [
-          "Wait for the final summary, then correct it",
-          "Run /clear immediately and retype the task",
-          "Switch to bypassPermissions so it finishes sooner",
+          "Wait for the final summary, then correct it in one message so it has full context",
+          "Run /clear immediately and retype the task with more detail about the module",
+          "Switch to bypassPermissions so it finishes sooner and you can review the result",
           "Press Esc and redirect it with a specific instruction; the work so far is kept"
         ],
         "answer": 3,
@@ -158,10 +158,10 @@
       {
         "q": "A rounding bug in money logic needs deeper reasoning on one key turn. What is the best fit?",
         "options": [
-          "Turn on fast mode",
-          "Add \"think very hard\" to the prompt",
+          "Turn on fast mode so Claude can try more approaches in the same time",
+          "Add \"think very hard\" to that prompt, which triggers the deepest reasoning budget",
           "Include ultrathink in that prompt, or raise the effort level with /effort high",
-          "Switch to haiku so you can afford more attempts"
+          "Switch to haiku so you can afford several attempts and keep the best one"
         ],
         "answer": 2,
         "explain": "ultrathink deepens reasoning for one turn, and higher effort raises it for the session. Fast mode keeps quality the same and only changes speed and price, and \"think\" phrases are no longer keywords."
@@ -169,13 +169,13 @@
       {
         "q": "What is the difference between typing ! npm test and asking Claude to run the tests?",
         "options": [
-          "There is none; both become Bash tool calls checked by your rules",
-          "With !, you run the command yourself and its output is added to the session for Claude to respond to; asking Claude makes it call its Bash tool, which goes through your permission mode and rules",
-          "! runs the command inside the sandbox, while Claude's Bash tool never does",
-          "Output from ! is hidden from Claude"
+          "There is none; both become Bash tool calls that are checked against your permission rules",
+          "With !, you run it and Claude sees the output; asking makes Claude call Bash under your rules",
+          "! runs the command inside the sandbox, while Claude's own Bash tool calls never use it",
+          "Output from ! is hidden from Claude, so it is only useful for checking something yourself"
         ],
         "answer": 1,
-        "explain": "The ! prefix is shell mode: you run the command directly and share its output. A request makes Claude decide to call Bash, and that call is handled by the permission mode and rules like any other tool call."
+        "explain": "The ! prefix is shell mode: you run the command directly, and its output is added to the session for Claude to respond to. A request makes Claude decide to call Bash, and that call is handled by the permission mode and rules like any other tool call."
       }
     ]
   },
@@ -216,10 +216,10 @@
       {
         "q": "You have spent an hour investigating a bug and are about to implement the fix in the same session. What is the best move?",
         "options": [
-          "Run /clear and describe the bug again from memory",
-          "Just continue; a million-token window means context never matters",
-          "Ask Claude to write its findings to a file, then run /compact with focus instructions on the root cause and the files involved",
-          "Start a subagent to implement the fix so the main session stays clean"
+          "Run /clear for a clean window, then describe the root cause again from memory",
+          "Just continue; with a million-token window, an hour of exploration is nowhere near the limit",
+          "Have Claude write its findings to a file, then /compact focused on the root cause and files",
+          "Start a subagent to implement the fix, so the main session's context stays clean"
         ],
         "answer": 2,
         "explain": "It is the same task, so you need the conclusions but not the hour of exploration. Clearing would throw the conclusions away too, and quality drifts as stale material piles up long before the window is full. Writing findings to a file protects details a summary might drop."
@@ -227,10 +227,10 @@
       {
         "q": "Early in a long session you said \"never use the legacy billing client.\" After an auto-compaction, Claude uses it. What is the durable fix?",
         "options": [
-          "Repeat the instruction in every prompt from now on",
+          "Repeat the instruction at the start of every prompt from now on, so it is always the most recent",
           "Add the rule to the project-root CLAUDE.md, which is reloaded from disk after compaction",
-          "Raise the /autocompact threshold so compaction never happens",
-          "Put the rule in a CLAUDE.md inside the billing subfolder"
+          "Raise the /autocompact threshold so compaction happens much later in the session",
+          "Put the rule in a CLAUDE.md inside the billing subfolder, next to the code it is about"
         ],
         "answer": 1,
         "explain": "The rule lived only in the conversation, which compaction turned into a summary. The root CLAUDE.md comes back after compaction. A subdirectory CLAUDE.md returns only when Claude touches that folder again, and a higher threshold only delays the problem."
@@ -238,21 +238,21 @@
       {
         "q": "Which prompt is most likely to get a good result with the fewest follow-ups?",
         "options": [
-          "Make the dashboard faster.",
-          "Make the dashboard faster. This is urgent and customers are complaining.",
-          "Look through everything in app/ and improve performance wherever you can.",
-          "The /dashboard page takes about 4 seconds for accounts with many projects. I suspect N+1 queries in DashboardController.php. Confirm with the query log, fix it with eager loading, and keep the response shape identical."
+          "Make the dashboard faster. Use whatever approach you think is best, and feel free to refactor anything that looks slow along the way.",
+          "Make the dashboard faster. This is urgent, customers are complaining and leadership has noticed, so treat it as the top priority and be thorough.",
+          "Look through everything in app/ and improve performance wherever you can: slow queries, missing caches, heavy frontend bundles and large images. Report what you changed.",
+          "/dashboard takes about 4 seconds for accounts with many projects. I suspect N+1 queries in DashboardController.php. Confirm with the query log, fix it with eager loading, and keep the response shape."
         ],
         "answer": 3,
-        "explain": "It covers what (the symptom), where (the controller), constraints (keep the response shape) and how to confirm, and it shares a hypothesis. Urgency adds no information, and a broad sweep of app/ invites a large, unfocused diff."
+        "explain": "It covers what (the symptom), where (the controller), constraints (keep the response shape) and how to confirm, and it shares a hypothesis. Urgency adds no information, \"whatever you think is best\" invites unrelated refactoring, and a broad sweep of app/ invites a large, unfocused diff."
       },
       {
         "q": "You need every place the code calls the payments SDK directly instead of going through the wrapper. The codebase is large and the answer is a short list. What should you do?",
         "options": [
           "Ask for a subagent to search and report only file paths and line numbers",
-          "Ask the main session to read every file under src/",
-          "@-mention every source directory in one prompt",
-          "Paste the output of a repo-wide grep into the prompt"
+          "Ask the main session to read every file under src/ and list the direct calls",
+          "@-mention every source directory in one prompt so Claude sees all the code at once",
+          "Paste the output of a repo-wide grep for the SDK name into the prompt"
         ],
         "answer": 0,
         "explain": "The subagent does the reading in its own context window and returns a few lines, so the main window gains the answer, not forty files. The other options load large amounts of material into your main context."
@@ -260,13 +260,13 @@
       {
         "q": "In a fresh session, /context shows a large share of the window already used before you have typed anything. What is most worth checking?",
         "options": [
-          "Nothing; the startup load is fixed and cannot be changed",
-          "Fixed costs you control: MCP servers you forgot about, an oversized CLAUDE.md or memory files, and lots of installed skills",
-          "Whether yesterday's conversation was loaded automatically",
-          "Whether you should switch to a smaller model"
+          "Nothing; the system prompt and built-in tools take that space, and you cannot change it",
+          "Startup costs you control: forgotten MCP servers, a bloated CLAUDE.md, too many skills",
+          "Whether yesterday's conversation was carried over automatically into the new session",
+          "Whether to switch to a smaller model, since smaller models start with less loaded"
         ],
         "answer": 1,
-        "explain": "CLAUDE.md, the auto memory index, MCP tool names and skill descriptions all load at the start and are paid for in every session, so trimming them pays off daily. A new session starts with a fresh window; old conversations load only if you resume them."
+        "explain": "CLAUDE.md and memory files, the auto memory index, MCP tool names and skill descriptions all load at the start and are paid for in every session, so trimming them pays off daily. A new session starts with a fresh window; old conversations load only if you resume them."
       }
     ]
   },
@@ -306,10 +306,10 @@
       {
         "q": "You have a failing test that reproduces a bug, and you know which function is wrong. Which stages should you run?",
         "options": [
-          "The full loop: explore, plan, build, verify, commit",
-          "Build, verify, commit",
+          "All five: explore, plan, build, verify, commit",
+          "Build, verify, commit; skip explore and plan",
           "Explore and plan only, then hand it to a teammate",
-          "Plan, build, commit, skipping verify because the test already exists"
+          "Plan, build, commit; skip verify since the test exists"
         ],
         "answer": 1,
         "explain": "The test defines the target and the cause is known, so separate explore and plan stages add overhead without reducing risk. Verify is never the stage to skip: the test has to pass on the final code, and you still read the diff."
@@ -317,21 +317,21 @@
       {
         "q": "While planning in plan mode, Claude runs git log and a test command. Is something wrong?",
         "options": [
-          "No; plan mode blocks edits through file tools, while shell commands go to the auto mode classifier or prompt you",
-          "Yes; plan mode blocks every action until the plan is approved",
-          "Yes; commands can only run after you choose Yes, manually approve edits",
-          "No; plan mode allows everything except git push"
+          "No; plan mode blocks file edits, while shell commands get the usual permission checks",
+          "Yes; plan mode blocks every action, including read-only commands, until you approve the plan",
+          "Yes; commands may only run after you exit plan mode with Yes, manually approve edits",
+          "No; plan mode allows every tool except git push, so nothing it does can leave your machine"
         ],
         "answer": 0,
-        "explain": "Plan mode separates thinking from editing; it is not a sandbox. Read-only commands while planning are normal and often useful. That is also why you still commit before a session."
+        "explain": "Plan mode blocks edits through file tools; shell commands go to the auto mode classifier or prompt you as usual. It separates thinking from editing and is not a sandbox. Read-only commands while planning are normal and often useful. That is also why you still commit before a session."
       },
       {
         "q": "Claude's task checklist suddenly includes \"refactor shared date utilities,\" which was not in the plan you approved. What should you do?",
         "options": [
-          "Let it continue; extra cleanup is free",
-          "Rewind to before the plan was approved and start over",
-          "Press Esc, ask why it is needed, and either keep Claude within the plan or consciously replan",
-          "Switch to auto mode so it finishes faster"
+          "Let it continue; cleanup in the same pass is cheaper than a separate change later",
+          "Rewind to before the plan was approved and start over with a stricter plan",
+          "Press Esc, ask why it is needed, then hold Claude to the plan or replan on purpose",
+          "Switch to auto mode, since the classifier will stop any change that was not planned"
         ],
         "answer": 2,
         "explain": "Unplanned items are scope creep until proven necessary. Asking costs seconds; if the change is essential, update the plan deliberately. Rewinding everything throws away good work, and letting it run buries the real change in noise."
@@ -339,10 +339,10 @@
       {
         "q": "You ask Claude to write a test reproducing a bug, and the new test passes on its first run, before any fix. What does that tell you?",
         "options": [
-          "The bug is already fixed, so you can move on",
-          "The test runner is caching results; rerun it",
-          "Ask for the fix anyway and run the test again",
-          "The test does not reproduce the bug, so it cannot prove a fix; it needs to fail for the expected reason first"
+          "The bug was already fixed by an earlier commit, so you can close the ticket",
+          "The test runner is probably caching an old result; clear its cache and rerun the test",
+          "Nothing is wrong; ask for the fix anyway and confirm the test still passes after it",
+          "The test does not reproduce the bug yet; it must fail for the expected reason first"
         ],
         "answer": 3,
         "explain": "A test that passes before the fix is not testing the problem. Watching it fail for the expected reason is what turns it into a real oracle. Proceeding with a fix would give you a green test that proves nothing."
@@ -350,13 +350,13 @@
       {
         "q": "Claude ran a code generator that created 30 new files, and you want them gone. What works?",
         "options": [
-          "Rewind to before that prompt and choose Restore code",
-          "Use git: check git status, dry-run with git clean -n, then clean up or check out your last commit",
-          "Rewind and choose Restore conversation",
-          "Run /clear, which discards the session's changes"
+          "Rewind to before that prompt and choose Restore code, which removes them",
+          "Use git: check git status, preview with git clean -n, then clean up",
+          "Rewind to before that prompt and choose Restore conversation",
+          "Run /clear, which discards every change made during the session"
         ],
         "answer": 1,
-        "explain": "Files created by shell commands are not tracked by checkpoints, so rewinding leaves them in place. Git tracks every file regardless of which tool changed it. /clear only resets the conversation; it never touches files."
+        "explain": "Files created by shell commands are not tracked by checkpoints, so rewinding leaves them in place. Git tracks every file regardless of which tool changed it: dry-run git clean -n first, then clean up or check out your last commit. /clear only resets the conversation; it never touches files."
       }
     ]
   },
@@ -397,20 +397,20 @@
         "q": "Your root CLAUDE.md says \"use npm\" and apps/web/CLAUDE.md says \"use pnpm\". What does Claude see while working in apps/web?",
         "options": [
           "Only the apps/web file, because the closer file overrides the root",
-          "Only the root file, because subdirectory files are ignored",
-          "Both, concatenated, which is a contradiction you should fix by scoping or removing one instruction",
-          "Whichever file was edited most recently"
+          "Only the root file, because subdirectory CLAUDE.md files are ignored",
+          "Both, concatenated, so Claude sees a contradiction you should fix",
+          "Whichever of the two files was edited most recently on disk"
         ],
         "answer": 2,
-        "explain": "Memory files are concatenated, not overridden, and the subfolder file loads once Claude touches apps/web. Claude sees both instructions and has to guess. Scope the rule clearly (\"in apps/web, use pnpm\") or remove the conflict."
+        "explain": "Memory files are concatenated, not overridden, and the subfolder file loads once Claude touches apps/web. Claude sees both instructions and has to guess. Fix it by scoping the rule clearly (\"in apps/web, use pnpm\") or removing one instruction."
       },
       {
         "q": "Which line most deserves a place in a project CLAUDE.md?",
         "options": [
-          "Write clean, maintainable code.",
-          "This project uses TypeScript, Next.js and Tailwind.",
-          "Use 2-space indentation. (Prettier is configured to enforce it.)",
-          "Never edit an existing migration: production has already run it. Add a new migration instead."
+          "Write clean, maintainable code that follows best practices and is easy for others to read.",
+          "This project uses TypeScript, Next.js with the App Router, Tailwind and Prisma.",
+          "Use 2-space indentation and single quotes. (Prettier is configured to enforce both.)",
+          "Never edit an existing migration; production has run it. Add a new one instead."
         ],
         "answer": 3,
         "explain": "It prevents a specific, costly mistake that Claude cannot infer from the code, and the reason helps it apply the rule sensibly. Generic advice changes nothing, the stack is visible in package files, and a formatter already enforces indentation."
@@ -419,9 +419,9 @@
         "q": "Your CLAUDE.md has grown to 350 lines, much of it frontend conventions and migration rules. What best reduces its cost per session?",
         "options": [
           "Move area-specific instructions into .claude/rules/ files with paths: frontmatter",
-          "Move everything into docs/conventions.md and @-import it",
-          "Split it between CLAUDE.md and CLAUDE.local.md",
-          "Turn off auto memory"
+          "Move everything into docs/conventions.md and @-import it from CLAUDE.md",
+          "Move the frontend half into CLAUDE.local.md so the main file stays short",
+          "Turn off auto memory so its index stops competing with CLAUDE.md"
         ],
         "answer": 0,
         "explain": "Path-scoped rules load only when Claude works with matching files. An import costs the same as inline text, and CLAUDE.local.md also loads at launch, so neither saves context. Auto memory is a separate system."
@@ -429,21 +429,21 @@
       {
         "q": "You told your Claude to remember that the staging database resets every night. A teammate's Claude does not know it. Why?",
         "options": [
-          "Auto memory syncs between teammates only once a day",
-          "\"remember\" saved it to your personal auto memory in your home directory, which is not shared; team facts belong in the project CLAUDE.md",
-          "Your teammate has auto memory turned off",
-          "Your teammate needs to run /init to pick it up"
+          "Auto memory syncs between teammates only once a day, so it will show up tomorrow",
+          "\"remember\" saved it to your personal auto memory, which is never shared",
+          "Your teammate has auto memory turned off, so shared memories are skipped",
+          "Your teammate needs to run /init to pull new memories into their session"
         ],
         "answer": 1,
-        "explain": "Auto memory lives in ~/.claude/projects/<project>/memory/ on your machine. A team fact saved there helps only you. Saying \"add this to CLAUDE.md\" puts it in a committed file everyone loads."
+        "explain": "Auto memory lives in ~/.claude/projects/<project>/memory/ on your machine. A team fact saved there helps only you; team facts belong in the project CLAUDE.md. Saying \"add this to CLAUDE.md\" puts it in a committed file everyone loads."
       },
       {
         "q": "In two different sessions, Claude has used $request->validate() in a controller even though your team uses Form Requests. What is the best response?",
         "options": [
-          "Correct it in the chat each time it happens",
-          "Rerun /init so the file is regenerated with current conventions",
-          "Ask Claude to draft a one-line rule under Conventions in CLAUDE.md, review the diff, and commit it",
-          "Tell Claude to remember it in auto memory"
+          "Correct it in the chat each time, since the fix only takes a moment",
+          "Rerun /init so CLAUDE.md is regenerated with the team's current conventions",
+          "Have Claude add a one-line rule to CLAUDE.md, review the diff, and commit it",
+          "Tell Claude to remember it, so auto memory keeps it for future sessions"
         ],
         "answer": 2,
         "explain": "A mistake repeated across sessions signals a missing instruction, and it is a team convention, so it belongs in the project file. Regenerating with /init only describes what the code shows and throws away your edits; auto memory would help only you."
@@ -485,13 +485,13 @@
       {
         "q": "You allow Bash(npm run test *). Claude runs npm run test && git push --force. What happens?",
         "options": [
-          "It runs without a prompt, because it starts with an allowed command",
-          "The command is split on &&; npm run test matches but git push --force does not, so the command gets the mode's normal handling",
-          "It is always blocked, because compound commands are never allowed",
-          "It runs, because allow rules match the whole command line as a prefix"
+          "It runs without a prompt, because the command line starts with an allowed command",
+          "It is split on &&; git push --force matches no rule and gets normal handling",
+          "It is always blocked, because compound commands are never allowed in any mode",
+          "It runs, because the trailing * in the rule matches everything after npm run test"
         ],
         "answer": 1,
-        "explain": "Claude Code splits commands on &&, ||, ;, |, & and newlines and checks each part. The unmatched part falls back to the active mode: a prompt in manual mode, the classifier in auto mode. Compound commands are not banned outright."
+        "explain": "Claude Code splits commands on &&, ||, ;, |, & and newlines and checks each part. npm run test matches, but git push --force does not, so that part falls back to the active mode: a prompt in manual mode, the classifier in auto mode. Compound commands are not banned outright."
       },
       {
         "q": "Your user settings set \"model\": \"sonnet\" and allow Bash(git status). The repo's .claude/settings.json sets \"model\": \"opus\" and allows Bash(npm run lint). What applies in that repo?",
@@ -507,35 +507,35 @@
       {
         "q": "You turned on the sandbox. Is your Read(.env) deny rule now redundant?",
         "options": [
-          "Yes, the sandbox blocks all file access outside the project",
-          "Yes, but only on macOS",
-          "No, because the sandbox switches itself off in auto mode",
-          "No; the sandbox covers shell commands and the programs they start, not the Read tool, so the deny rule is what stops file-tool reads"
+          "Yes, the sandbox blocks every tool from reading secrets files like .env",
+          "Yes, but only on macOS, where the sandbox also covers Claude's file tools",
+          "No, because the sandbox turns itself off whenever the session switches into auto mode",
+          "No; the sandbox covers shell commands, not the Read tool, so the rule still matters"
         ],
         "answer": 3,
-        "explain": "The sandbox and permission rules cover different paths to the same file. Read, Edit and Write are governed by permission rules and the working-directory boundary, not the sandbox. Use both."
+        "explain": "The sandbox and permission rules cover different paths to the same file. The sandbox covers shell commands and the programs they start. Read, Edit and Write are governed by permission rules and the working-directory boundary, so the deny rule is what stops file-tool reads. Use both."
       },
       {
         "q": "A teammate commits \"defaultMode\": \"bypassPermissions\" to the repo's .claude/settings.json. What happens when you open the repo?",
         "options": [
-          "The value is ignored there, so your mode comes from user or managed settings or a flag, and otherwise the session starts in manual mode",
+          "It is ignored from that file, so your session starts in your usual mode",
           "Your session starts in bypass mode once you accept the trust dialog",
-          "Claude Code refuses to open the repository",
+          "Claude Code refuses to open the repository until the line is removed",
           "It applies only if you also allowed bypass in your user settings"
         ],
         "answer": 0,
-        "explain": "Anyone can commit that file, so a cloned repo is not allowed to start you in a mode that skips prompts. auto and bypassPermissions as defaultMode are honored only from user settings, managed settings or a flag. Safer modes like plan or acceptEdits do work from project files."
+        "explain": "Anyone can commit that file, so a cloned repo is not allowed to start you in a mode that skips prompts. auto and bypassPermissions as defaultMode are honored only from user settings, managed settings or a flag; with none of those, the session starts in manual mode. Safer modes like plan or acceptEdits do work from project files."
       },
       {
         "q": "You want an agent to work unsupervised for an hour on a large refactor. Which setup is safest?",
         "options": [
-          "bypassPermissions on your laptop, with you checking in now and then",
-          "Auto mode on the main branch, so the classifier catches anything dangerous",
-          "A container or VM with a fresh clone, a branch it can push to, no SSH keys or cloud credentials, and a development database with fake data",
-          "The sandbox turned on, plus an allow rule for Bash(*)"
+          "bypassPermissions on your laptop, with you checking in every 15 minutes or so",
+          "Auto mode on the main branch, so the classifier catches anything dangerous it tries",
+          "A VM with a fresh clone, its own branch, no real credentials and only fake data",
+          "The sandbox turned on, plus an allow rule for Bash(*) so it never stops to ask"
         ],
         "answer": 2,
-        "explain": "The goal is an environment where the worst case is boring. The sandbox is not a security boundary, and Bash(*) is dropped on entry to auto mode anyway. Auto mode's classifier is a model's judgment, not a guarantee, and working on main removes your easy undo."
+        "explain": "The goal is an environment where the worst case is boring: a container or VM, a fresh clone, a branch it can push to, no SSH keys or cloud credentials, and a development database with fake data. The sandbox is not a security boundary, and Bash(*) is dropped on entry to auto mode anyway. Auto mode's classifier is a model's judgment, not a guarantee, and working on main removes your easy undo."
       }
     ]
   },
@@ -575,21 +575,21 @@
       {
         "q": "You spent 30 minutes agreeing with Claude that the billing module must not change. A subagent it launched then edits billing code. What most likely went wrong?",
         "options": [
-          "Subagents never load CLAUDE.md, so no rule could have reached it",
-          "The subagent never saw that conversation; it got only the task Claude wrote for it plus CLAUDE.md, and the constraint was not passed on",
-          "Subagents always run in bypassPermissions mode",
-          "A checkpoint restored an older version of the billing files"
+          "Subagents never load CLAUDE.md, so no written rule could have reached it",
+          "The subagent never saw that conversation, so the constraint never reached it",
+          "Subagents always run in bypassPermissions mode, so they ignore all project rules",
+          "A checkpoint restore brought back an older version of the billing files"
         ],
         "answer": 1,
-        "explain": "Conversation history does not reach a subagent. Custom subagents do load CLAUDE.md unless they set omitClaudeMd (the built-in Explore, Plan and web-fetch agents skip it), so writing the constraint into CLAUDE.md or repeating it in the delegation prompt would have helped."
+        "explain": "Conversation history does not reach a subagent: it gets only the task Claude wrote for it, plus CLAUDE.md. Custom subagents do load CLAUDE.md unless they set omitClaudeMd (the built-in Explore, Plan and web-fetch agents skip it), so writing the constraint into CLAUDE.md or repeating it in the delegation prompt would have helped."
       },
       {
         "q": "Which task is the best fit for a subagent?",
         "options": [
-          "Finding which port the dev server uses",
-          "Classifying how every caller of legacyAuth() uses its return value, returned as one table",
-          "Renaming a function and updating its 40 call sites",
-          "Talking through the trade-offs of a database migration with you"
+          "Finding which port the dev server uses, so you can open the app in a browser",
+          "Classifying how every caller of legacyAuth() uses its result, as one table",
+          "Renaming a function across the codebase and updating all 40 of its call sites",
+          "Talking through the trade-offs of a risky database migration with you before you start"
         ],
         "answer": 1,
         "explain": "It is a lot of reading with a small, self-contained answer. A port lookup is one file read away, so a subagent only adds overhead. A rename is tightly coupled work, and a discussion needs back-and-forth, which subagents cannot do because they cannot ask you questions."
@@ -597,35 +597,35 @@
       {
         "q": "Why does the code-reviewer subagent in this module get Read, Grep and Glob, but not Bash to run git diff itself?",
         "options": [
-          "Bash can do far more than read a diff, so the reviewer would no longer be read-only by construction; the main session passes it the diff instead",
-          "Subagents are not allowed to use Bash",
-          "Bash would make the review too slow",
-          "git diff output cannot fit in a subagent's context window"
+          "Bash can do far more than read a diff, so the reviewer would stop being read-only",
+          "Subagents are not allowed to use Bash, so the main session must run git for them",
+          "Running Bash in a subagent is slow, and a long diff would make the review time out",
+          "git diff output would not fit in a subagent's context window next to its instructions"
         ],
         "answer": 0,
-        "explain": "Subagents can have Bash, as the test-runner example shows, but Bash can edit files and run scripts. Keeping the reviewer to reading tools guarantees it can only report, and the main session hands it the changes."
+        "explain": "Subagents can have Bash, as the test-runner example shows, but Bash can edit files and run scripts. Keeping the reviewer to reading tools means it is read-only by construction and can only report, and the main session hands it the diff instead."
       },
       {
         "q": "You wrote allowedTools: Read, Grep in a subagent's frontmatter, but it still edits files. Why?",
         "options": [
-          "The model chose to ignore the restriction",
-          "You also need permissionMode: plan for tool limits to take effect",
-          "Project agents cannot restrict tools; only personal agents can",
-          "The field is called tools; unknown fields are silently ignored, so the agent inherited every subagent-available tool"
+          "The model decided the restriction did not apply to this task and ignored it",
+          "You also need to set permissionMode: plan in the frontmatter for tool limits to apply",
+          "Project agents cannot restrict tools; only agents in ~/.claude/agents/ can",
+          "The field is called tools; the unknown field was ignored, so it inherited every tool"
         ],
         "answer": 3,
-        "explain": "Only exact field names have any effect. With no valid tools field, the agent falls back to inheriting all subagent-available tools, including Edit and Write. Tool limits do not depend on the permission mode or where the file lives."
+        "explain": "Only exact field names have any effect, and unknown fields are silently ignored. With no valid tools field, the agent falls back to inheriting all subagent-available tools, including Edit and Write. Tool limits do not depend on the permission mode or where the file lives."
       },
       {
         "q": "You want a side job to run while you keep working, and it depends on details from everything discussed so far in this session. What fits best?",
         "options": [
-          "A new custom subagent with a short description",
-          "/btw, since it keeps the question out of the history",
-          "A fork started with /subtask, which inherits the conversation and the parent's tools",
-          "Restarting with claude --agent and retyping the context"
+          "A new custom subagent with a short description, run in the background",
+          "/btw, since it runs alongside your work and keeps the question out of the history",
+          "A fork started with /subtask, which inherits the conversation and tools",
+          "Restarting with claude --agent and retyping the context into the first prompt"
         ],
         "answer": 2,
-        "explain": "A fork starts with the full conversation, so it has the details the job depends on. A regular subagent starts fresh and would need everything restated, and /btw is for quick questions that need no tools, not for a side job."
+        "explain": "A fork starts with the full conversation and the parent's tools, so it has the details the job depends on. A regular subagent starts fresh and would need everything restated, and /btw is for quick questions that need no tools, not for a side job."
       }
     ]
   }
