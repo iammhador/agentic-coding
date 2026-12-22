@@ -10,3 +10,5 @@ dist-ssr/
 .vscode/*
 !.vscode/extensions.json
 web/src/data/gen/
+.vercel
+.env*
