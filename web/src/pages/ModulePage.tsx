@@ -2,7 +2,6 @@ import { useState } from "react"
 import { motion } from "motion/react"
 import { ArrowRight, BookOpen, CheckCircle2, Circle, Clock, ExternalLink, Lightbulb, Target, TriangleAlert, PlayCircle, BookA, FileText, Link2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Illustration, VideoCard, fade } from "@/components/course/bits"
 import { Quiz } from "@/components/course/Quiz"
@@ -35,12 +34,9 @@ export function ModulePage({ m }: { m: Module }) {
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-8 px-4 py-10 md:px-6 md:py-14 lg:grid-cols-[1.3fr_1fr]">
           <motion.div {...fade}>
             <nav className="mb-4 text-sm text-muted-foreground" aria-label="Breadcrumb">
-              <a href="#syllabus" className="hover:text-foreground">Syllabus</a> <span className="mx-1.5">/</span> Module {m.n}
+              <a href="#syllabus" className="hover:text-foreground">Syllabus</a> <span className="mx-1.5">/</span> Module {m.n} of {modules.length}
             </nav>
-            <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_var(--brand)]"><m.icon className="size-5" /></span>
-              <Badge variant="outline" className="rounded-full">Module {m.n} of {modules.length}</Badge>
-            </div>
+            <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_var(--brand)]"><m.icon className="size-5" /></span>
             <h1 className="mt-5 text-[2.6rem] leading-[1.02] font-bold text-balance md:text-[3.6rem]">{m.title}</h1>
             <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{x?.summary ?? m.blurb}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">

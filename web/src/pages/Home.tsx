@@ -50,11 +50,7 @@ export function Home() {
         <div className="grid-bg pointer-events-none absolute inset-0" />
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 pt-12 pb-14 md:gap-12 md:px-6 md:pt-20 md:pb-24 lg:grid-cols-[1.12fr_1fr]">
           <motion.div {...fade}>
-            <a href="#m16" className="inline-flex items-center gap-2 rounded-full border bg-background/80 py-1 pr-3 pl-2 text-[13px] font-medium text-muted-foreground backdrop-blur transition-colors hover:text-foreground">
-              <span className="relative grid size-2 place-items-center"><span className="absolute size-2 animate-ping rounded-full bg-ok/60 motion-reduce:hidden" /><span className="size-2 rounded-full bg-ok" /></span>
-              Updated for Claude Code {CC_VERSION.split(".").slice(0, 2).join(".")} in {CHECKED}
-            </a>
-            <h1 className="mt-6 text-[2.75rem] leading-[1] font-bold text-balance sm:text-6xl md:text-[4.6rem] md:leading-[0.98]">
+            <h1 className="text-[2.75rem] leading-[1] font-bold text-balance sm:text-6xl md:text-[4.6rem] md:leading-[0.98]">
               Learn to build real software with Claude Code<span aria-hidden="true" className="caret ml-[0.12em] inline-block h-[0.78em] w-[0.36em] translate-y-[0.06em] rounded-[0.08em] bg-warm" />
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
@@ -70,8 +66,8 @@ export function Home() {
                 <a href="#paths"><Route /> Choose a path</a>
               </Button>
             </div>
-            <p className="mt-7 text-sm text-muted-foreground">
-              <span className="font-medium text-foreground tabular-nums">{modules.length}</span> modules, <span className="font-medium text-foreground tabular-nums">{lessons.length}</span> lessons, about <span className="font-medium text-foreground">{fmtHours(totalMinutes)}</span> of study. Free, no account needed.
+            <p className="mt-7 text-sm leading-relaxed text-muted-foreground">
+              <span className="font-medium text-foreground tabular-nums">{modules.length}</span> modules, <span className="font-medium text-foreground tabular-nums">{lessons.length}</span> lessons, about <span className="font-medium text-foreground">{fmtHours(totalMinutes)}</span> of study. Free, no account needed.<br />Updated for Claude Code {CC_VERSION.split(".").slice(0, 2).join(".")} in {CHECKED}.
             </p>
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} className="mx-auto w-full max-w-[360px] px-2 sm:max-w-none sm:px-10 sm:py-6">
