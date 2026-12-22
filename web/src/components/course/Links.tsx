@@ -7,7 +7,7 @@ export const kindMeta: Record<ResourceKind, { icon: typeof Download; label: stri
   install: { icon: Download, label: "Install", cls: "bg-ok/15 text-ok" },
   docs: { icon: BookOpen, label: "Docs", cls: "bg-brand-soft text-primary" },
   repo: { icon: FolderGit2, label: "Repo", cls: "bg-muted text-foreground" },
-  skill: { icon: Sparkles, label: "Skill", cls: "bg-warm/20 text-[color-mix(in_oklch,var(--warm)_60%,var(--foreground))]" },
+  skill: { icon: Sparkles, label: "Skill", cls: "bg-warm/20 text-[color-mix(in_oklab,var(--warm)_60%,var(--foreground))]" },
   mcp: { icon: Plug, label: "MCP", cls: "bg-brand-soft text-primary" },
   tool: { icon: Wrench, label: "Tool", cls: "bg-muted text-foreground" },
   course: { icon: GraduationCap, label: "Course", cls: "bg-ok/15 text-ok" },
@@ -30,9 +30,9 @@ export function CopyCmd({ cmd, className }: { cmd: string; className?: string })
   const [ok, setOk] = useState(false)
   return (
     <div className={cn("group/cmd flex items-start gap-2 rounded-lg border bg-muted/50 py-1.5 pr-1.5 pl-3 font-mono text-[12.5px]", className)}>
-      <div className="min-w-0 flex-1 overflow-x-auto py-1">
+      <div className="min-w-0 flex-1 py-1">
         {cmd.split("\n").map((line, k) => (
-          <div key={k} className="whitespace-nowrap"><span className="mr-2 text-primary select-none">$</span><code>{line}</code></div>
+          <div key={k} className="flex gap-2"><span className="text-primary select-none">$</span><code className="min-w-0 [overflow-wrap:anywhere]">{line}</code></div>
         ))}
       </div>
       <button

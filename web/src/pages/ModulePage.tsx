@@ -8,6 +8,7 @@ import { Quiz } from "@/components/course/Quiz"
 import { extraFor, videosFor, modules, fmtHours, linksFor, type Module } from "@/data"
 import { KindBadge } from "@/components/course/Links"
 import { useDone, useQuizScores } from "@/lib/store"
+import { ScrollRow } from "@/components/course/ScrollRow"
 import { cn } from "@/lib/utils"
 
 export function ModulePage({ m }: { m: Module }) {
@@ -60,13 +61,15 @@ export function ModulePage({ m }: { m: Module }) {
 
       <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-10 md:px-6 lg:grid-cols-[1fr_320px]">
         <Tabs defaultValue="lessons" className="min-w-0">
-          <TabsList className="mb-6 h-auto flex-wrap justify-start gap-1 rounded-xl p-1">
+          <ScrollRow className="mb-6" innerClassName="gap-0">
+          <TabsList className="justify-start gap-1 rounded-xl p-1 group-data-horizontal/tabs:h-auto">
             <TabsTrigger value="lessons" className="h-9 px-3"><BookOpen /> Lessons</TabsTrigger>
             {x ? <TabsTrigger value="terms" className="h-9 px-3"><BookA /> Key terms</TabsTrigger> : null}
             {x ? <TabsTrigger value="pitfalls" className="h-9 px-3"><TriangleAlert /> Common mistakes</TabsTrigger> : null}
             {x?.quiz.length ? <TabsTrigger value="quiz" className="h-9 px-3"><Target /> Quiz</TabsTrigger> : null}
             {vids.length ? <TabsTrigger value="videos" className="h-9 px-3"><PlayCircle /> Videos</TabsTrigger> : null}
           </TabsList>
+          </ScrollRow>
 
           <TabsContent value="lessons">
             <ol className="overflow-hidden rounded-2xl border bg-card">

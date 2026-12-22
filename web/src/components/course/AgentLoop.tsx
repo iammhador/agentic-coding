@@ -29,7 +29,7 @@ export function AgentLoop({ className }: { className?: string }) {
       </svg>
       {/* orbiting dot */}
       <motion.div className="absolute inset-[11%]" animate={{ rotate: i * 90 }} transition={{ type: "spring", stiffness: 60, damping: 16 }}>
-        <span className="absolute left-1/2 top-0 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_0_6px_color-mix(in_oklch,var(--brand)_22%,transparent)]" />
+        <span className="absolute left-1/2 top-0 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_0_6px_color-mix(in_oklab,var(--brand)_22%,transparent)]" />
       </motion.div>
 
       {/* nodes */}

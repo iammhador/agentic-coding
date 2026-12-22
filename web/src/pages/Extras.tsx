@@ -8,6 +8,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Illustration, Ring, VideoCard, fade } from "@/components/course/bits"
 import { modules, courses, videosFor, videoCount, glossary, moduleById, lessons, extraFor, totalMinutes, fmtHours } from "@/data"
 import { useDone, useQuizScores } from "@/lib/store"
+import { ScrollRow } from "@/components/course/ScrollRow"
 import { cn } from "@/lib/utils"
 
 export function PageHead({ icon: Icon, title, desc, children }: { icon: typeof Search; title: string; desc: string; children?: React.ReactNode }) {
@@ -42,13 +43,13 @@ export function VideosPage() {
         </div>
       </PageHead>
       <div className="sticky top-14 z-20 border-b bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1240px] gap-2 overflow-x-auto px-4 py-3 md:px-6">
+        <ScrollRow active={mod} label="Filter videos by module" className="mx-auto max-w-[1240px] px-4 md:px-6" innerClassName="py-3">
           {[{ id: "all", t: "All" }, { id: "courses", t: "Free courses" }, ...modules.map((m) => ({ id: m.id, t: `${m.n}. ${m.title}` }))].map((c) => (
-            <button key={c.id} onClick={() => setMod(c.id)} className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors", mod === c.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
+            <button key={c.id} onClick={() => setMod(c.id)} aria-pressed={mod === c.id} className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors", mod === c.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
               {c.t}
             </button>
           ))}
-        </div>
+        </ScrollRow>
       </div>
       <div className="mx-auto max-w-[1240px] space-y-12 px-4 py-10 md:px-6">
         {!shown ? <p className="py-10 text-center text-muted-foreground">No videos match “{q}”.</p> : null}
@@ -96,13 +97,13 @@ export function GlossaryPage() {
         </div>
       </PageHead>
       <div className="sticky top-14 z-20 border-b bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1240px] gap-1 overflow-x-auto px-4 py-2.5 md:px-6">
+        <ScrollRow label="Jump to letter" className="mx-auto max-w-[1240px] px-4 md:px-6" innerClassName="gap-1 py-2.5">
           {groups.map(([c]) => (
             <button key={c} onClick={() => document.getElementById("g-" + c)?.scrollIntoView({ behavior: "smooth" })} className="grid size-9 shrink-0 place-items-center rounded-lg text-sm font-semibold hover:bg-muted">
               {c}
             </button>
           ))}
-        </div>
+        </ScrollRow>
       </div>
       <div className="mx-auto max-w-[1240px] px-4 py-10 md:px-6">
         {!list.length ? (

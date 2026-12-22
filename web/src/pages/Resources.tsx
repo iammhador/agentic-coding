@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input"
 import { PageHead } from "@/pages/Extras"
 import { KindBadge, CopyCmd, kindMeta } from "@/components/course/Links"
 import { directory, resourceCount, linksFor, lessons, moduleById, type ResourceKind } from "@/data"
+import { ScrollRow } from "@/components/course/ScrollRow"
 import { cn } from "@/lib/utils"
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "")
@@ -42,17 +43,17 @@ export function ResourcesPage() {
       </PageHead>
 
       <div className="sticky top-14 z-20 border-b bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1240px] gap-2 overflow-x-auto px-4 py-3 md:px-6">
+        <ScrollRow active={kind} label="Filter by kind" className="mx-auto max-w-[1240px] px-4 md:px-6" innerClassName="py-3">
           {(["all", ...kinds] as const).map((k) => {
             const meta = k === "all" ? null : kindMeta[k]
             return (
-              <button key={k} onClick={() => setKind(k)} className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors", kind === k ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
+              <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k} className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors", kind === k ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
                 {meta ? <meta.icon className="size-3.5" /> : null}
                 {meta ? meta.label : "All"}
               </button>
             )
           })}
-        </div>
+        </ScrollRow>
       </div>
 
       <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-10 md:px-6 lg:grid-cols-[220px_minmax(0,1fr)]">

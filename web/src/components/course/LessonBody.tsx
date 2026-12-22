@@ -42,12 +42,14 @@ function enhance(root: HTMLElement): Heading[] {
       p.textContent = pre.dataset.label
       box.append(p)
     }
-    box.append(pre)
+    const wrap = document.createElement("div")
+    wrap.className = "codewrap"
+    wrap.append(pre)
+    box.append(wrap)
     const b = document.createElement("button")
     b.type = "button"
     b.className = "copy"
     b.textContent = "Copy"
-    if (pre.dataset.label) b.style.top = "30px"
     b.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(pre.innerText.replace(/\n$/, ""))
@@ -57,7 +59,7 @@ function enhance(root: HTMLElement): Heading[] {
       }
       setTimeout(() => (b.textContent = "Copy"), 1600)
     })
-    box.append(b)
+    wrap.append(b)
     const code = pre.querySelector("code")
     if (code) {
       try {
@@ -66,6 +68,10 @@ function enhance(root: HTMLElement): Heading[] {
         /* unknown language: leave plain */
       }
     }
+  })
+  root.querySelectorAll("p").forEach((p) => {
+    const c = p.children[0]
+    if (p.children.length === 1 && c.tagName === "CODE" && p.textContent?.trim() === c.textContent?.trim()) p.classList.add("prompt")
   })
   root.querySelectorAll("figure.fig > svg").forEach((svg) => {
     const w = document.createElement("div")

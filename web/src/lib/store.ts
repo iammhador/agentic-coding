@@ -108,3 +108,18 @@ export const go = (h: string) => {
   if (location.hash.slice(1) === h) window.scrollTo({ top: 0 })
   location.hash = h
 }
+
+/* Lesson reader: whether the left course outline is hidden (focus mode). */
+const SIDEBAR = "ccfc-outline-hidden"
+const sidebarStore = createStore<boolean>(() => read<boolean>(SIDEBAR, false))
+export function useOutlineHidden() {
+  const hidden = useSyncExternalStore(sidebarStore.subscribe, sidebarStore.get)
+  return {
+    hidden,
+    toggle() {
+      const next = !sidebarStore.get()
+      write(SIDEBAR, next)
+      sidebarStore.set(next)
+    },
+  }
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { motion, AnimatePresence, useScroll, useSpring } from "motion/react"
-import { ArrowLeft, ArrowRight, Check, Clock, PlayCircle, Target, ListTree, Link2, ExternalLink } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, Clock, PlayCircle, Target, ListTree, Link2, ExternalLink, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import { Outline } from "@/components/course/Outline"
@@ -8,7 +8,8 @@ import { LessonBody, type Heading } from "@/components/course/LessonBody"
 import { VideoCard } from "@/components/course/bits"
 import { lessons, moduleById, videosFor, extraFor, linksFor, type Lesson } from "@/data"
 import { LessonLinks } from "@/components/course/Links"
-import { useDone, go } from "@/lib/store"
+import { useDone, go, useOutlineHidden } from "@/lib/store"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 function useActiveHeading(heads: Heading[]) {
@@ -36,6 +37,7 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
   const prev = i > 0 ? lessons[i - 1] : undefined
   const next = i >= 0 ? lessons[i + 1] : undefined
   const { done, toggle } = useDone()
+  const outline = useOutlineHidden()
   const isDone = done.has(lesson.id)
   const [heads, setHeads] = useState<Heading[]>([])
   const onHeadings = useCallback((h: Heading[]) => setHeads(h), [])
@@ -68,14 +70,31 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
   }
 
   return (
-    <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_300px]">
+    <div className={cn("mx-auto grid max-w-[1440px]", outline.hidden ? "xl:grid-cols-[minmax(0,1fr)_300px]" : "lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_300px]")}>
       <motion.div className="fixed inset-x-0 top-14 z-30 h-0.5 origin-left bg-primary" style={{ scaleX: bar }} aria-hidden="true" />
-      <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] overflow-y-auto border-r p-4 lg:block">
-        <Outline />
-      </aside>
+      {!outline.hidden ? (
+        <aside className="scroll-quiet sticky top-14 hidden h-[calc(100vh-3.5rem)] overflow-y-auto border-r p-4 lg:block">
+          <Outline />
+        </aside>
+      ) : null}
 
       <article className="min-w-0 px-4 pt-8 pb-20 md:px-10 md:pt-12">
         <div className="mx-auto max-w-[740px]">
+          <div className="flex items-center gap-2">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={outline.toggle}
+                className="-ml-2 hidden size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:grid"
+                aria-label={outline.hidden ? "Show course outline" : "Hide course outline"}
+                aria-pressed={!outline.hidden}
+              >
+                {outline.hidden ? <PanelLeftOpen className="size-4.5" /> : <PanelLeftClose className="size-4.5" />}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{outline.hidden ? "Show course outline" : "Hide course outline for focused reading"}</TooltipContent>
+          </Tooltip>
           <nav className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground" aria-label="Breadcrumb">
             {m ? (
               <>
@@ -87,6 +106,7 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
               <span>Appendix</span>
             )}
           </nav>
+          </div>
           <motion.h1 key={lesson.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3 text-3xl font-semibold tracking-tight text-balance md:text-[2.6rem] md:leading-[1.1]">
             {lesson.title}
           </motion.h1>
@@ -126,7 +146,10 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
             ) : <span className="hidden sm:block" />}
             {next ? (
               <a href={"#" + next.id} className="group rounded-xl border bg-card p-4 text-right transition-colors hover:border-primary/40">
-                <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground">Next <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" /></span>
+                <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
+                  {m && next.moduleId !== m.id ? <span className="font-medium text-primary">New module · {moduleById[next.moduleId].title}</span> : "Next"}
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
                 <span className="mt-1 block font-medium">{next.title}</span>
               </a>
             ) : isCheat ? null : (
@@ -146,7 +169,7 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
         </div>
       </article>
 
-      <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] overflow-y-auto border-l px-5 py-10 xl:block">
+      <aside className="scroll-quiet sticky top-14 hidden h-[calc(100vh-3.5rem)] overflow-y-auto border-l px-5 py-10 xl:block">
         {heads.length > 1 ? (
           <div>
             <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold"><ListTree className="size-4 text-primary" /> On this page</h2>

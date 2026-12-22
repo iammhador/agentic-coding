@@ -107,7 +107,7 @@ export function TopBar({ withOutline, wide }: { withOutline?: boolean; wide?: bo
               </a>
             ))}
           </div>
-          {withOutline !== false ? <Outline className="flex-1 overflow-y-auto p-3" /> : null}
+          {withOutline !== false ? <Outline className="scroll-quiet flex-1 overflow-y-auto p-3" /> : null}
         </SheetContent>
       </Sheet>
     </header>

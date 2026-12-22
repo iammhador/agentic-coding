@@ -52,7 +52,7 @@ export function Home() {
               <Sparkles className="size-3.5 text-primary" /> Updated for Claude Code 2.1, December 2026
             </Badge>
             <h1 className="mt-5 text-4xl font-semibold tracking-tight text-balance md:text-6xl md:leading-[1.04]">
-              Learn to build real software with <span className="bg-gradient-to-r from-primary to-[color-mix(in_oklch,var(--brand)_55%,#7c3aed)] bg-clip-text text-transparent">Claude Code</span>
+              Learn to build real software with <span className="bg-gradient-to-r from-primary to-[color-mix(in_oklab,var(--brand)_55%,#7c3aed)] bg-clip-text text-transparent">Claude Code</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground md:text-xl">
               A free, self-paced course for developers. Go from your first session to running several agents in parallel, with a hands-on exercise in every lesson.
@@ -126,7 +126,7 @@ export function Home() {
                 className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_24px_50px_-28px_var(--brand)]"
               >
                 <div className="flex items-center justify-between">
-                  <Badge className={cn("rounded-full", k === 0 ? "bg-ok/15 text-ok" : k === 1 ? "bg-brand-soft text-primary" : k === 2 ? "bg-warm/20 text-[color-mix(in_oklch,var(--warm)_60%,var(--foreground))]" : "bg-foreground text-background")}>{p.level}</Badge>
+                  <Badge className={cn("rounded-full", k === 0 ? "bg-ok/15 text-ok" : k === 1 ? "bg-brand-soft text-primary" : k === 2 ? "bg-warm/20 text-[color-mix(in_oklab,var(--warm)_60%,var(--foreground))]" : "bg-foreground text-background")}>{p.level}</Badge>
                   <span className="flex items-center gap-1 text-sm text-muted-foreground"><Clock className="size-3.5" /> {fmtHours(pathMinutes(p.modules))}</span>
                 </div>
                 <h3 className="mt-4 text-xl font-semibold">{p.title}</h3>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { ChevronRight, CheckCircle2, Circle, ScrollText, Link2, PlayCircle } from "lucide-react"
 import { modules, lessonById } from "@/data"
 import { useDone, useHash } from "@/lib/store"
@@ -9,19 +9,31 @@ export function Outline({ className }: { className?: string }) {
   const hash = useHash()
   const { done } = useDone()
   const current = lessonById[hash]?.moduleId ?? (/^m\d+$/.test(hash) ? hash : "")
+  const ref = useRef<HTMLElement>(null)
+  // Only the current module starts expanded, so the list stays short.
   const [open, setOpen] = useState<Record<string, boolean>>(() => (current ? { [current]: true } : {}))
   useEffect(() => {
-    if (current) setOpen((o) => ({ ...o, [current]: true }))
+    if (current) setOpen({ [current]: true })
   }, [current])
+  // Keep the current lesson visible in the scrolling outline without moving the page itself.
+  useEffect(() => {
+    const nav = ref.current
+    const item = nav?.querySelector<HTMLElement>("[aria-current=page]") ?? nav?.querySelector<HTMLElement>("[data-current=true]")
+    let box = nav as HTMLElement | null
+    while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement
+    if (!item || !box || box === document.documentElement || box === document.body) return
+    const a = item.getBoundingClientRect(), b = box.getBoundingClientRect()
+    if (a.top < b.top + 8 || a.bottom > b.bottom - 8) box.scrollTop += a.top - b.top - b.height / 3
+  }, [hash, open])
 
   return (
-    <nav aria-label="Course outline" className={cn("space-y-1 text-sm", className)}>
+    <nav ref={ref} aria-label="Course outline" className={cn("space-y-1 text-sm", className)}>
       {modules.map((m) => {
         const d = m.lessons.filter((l) => done.has(l.id)).length
         const isOpen = !!open[m.id]
         return (
           <div key={m.id}>
-            <div className={cn("flex items-center rounded-lg", current === m.id && "bg-muted/70")}>
+            <div data-current={current === m.id} className={cn("flex items-center rounded-lg", current === m.id && "bg-muted/70")}>
               <button
                 onClick={() => setOpen((o) => ({ ...o, [m.id]: !o[m.id] }))}
                 className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:text-foreground"
