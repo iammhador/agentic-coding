@@ -14,14 +14,14 @@ import { cn } from "@/lib/utils"
 const nav = [
   { h: "", t: "Course", icon: LayoutGrid },
   { h: "videos", t: "Videos", icon: PlayCircle },
-  { h: "resources", t: "Resources", icon: Link2 },
+  { h: "resources", t: "Tools and links", icon: Link2 },
   { h: "glossary", t: "Glossary", icon: BookA },
   { h: "progress", t: "Progress", icon: BarChart3 },
 ]
 
 export function Logo() {
   return (
-    <a href="#" aria-label="Agentic Coding with Claude Code, home" className="flex shrink-0 items-center gap-2.5">
+    <a href="#" className="flex shrink-0 items-center gap-2.5">
       <svg viewBox="0 0 256 256" className="size-8 shrink-0 drop-shadow-[0_6px_10px_rgb(34_88_229/0.35)]" aria-hidden="true">
         {/* "A" for Agentic, with a text cursor as its crossbar (brand/final/tile-small.svg) */}
         <rect width="256" height="256" rx="60" fill="#2258e5" />
@@ -29,7 +29,7 @@ export function Logo() {
         <rect x="108" y="156" width="40" height="30" rx="6" fill="#fbb13c" />
       </svg>
       <span className="flex flex-col leading-none">
-        <span className="text-[15px] font-semibold tracking-tight whitespace-nowrap">Agentic Coding</span>
+        <span className="text-[15px] font-semibold tracking-tight whitespace-nowrap">Agentic Coding</span>{" "}
         <span className="mt-1 text-[11px] font-medium tracking-wide whitespace-nowrap text-muted-foreground">with Claude Code</span>
       </span>
     </a>
@@ -46,7 +46,7 @@ export function TopBar({ withOutline, wide }: { withOutline?: boolean; wide?: bo
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !/input|textarea/i.test((e.target as HTMLElement)?.tagName))) {
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !/input|textarea|select/i.test((e.target as HTMLElement)?.tagName) && !(e.target as HTMLElement)?.isContentEditable)) {
         e.preventDefault()
         setOpen((o) => !o)
       }

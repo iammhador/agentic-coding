@@ -181,7 +181,7 @@ npm install -g @anthropic-ai/claude-code@latest      # npm, Node 18+, never with
       <tr><td><code>Edit(src/**)</code></td><td>Edits under <code>src/</code> (Edit rules also cover Write)</td></tr>
       <tr><td><code>Read(//abs/path)</code>, <code>Read(~/path)</code>, <code>Read(/path)</code></td><td>Filesystem root / home / the settings file's project root</td></tr>
       <tr><td><code>WebFetch(domain:example.com)</code></td><td>Fetches from that domain</td></tr>
-      <tr><td><code>mcp__github__*</code>, <code>mcp__*</code></td><td>One server's tools / all MCP tools</td></tr>
+      <tr><td><code>mcp__github__*</code>, <code>mcp__*</code></td><td>One server's tools / all MCP tools (<code>mcp__*</code> works in deny and ask rules only)</td></tr>
     </tbody>
   </table>
   <p>Order: deny, then ask, then allow; a narrower allow cannot carve a hole in a broader deny. Use <code>Read(...)</code> rules for Glob and Grep. Compound Bash commands are split on <code>&amp;&amp;</code>, <code>||</code>, <code>;</code> and pipes, and each part is matched.</p>
@@ -253,7 +253,7 @@ Deploy $ARGUMENTS to production:
       <tr><td><code>SessionStart</code></td><td>Session starts or resumes</td><td>No</td><td><code>startup</code>, <code>resume</code>, <code>clear</code>, <code>compact</code></td></tr>
       <tr><td><code>UserPromptSubmit</code></td><td>Before a prompt is processed</td><td>Yes</td><td>None</td></tr>
       <tr><td><code>PreToolUse</code></td><td>Before a tool call</td><td>Yes</td><td>Tool name</td></tr>
-      <tr><td><code>PermissionRequest</code></td><td>A call needs a permission decision</td><td>Yes</td><td>Tool name</td></tr>
+      <tr><td><code>PermissionRequest</code></td><td>A call needs a permission decision</td><td>Through JSON only</td><td>Tool name</td></tr>
       <tr><td><code>PostToolUse</code></td><td>After a tool call succeeds</td><td>No (stderr goes to Claude)</td><td>Tool name</td></tr>
       <tr><td><code>Notification</code></td><td>Claude Code sends a notification</td><td>No</td><td>Notification type</td></tr>
       <tr><td><code>SubagentStop</code></td><td>A subagent finishes</td><td>Yes</td><td>Agent type</td></tr>

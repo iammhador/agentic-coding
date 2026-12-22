@@ -71,10 +71,10 @@
           "Claude Code refuses to start when the working tree is dirty",
           "Commits make the agent run faster",
           "Checkpoints only work on the main branch",
-          "Checkpoints do not track changes made by shell commands and are not a replacement for version control, while a commit gives a clean diff and a reliable way back"
+          "Checkpoints do not track files that only shell commands changed and are not a replacement for version control, while a commit gives a clean diff and a reliable way back"
         ],
         "answer": 3,
-        "explain": "Checkpoints cover edits made through Claude's file tools, not files that shell commands create or change. A commit before the session means git diff shows exactly what the agent changed and git can restore everything, whichever tool touched it."
+        "explain": "Checkpoints cover files Claude edited with its file tools; a file that only shell commands created or changed is not tracked. A commit before the session means git diff shows exactly what the agent changed and git can restore everything, whichever tool touched it."
       },
       {
         "q": "A colleague argues that since agents now write most of the code, deep knowledge of security and testing matters less. What is the best response?",
@@ -193,7 +193,7 @@
       {"term": "Token", "def": "A chunk of text a few characters long. Context size and usage are measured in tokens."},
       {"term": "Standing cost", "def": "The context used before your first prompt: system prompt and output style, environment info, CLAUDE.md files, the first 200 lines (or 25 KB) of the auto memory index, MCP tool names and skill descriptions. It is paid in every session, which is why each of these should stay lean."},
       {"term": "Stale context", "def": "Material still in the window that no longer matches reality, such as a file's contents from before an edit, a log from a bug already fixed, or a plan you replaced. It still looks like evidence and can mislead Claude."},
-      {"term": "Auto-compaction", "def": "Automatic summarizing of the conversation as a session approaches its auto-compact window, set with /autocompact. The root CLAUDE.md, unscoped rules, auto memory, skill descriptions, the plan and up to five recently modified files come back; other conversation detail becomes a summary."},
+      {"term": "Auto-compaction", "def": "Automatic summarizing of the conversation as a session approaches its auto-compact window, set with /autocompact. The root CLAUDE.md, unscoped rules, auto memory, skill descriptions, the plan and the paths of up to five recently modified files come back (Claude reads them again); other conversation detail becomes a summary."},
       {"term": "/compact", "def": "Summarizes the conversation now, on your terms, with optional focus instructions such as /compact focus on the auth bug fix. The summary is lossy, so write important findings to a file first."},
       {"term": "File mention", "def": "Typing @ followed by a path in a prompt, with Tab to accept autocomplete. @path/to/file includes that file's contents and @path/to/dir includes a listing of the directory."},
       {"term": "/btw", "def": "Asks a quick side question that does not join the conversation history, so small \"what is this?\" questions don't clutter the main context."}
@@ -518,7 +518,7 @@
       {
         "q": "A teammate commits \"defaultMode\": \"bypassPermissions\" to the repo's .claude/settings.json. What happens when you open the repo?",
         "options": [
-          "Nothing changes; that value is ignored in project and local settings, so your mode comes from user or managed settings, a flag or the built-in default",
+          "The value is ignored there, so your mode comes from user or managed settings or a flag, and otherwise the session starts in manual mode",
           "Your session starts in bypass mode once you accept the trust dialog",
           "Claude Code refuses to open the repository",
           "It applies only if you also allowed bypass in your user settings"

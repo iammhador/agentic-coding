@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect } from "react"
+import { Component, Suspense, lazy, useEffect, useRef } from "react"
+import type { ErrorInfo, ReactNode } from "react"
 import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { TopBar, Logo } from "@/components/course/TopBar"
@@ -33,6 +34,64 @@ function usePrefetchPages() {
 }
 import { lessonById, moduleById, CHECKED } from "@/data"
 import { useHash } from "@/lib/store"
+
+/** If a page throws (or a chunk from an older deploy is gone), show a way out instead of a blank screen. */
+class PageErrorBoundary extends Component<{ children: ReactNode; resetKey: string }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error(error, info.componentStack)
+  }
+  componentDidUpdate(prev: { resetKey: string }) {
+    if (prev.resetKey !== this.props.resetKey && this.state.failed) this.setState({ failed: false })
+  }
+  render() {
+    if (!this.state.failed) return this.props.children
+    return (
+      <div role="alert" className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 text-center">
+        <h1 className="text-3xl font-bold">This page couldn't open</h1>
+        <p className="mt-3 text-muted-foreground">The course may have just been updated. Reloading fetches the latest version; your progress and notes are kept.</p>
+        <div className="mt-6 flex gap-3">
+          <button type="button" onClick={() => location.reload()} className="inline-flex h-11 items-center rounded-xl bg-primary px-5 font-semibold text-primary-foreground">Reload</button>
+          <a href="#" className="inline-flex h-11 items-center rounded-xl border px-5 font-medium">Course home</a>
+        </div>
+      </div>
+    )
+  }
+}
+
+function NotFound() {
+  return (
+    <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 text-center">
+      <h1 className="text-3xl font-bold">There's no page at this address</h1>
+      <p className="mt-3 text-muted-foreground">The link may be old or mistyped. Find the lesson from the syllabus, or search with Ctrl K.</p>
+      <div className="mt-6 flex gap-3">
+        <a href="#syllabus" className="inline-flex h-11 items-center rounded-xl bg-primary px-5 font-semibold text-primary-foreground">Open the syllabus</a>
+        <a href="#" className="inline-flex h-11 items-center rounded-xl border px-5 font-medium">Course home</a>
+      </div>
+    </div>
+  )
+}
+
+/* Scroll memory for the Back button: remember where each page was, restore it on a history pop. */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual"
+const scrollMemo = new Map<string, number>()
+let poppedTo: string | null = null
+window.addEventListener("popstate", () => (poppedTo = location.hash.slice(1)))
+/** Scroll to y once the new page is tall enough (lazy pages and lesson text arrive a moment later). */
+function scrollWhenReady(y: number) {
+  const start = performance.now()
+  const step = () => {
+    if (document.documentElement.scrollHeight - innerHeight >= y || performance.now() - start > 1200) window.scrollTo(0, y)
+    else requestAnimationFrame(step)
+  }
+  step()
+}
+
+/** Hashes that are sections of the home page rather than pages of their own. */
+const HOME_SECTIONS = new Set(["", "paths", "syllabus"])
 
 const cheat = { id: "cheatsheet" as const, title: "Cheat sheet", minutes: 5, moduleId: "" as const, index: -1 as const, n: "" as const }
 
@@ -83,28 +142,63 @@ export default function App() {
   else if (hash === "glossary") { page = <GlossaryPage />; title = `Glossary · ${title}` }
   else if (hash === "resources") { page = <ResourcesPage />; title = `Tools and links · ${title}` }
   else if (hash === "progress") { page = <ProgressPage />; title = `My progress · ${title}` }
-  else page = <Home />
+  else if (HOME_SECTIONS.has(hash)) page = <Home />
+  else { page = <NotFound />; title = `Not found · ${title}` }
 
-  const key = lesson || hash === "cheatsheet" ? "reader" : mod ? "m-" + hash : ["videos", "glossary", "progress", "resources"].includes(hash) ? hash : "home"
+  const key = lesson || hash === "cheatsheet" ? "reader" : mod ? "m-" + hash : ["videos", "glossary", "progress", "resources"].includes(hash) ? hash : HOME_SECTIONS.has(hash) ? "home" : "not-found"
 
   usePrefetchPages()
   useEffect(() => { document.title = title }, [title])
+
+  // remember the scroll position of the page being read
+  const hashRef = useRef(hash)
+  hashRef.current = hash
   useEffect(() => {
-    if (key === "home" && hash) document.getElementById(hash)?.scrollIntoView()
-    else if (!isReader) window.scrollTo({ top: 0 })
-  }, [key, hash, isReader])
+    let raf = 0
+    const save = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => scrollMemo.set(hashRef.current, scrollY))
+    }
+    addEventListener("scroll", save, { passive: true })
+    return () => removeEventListener("scroll", save)
+  }, [])
+
+  // a hash change that stays on the same page (home sections, lesson to lesson) is handled here;
+  // a page change waits for the old page to fade out (onExitComplete below)
+  const prevKey = useRef(key)
+  useEffect(() => {
+    const samePage = prevKey.current === key
+    prevKey.current = key
+    if (!samePage) return
+    if (poppedTo === hash && scrollMemo.has(hash)) scrollWhenReady(scrollMemo.get(hash)!)
+    else if (key === "home" && hash) document.getElementById(hash)?.scrollIntoView()
+    else if (key === "reader") window.scrollTo(0, 0) // next or previous lesson
+    poppedTo = null
+  }, [key, hash])
+
+  const afterExit = () => {
+    const h = hashRef.current
+    if (poppedTo === h && scrollMemo.has(h)) scrollWhenReady(scrollMemo.get(h)!)
+    else if (!(key === "home" && h)) window.scrollTo(0, 0) // home sections scroll themselves once Home mounts
+    poppedTo = null
+    // move keyboard and screen-reader focus to the new page
+    document.getElementById("main")?.focus({ preventScroll: true })
+  }
 
   return (
     <MotionConfig reducedMotion="user">
       <TooltipProvider delayDuration={200}>
         <div className="min-h-screen bg-background">
+          <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus() }} className="sr-only z-50 rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Skip to content</a>
           <TopBar withOutline={isReader || !!mod} wide={isReader} />
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.main key={key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
-              <Suspense fallback={<div className="min-h-[70vh]" />}>{page}</Suspense>
+          <AnimatePresence mode="wait" initial={false} onExitComplete={afterExit}>
+            <motion.main id="main" tabIndex={-1} className="outline-none" key={key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+              <PageErrorBoundary resetKey={hash}>
+                <Suspense fallback={<div className="min-h-[70vh]" />}>{page}</Suspense>
+              </PageErrorBoundary>
+              {!isReader ? <Footer /> : null}
             </motion.main>
           </AnimatePresence>
-          {!isReader ? <Footer /> : null}
         </div>
       </TooltipProvider>
     </MotionConfig>

@@ -685,12 +685,12 @@
         "q": "Claude pushed a fix to a PR branch through the action, but your CI checks never ran on that commit. Why?",
         "options": [
           "The action pushes to a hidden branch",
-          "Commits pushed with the default GITHUB_TOKEN do not trigger other workflows",
+          "The workflow passes github_token: ${{ secrets.GITHUB_TOKEN }}, and pushes made with that token do not trigger other workflows",
           "CI is skipped for commits written by Claude",
           "The workflow was missing id-token: write"
         ],
         "answer": 1,
-        "explain": "GitHub does not start other workflows from pushes made with the default GITHUB_TOKEN, to prevent loops. Use a custom GitHub App token if CI must run on Claude's commits, or re-trigger CI manually."
+        "explain": "GitHub does not start other workflows from pushes made with GITHUB_TOKEN, to prevent loops. Leave github_token out so the action signs in as the Claude GitHub App, or pass a custom app token."
       },
       {
         "q": "A pre-commit hook uses claude -p with --json-schema and blocks the commit when structured_output.ok is not true. Why should it check that structured_output exists first?",

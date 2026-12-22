@@ -153,7 +153,7 @@
       <tr><td><code>SessionStart</code></td><td>A session starts or resumes</td><td>No</td><td><code>startup</code>, <code>resume</code>, <code>clear</code>, <code>compact</code>, <code>fork</code></td></tr>
       <tr><td><code>UserPromptSubmit</code></td><td>You submit a prompt, before Claude processes it</td><td>Yes</td><td>No matcher</td></tr>
       <tr><td><code>PreToolUse</code></td><td>Before a tool call runs</td><td>Yes</td><td>Tool name</td></tr>
-      <tr><td><code>PermissionRequest</code></td><td>A tool call needs a permission decision</td><td>Yes</td><td>Tool name</td></tr>
+      <tr><td><code>PermissionRequest</code></td><td>A tool call needs a permission decision</td><td>Through JSON only (exit 2 isn't read)</td><td>Tool name</td></tr>
       <tr><td><code>PostToolUse</code></td><td>After a tool call succeeds</td><td>No (feedback goes to Claude)</td><td>Tool name</td></tr>
       <tr><td><code>PostToolUseFailure</code></td><td>After a tool call fails</td><td>No</td><td>Tool name</td></tr>
       <tr><td><code>Notification</code></td><td>Claude Code sends a notification</td><td>No</td><td>Notification type</td></tr>
@@ -255,7 +255,7 @@
   }
 }</code></pre>
 
-  <p>A <code>deny</code> from <code>PreToolUse</code> blocks the call even in <code>bypassPermissions</code> mode. <code>"allow"</code> is the other documented value. <code>hookSpecificOutput</code> can also carry <code>updatedInput</code> (rewrite the tool's input before it runs) and <code>additionalContext</code> (text for Claude, capped at 10,000 characters).</p>
+  <p>A <code>deny</code> from <code>PreToolUse</code> blocks the call even in <code>bypassPermissions</code> mode. The other values are <code>"allow"</code>, <code>"ask"</code> and <code>"defer"</code>. <code>hookSpecificOutput</code> can also carry <code>updatedInput</code> (rewrite the tool's input before it runs) and <code>additionalContext</code> (text for Claude, capped at 10,000 characters).</p>
   <p>One strict rule: a command hook's stdout must contain only that JSON object. A stray <code>echo</code>, or a shell profile that prints a greeting, breaks parsing. Send debugging output to stderr.</p>
 
   <h3>Handler types: command is the default, not the only option</h3>
@@ -275,7 +275,7 @@
         "hooks": [
           {
             "type": "prompt",
-            "prompt": "Does this command delete production data? Answer yes or no. $ARGUMENTS",
+            "prompt": "Block any Bash command that could delete production data. $ARGUMENTS",
             "model": "haiku"
           }
         ]
@@ -398,7 +398,7 @@ echo '{"tool_input":{"command":"git push origin feature/x"}}' | .claude/hooks/bl
 
   <h2>Make Claude finish green: checks on Stop</h2>
   <p>"Run the type checker and tests before you say you're done" is the most commonly ignored line in any CLAUDE.md. A <code>Stop</code> hook enforces it: if the checks fail, it exits 2, and the stderr output goes back to Claude, which keeps working instead of handing control back to you.</p>
-  <p>Two safeguards matter. First, skip the checks when nothing changed, so a question like "what does this function do?" doesn't trigger a test run. Second, cap the retries. If Claude can't fix the failure, a <code>Stop</code> hook that always blocks will keep the loop going indefinitely. This script counts attempts per session in a temp file and gives up after three.</p>
+  <p>Two safeguards matter. First, skip the checks when nothing changed, so a question like "what does this function do?" doesn't trigger a test run. Second, cap the retries. If Claude can't fix the failure, a <code>Stop</code> hook that always blocks keeps Claude going until Claude Code's own cap stops it after eight blocks in a row, burning turns the whole way. This script counts attempts per session in a temp file and gives up after three.</p>
   <figure class="fig">
     <svg viewBox="0 0 680 216" role="img" aria-labelledby="fig-m9-3-t">
       <title id="fig-m9-3-t">Loop: Claude works and finishes, the Stop hook runs the type check and tests. If they fail, exit 2 sends the failures to Claude, which keeps working. If they pass, or nothing changed, or three tries are used, control returns to you.</title>

@@ -261,8 +261,8 @@ jobs:
   <ul>
     <li><b>Write access is required.</b> On issue and PR events, only users with write access to the repo can trigger Claude. <code>allowed_non_write_users</code> (with your own <code>github_token</code>) widens that; think hard before you use it on a public repo.</li>
     <li><b>Bots are rejected</b> unless listed in <code>allowed_bots</code>.</li>
-    <li><b>Fork PRs don't get secrets.</b> On public repos, GitHub withholds secrets from workflows triggered by fork pull requests, so the action can't authenticate there.</li>
-    <li><b>Bot pushes don't trigger other workflows.</b> Commits pushed with the default <code>GITHUB_TOKEN</code> don't start your CI. If you need CI to run on Claude's commits, use a custom GitHub App token.</li>
+    <li><b>Fork PRs are skipped by default.</b> The action doesn't run on pull requests from forks unless you set <code>allow_fork_prs: "true"</code>. The step still succeeds, so a required check can pass without Claude having looked at the PR. On PRs from authors without write access, <code>restrict_untrusted_prs</code> (on by default) also swaps the repo's config files for the base branch's copies.</li>
+    <li><b>Commits made with <code>GITHUB_TOKEN</code> don't trigger CI.</b> If you pass <code>github_token: ${{ secrets.GITHUB_TOKEN }}</code> to the action, GitHub won't start other workflows from Claude's pushes. Leave the input out (the action then signs in as the Claude GitHub App) or pass a custom app token.</li>
     <li><b>Issue text is untrusted input.</b> Anyone who can write in a thread Claude reads can try to steer it. Keep workflow permissions minimal, and keep branch protection on your main branch so nothing Claude pushes reaches it without review.</li>
   </ul>
 
@@ -284,7 +284,7 @@ jobs:
     <li>Without a <code>prompt</code> input, an <code>@claude</code> comment is the request; <code>claude_args</code> passes flags such as <code>--max-turns</code>.</li>
     <li>Only users with write access can trigger it; add a job timeout and keep branch protection on.</li>
   </ul>
-  <details class="quiz"><summary>Claude pushed a fix to a PR branch via the action, but your CI checks never ran on that commit. Why?</summary><p>Commits pushed with the default <code>GITHUB_TOKEN</code> don't trigger other workflows, a GitHub safeguard against loops. To have CI run on Claude's commits, configure the action with a custom GitHub App token, or re-trigger CI manually.</p></details>
+  <details class="quiz"><summary>Claude pushed a fix to a PR branch via the action, but your CI checks never ran on that commit. Why?</summary><p>The workflow most likely passes <code>github_token: ${{ secrets.GITHUB_TOKEN }}</code>. GitHub doesn't start other workflows from pushes made with that token, a safeguard against loops. Remove the input so the action signs in as the Claude GitHub App, or pass a custom app token.</p></details>
   <details class="quiz"><summary>Why add timeout-minutes and --max-turns when the default workflow works without them?</summary><p>They bound the cost and duration of a run you're not watching. A vague request or a task Claude can't finish could otherwise keep working, using runner minutes and tokens. Limits turn a runaway into a short, cheap failure you can retry with a better prompt.</p></details>
   </div>
 </section>

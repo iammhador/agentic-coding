@@ -14,7 +14,7 @@ Every command, flag, file path, setting key, hook event, frontmatter field and k
 Working engineers (backend, frontend or full-stack) who ship code and are comfortable with git and the terminal, but may be new to Claude Code. Examples should use a mix of stacks: mostly Node/TypeScript (Next.js, Express) and PHP/Laravel, with Python occasionally. Explain why, not only how. Write like a senior engineer mentoring a colleague: direct, concrete, a little opinionated, no hype.
 
 ## Output format
-One file per module: `content/m01.html` … `content/m14.html` (two-digit numbers). Write an HTML fragment only, with no `<html>`, `<head>` or `<body>`. Each lesson is one `<section>` whose id is the lesson id from course.js:
+One file per module: `content/m01.html` … `content/m16.html` (two-digit numbers). Reference pages such as `cheatsheet.html` are exempt from the lead, Try it and recap requirements. Write an HTML fragment only, with no `<html>`, `<head>` or `<body>`. Each lesson is one `<section>` whose id is the lesson id from course.js:
 
 ```html
 <section id="m3-2">

@@ -6,10 +6,15 @@ const DONE = "ccfc-done-v1"
 const QUIZ = "ccfc-quiz-v1"
 const MODE = "ccfc-mode"
 
+/** Read JSON from localStorage; anything missing, unparsable or of a different shape than the default falls back to it. */
 const read = <T,>(k: string, d: T): T => {
   try {
-    const v = localStorage.getItem(k)
-    return v ? (JSON.parse(v) as T) : d
+    const raw = localStorage.getItem(k)
+    if (!raw) return d
+    const v: unknown = JSON.parse(raw)
+    if (Array.isArray(d)) return (Array.isArray(v) ? v.filter((x) => typeof x === "string") : d) as T
+    if (d !== null && typeof d === "object") return (v !== null && typeof v === "object" && !Array.isArray(v) ? v : d) as T
+    return (typeof v === typeof d ? v : d) as T
   } catch {
     return d
   }

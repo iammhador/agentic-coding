@@ -48,7 +48,7 @@ export function VideoHeadPanel() {
             <span className="absolute inset-0 grid place-items-center bg-black/10 transition-colors group-hover:bg-black/30">
               <span className="grid size-9 place-items-center rounded-full bg-black/60 text-white backdrop-blur-sm"><Play className="size-4 fill-current" /></span>
             </span>
-            {isNew(v) ? <NewBadge className="absolute top-1.5 left-1.5" /> : null}
+            {isNew(v) ? <NewBadge overlay className="absolute top-1.5 left-1.5" /> : null}
           </motion.a>
         ))}
       </div>

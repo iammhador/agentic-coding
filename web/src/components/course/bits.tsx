@@ -30,8 +30,13 @@ export function Ring({ value, size = 44, stroke = 4, className, label }: { value
 }
 
 
-export function NewBadge({ className }: { className?: string }) {
-  return <span className={cn("inline-flex items-center rounded-full bg-warm px-1.5 py-px text-[10.5px] font-bold tracking-wide text-[oklch(0.25_0.05_60)] uppercase", className)}>New</span>
+/** "New" marker: plain amber text, or a small solid label when it sits on top of a thumbnail. */
+export function NewBadge({ className, overlay }: { className?: string; overlay?: boolean }) {
+  return overlay ? (
+    <span className={cn("rounded-[5px] bg-warm px-1.5 py-0.5 text-[11px] font-semibold text-[oklch(0.25_0.05_60)]", className)}>New</span>
+  ) : (
+    <span className={cn("text-[12px] font-semibold text-[oklch(0.55_0.15_60)] dark:text-warm", className)}>New</span>
+  )
 }
 
 /** Video thumbnail with a play mark and the length; falls back to an icon tile when there is no YouTube image. */
@@ -47,6 +52,8 @@ function Thumb({ v, compact }: { v: Video; compact?: boolean }) {
           alt=""
           loading="lazy"
           decoding="async"
+          width={320}
+          height={180}
           onError={() => setFailed(true)}
           className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
@@ -57,13 +64,13 @@ function Thumb({ v, compact }: { v: Video; compact?: boolean }) {
       )}
       {id && !failed ? (
         <span className="absolute inset-0 grid place-items-center bg-black/0 transition-colors group-hover:bg-black/25">
-          <span className={cn("grid place-items-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100", compact ? "size-8" : "size-12")}>
+          <span className={cn("grid place-items-center rounded-full bg-black/65 text-white opacity-0 transition-opacity group-hover:opacity-100", compact ? "size-8" : "size-12")}>
             <Play className={cn("fill-current", compact ? "size-3.5" : "size-5")} />
           </span>
         </span>
       ) : null}
       {v.length ? <span className="absolute right-1.5 bottom-1.5 rounded bg-black/75 px-1.5 py-px text-[11px] font-medium text-white tabular-nums">{v.length}</span> : null}
-      {isNew(v) && !compact ? <NewBadge className="absolute top-2 left-2 shadow-sm" /> : null}
+      {isNew(v) && !compact ? <NewBadge overlay className="absolute top-2 left-2" /> : null}
     </span>
   )
 }

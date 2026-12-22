@@ -128,7 +128,7 @@ claude --worktree "#1234"        # start from pull request #1234</code></pre>
   <pre data-label=".worktreeinclude"><code class="language-bash">.env
 .env.local
 config/secrets.json</code></pre>
-  <p>Only files that are gitignored <em>and</em> match a pattern are copied. Commit <code>.worktreeinclude</code> so the whole team gets the same behaviour. Other tools read the same file too: Conductor uses this format.</p>
+  <p>Only files that are gitignored <em>and</em> match a pattern are copied. Commit <code>.worktreeinclude</code> so the whole team gets the same behavior. Other tools read the same file too: Conductor uses this format.</p>
   <div class="warn"><p>When Claude decides whether a worktree is clean on exit, it ignores gitignored files. If you edited <code>.env</code> inside a worktree, that edit isn't counted as work, and it disappears when the worktree is removed. Make secret and config changes in the main checkout, never only in a worktree.</p></div>
 
   <h2>The pitfalls, and how to handle each</h2>
@@ -192,11 +192,11 @@ tmux attach -t agents</code></pre>
   <p>Claude Code can run sessions in the background and show all of them on one screen. This is a research preview, so expect details to change.</p>
   <pre data-label="Background sessions"><code class="language-bash">claude --bg --name invoice-rounding "Fix the rounding bug in issue #482. Write a failing test first."
 claude agents                        # one screen: dispatch, watch, attach
-claude attach invoice-rounding       # jump into it
+claude attach invoice-rounding       # jump into it (a name works here)
 claude logs invoice-rounding         # read output without attaching
-claude stop invoice-rounding         # stop it
-claude rm invoice-rounding           # delete it when you're done</code></pre>
-  <p>What makes this work for parallel development is that each background session moves into its own worktree under <code>.claude/worktrees/</code> before it edits anything, so you get isolation without setting it up yourself. In agent view, each session shows a state: <code>working</code>, <code>blocked</code>, <code>done</code>, <code>failed</code> or <code>stopped</code>. <code>blocked</code> is the one to watch, because it means a session is waiting for you. Use the arrow keys to move between sessions, Enter to attach, Space to peek, Ctrl+T to pin and <code>?</code> for the rest.</p>
+claude stop 7c5dcf5d                 # stop it (stop and rm take the short ID --bg printed)
+claude rm 7c5dcf5d                   # delete it when you're done</code></pre>
+  <p>What makes this work for parallel development is that a session you start with <code>claude --bg</code> moves into its own worktree under <code>.claude/worktrees/</code> before it edits anything, so you get isolation without setting it up yourself. A session you send to the background from a running conversation keeps editing where it was. In agent view, each session shows a state: <code>working</code>, <code>blocked</code>, <code>done</code>, <code>failed</code> or <code>stopped</code>. <code>blocked</code> is the one to watch, because it means a session is waiting for you. Use the arrow keys to move between sessions, Enter to attach, Space to peek, Ctrl+T to pin and <code>?</code> for the rest.</p>
   <p>You can also move a session you're already in to the background with <code>/bg</code> (or the left arrow on an empty prompt), and start a new one in its place.</p>
   <p>When a background session finishes and the repo has a remote, it commits and pushes its branch, and it may open a draft pull request. It never pushes to <code>main</code> or <code>master</code>, never force-pushes and never merges. Merging stays your job. Idle sessions you're not attached to stop after about an hour unless pinned. <code>--bg</code> can't be combined with <code>-p</code>; for unattended scripted runs see <a href="#m12-1">lesson 12.1</a>.</p>
 
@@ -294,7 +294,7 @@ claude --teleport                    # later: pick a cloud session and pull it i
   <h2>One worktree, one branch, one pull request</h2>
   <p>Keep the mapping strict: each worktree produces one branch, and each branch becomes one pull request. Small, single-purpose pull requests are easier to review, easier to revert and easier to reorder. If an agent wanders into a second concern ("I also tidied the logging setup"), split it out or revert it before opening the pull request.</p>
   <p>Background sessions already push their branch and may open a draft pull request. For worktrees you drove yourself, ask Claude in that session:</p>
-  <pre data-label="In the worktree session"><code class="language-bash">Commit any remaining work, push this branch, and open a pull request with gh. Title it from the change; in the body, summarize behaviour changes, list tests added, and note anything a reviewer should look at closely.</code></pre>
+  <pre data-label="In the worktree session"><code class="language-bash">Commit any remaining work, push this branch, and open a pull request with gh. Title it from the change; in the body, summarize behavior changes, list tests added, and note anything a reviewer should look at closely.</code></pre>
   <p>If the work came from an OpenSpec change, the delta spec is the best summary a reviewer can get. Link it from the pull request body (<a href="#m11-4">lesson 11.4</a>). For automated review on every pull request, see <a href="#m12-3">lesson 12.3</a>.</p>
 
   <h2>Review and merge in a deliberate order</h2>
@@ -379,7 +379,7 @@ claude --agent code-reviewer --bg "Review the diff of branch feat/csv-export aga
 git worktree remove ../acme-export        # manual worktree
 git branch -d feat/csv-export             # local branch (refuses if unmerged)
 git push origin --delete feat/csv-export  # remote branch, if not auto-deleted
-claude rm invoice-rounding                # finished background session
+claude rm 7c5dcf5d                        # finished background session (its ID)
 git worktree prune                        # stale entries from deleted folders</code></pre>
   <p>Worktrees made with <code>claude -w</code> are removed when you exit a clean session, or after a prompt if they hold work. If an agent's worktree is locked, run <code>git worktree unlock &lt;path&gt;</code> before removing it. Before removing any worktree, check that nothing you need lives only there. Gitignored files like a tweaked <code>.env</code> don't count as work and won't be rescued. Drop the per-worktree database too, or you'll find a dozen <code>acme_*</code> databases next month.</p>
 

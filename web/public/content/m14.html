@@ -113,7 +113,7 @@
 </section>
 
 <section id="m14-2">
-  <p class="lead">An hour of setup decides how the rest of the weekend goes. In this lesson you scaffold Standup, put it in git, and give Claude the project memory, permissions, hook, subagent, skill and browser access it will use in every later milestone.</p>
+  <p class="lead">A couple of hours of setup decide how the rest of the weekend goes. In this lesson you scaffold Standup, put it in git, and give Claude the project memory, permissions, hook, subagent, skill and browser access it will use in every later milestone.</p>
 
   <h2>Scaffold the app and commit before Claude touches it</h2>
   <p>Create the app yourself. Scaffolding is deterministic and you want a clean first commit to diff against.</p>
@@ -294,7 +294,7 @@ claude mcp list    # the first run may report a failed connection while npx down
     <li>Add <code>.claude/settings.json</code>, the hook, the subagent and the skill. Commit.</li>
     <li>Ask Claude to <code>add a comment to src/app/page.tsx with   badly   spaced   code</code> and confirm the hook reformats it. Then create a throwaway <code>.env</code> containing <code>FOO=bar</code>, ask Claude to read it, and confirm the deny rule stops it.</li>
     <li>Add Playwright MCP and check it in <code>/mcp</code>.</li>
-  </ol><p>What to notice: each piece of setup replaces a sentence you would otherwise type in every prompt. That is the trade you are making: an hour now for hundreds of shorter prompts later.</p></div>
+  </ol><p>What to notice: each piece of setup replaces a sentence you would otherwise type in every prompt. That is the trade you are making: a couple of hours now for hundreds of shorter prompts later.</p></div>
 
   <div class="recap"><h2>Recap</h2><ul class="check">
     <li>You scaffold and commit the app yourself, so every later diff has a clean base.</li>

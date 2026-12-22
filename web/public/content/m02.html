@@ -2,7 +2,7 @@
   <p class="lead">Before you can direct an agent you need it installed, signed in and up to date. This lesson covers the install options, how to authenticate, which installs update themselves, and how to check that everything works.</p>
 
   <h2>Check the requirements first</h2>
-  <p>Claude Code runs on macOS 13.0 or later, Windows 10 1809 or later (or Windows Server 2019+), Ubuntu 20.04+, Debian 10+ and Alpine 3.19+. You need at least 4 GB of RAM, an x64 or ARM64 machine, an internet connection, and to be in a supported country. Your shell can be Bash, Zsh, PowerShell or CMD.</p>
+  <p>Claude Code runs on macOS 13.0 or later, Windows 10 1809 or later (or Windows Server 2019+), Ubuntu 20.04+, Debian 10+ and Alpine 3.19+. You need at least 4 GB of RAM, an x64 or ARM64 machine and an internet connection, and you must be in a supported country. Your shell can be Bash, Zsh, PowerShell or CMD.</p>
   <p>On native Windows, Git for Windows is recommended because it gives Claude a Bash tool to run commands with. If you work inside WSL, you don't need it.</p>
 
   <h2>The native installer is the recommended path</h2>
@@ -146,7 +146,7 @@ claude --version         # prints the installed version</code></pre>
     </tbody>
   </table>
   <p>Tools from MCP servers you connect show up too, named like <code>mcp__github__create_issue</code>. You'll meet subagents in module 7 and MCP in module 10. Tool names matter later because permission rules refer to them: <code>Bash(npm test)</code> allows one exact command, <code>Edit(src/**)</code> allows edits under <code>src/</code>.</p>
-  <div class="note"><p>Read-only tools are cheap to approve; tools that change things are where you want to pay attention. Edits are tracked by Claude Code's checkpoints, but anything a shell command changes on disk is not, so a <code>Bash</code> call deserves a closer look than an <code>Edit</code>.</p></div>
+  <div class="note"><p>Read-only tools are cheap to approve; tools that change things are where you want to pay attention. Edits are tracked by Claude Code's checkpoints, but a file that only a shell command changes is not, so a <code>Bash</code> call deserves a closer look than an <code>Edit</code>.</p></div>
 
   <h2>Why the model asks for permission</h2>
   <p>A model that can run any shell command can also run <code>rm -rf</code>, push to a protected branch or send your <code>.env</code> to a web server. Usually it won't. But "usually" isn't good enough for your machine, so Claude Code puts a permission layer between the model's decision and the actual action.</p>
@@ -342,7 +342,7 @@ Renamed getCart to loadCart in 4 files. All 42 tests pass.</div></div>
     </svg>
     <figcaption>Moving right, more actions run without asking you. Plan and dontAsk are special cases off this scale.</figcaption>
   </figure>
-  <div class="note"><p>Note that <code>acceptEdits</code> auto-approves <code>rm</code> and <code>mv</code> in your working directory. That's convenient, but it's one more reason to commit before a session: shell changes aren't covered by Claude Code's checkpoints.</p></div>
+  <div class="note"><p><code>acceptEdits</code> auto-approves <code>rm</code> and <code>mv</code> in your working directory. That's convenient, but it's one more reason to commit before a session: files that only shell commands touch aren't covered by Claude Code's checkpoints.</p></div>
 
   <h2>Interactive sessions start in auto mode</h2>
   <p>In current versions, interactive terminal and VS Code sessions start in <code>auto</code> mode on every plan and provider. That's a change from older versions, where sessions started in manual mode, so older guides and colleagues may tell you otherwise.</p>
@@ -377,7 +377,7 @@ claude --permission-mode acceptEdits</code></pre>
     <li><b>Don't ask</b> in scripts and CI, together with explicit allow rules.</li>
   </ul>
 
-  <h3>Bypass modes belong in throwaway environments</h3>
+  <h3>Bypass mode belongs in throwaway environments</h3>
   <p><code>bypassPermissions</code>, also reachable with <code>--dangerously-skip-permissions</code>, removes the prompts and the classifier. Claude can run any command your user can, with no second opinion. A misunderstood instruction or a malicious line in a README it reads can turn into a deleted directory or leaked credentials.</p>
   <div class="warn"><p>Use bypass mode only in a disposable container or VM with no production credentials and nothing you can't recreate. Claude Code refuses it when running as root or under sudo on macOS and Linux unless it detects a recognized sandbox, and you can't switch into it mid-session unless the session started with it or with <code>--allow-dangerously-skip-permissions</code>.</p></div>
 

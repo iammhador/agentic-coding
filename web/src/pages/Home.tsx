@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { motion } from "motion/react"
 import {
   ArrowRight, BookOpen, Clock, PlayCircle, Search, Sparkles, Target, Terminal, Trophy, Layers3, BrainCircuit,
@@ -16,7 +17,7 @@ const faqs = [
   { q: "Who is this course for?", a: "Working developers who already ship code and want to use Claude Code well: backend, frontend or full-stack, in any language. You need to be comfortable with a terminal and git. You do not need any prior Claude Code experience." },
   { q: "I'm new to the terminal or to coding. Where do I start?", a: "Start with the Get productive path and read the diagrams first: each one shows the idea before the details. Module 1 explains what an agent is, and lesson 2.1 walks through installing everything. If a lesson assumes git or a terminal skill you don't have yet, the Tools and links page has the official install guides for Git, Node.js and the rest." },
   { q: "Where do I find the things to install?", a: "Every lesson that installs or references a tool has a Tools and links box with direct buttons, and the Tools and links page in the top menu gathers all of them, including ready-made skills, plugins and MCP servers with their exact install commands." },
-  { q: "Do I need a paid Claude plan?", a: "A paid Claude plan is recommended so you can practise without hitting limits. Lesson 2.1 covers the sign-in options." },
+  { q: "Do I need a paid Claude plan?", a: "Yes. Claude Code works with a Claude Pro, Max, Ultra, Team or Enterprise subscription, or with API billing through the Claude Console. Lesson 2.1 covers the sign-in options." },
   { q: "Which stack do the examples use?", a: "Mostly Node and TypeScript (Next.js, Express) and PHP with Laravel, with some Python. The workflows themselves work in any stack, and every exercise runs on your own codebase." },
   { q: "How current is it?", a: `Commands, settings and file formats were checked against the official Claude Code documentation in ${CHECKED} (Claude Code ${CC_VERSION}). Claude Code changes quickly, so if something on screen looks different, the official docs win.` },
   { q: "Where is my progress saved?", a: "In this browser only. Completed lessons and quiz scores stay here between visits, but they won't follow you to another device or browser." },
@@ -24,15 +25,15 @@ const faqs = [
 ]
 
 const features = [
-  { icon: Terminal, t: "Hands-on every lesson", d: "Each lesson ends with a 5–15 minute exercise on your own code. That is where the learning sticks." },
+  { icon: Terminal, t: "Hands-on every lesson", d: "Each lesson ends with a 5 to 15 minute exercise on your own code." },
   { icon: Target, t: "Module quizzes", d: "Five judgment questions per module, with an explanation for every answer and your best score saved." },
-  { icon: BrainCircuit, t: "Deep-dive pages", d: "Learning outcomes, key terms, common mistakes and official doc links for every module." },
+  { icon: BrainCircuit, t: "Module overview pages", d: "Learning outcomes, key terms, common mistakes and official doc links for every module." },
   { icon: Search, t: "Search everything", d: `Press Ctrl K to search all ${lessons.length} lessons, the glossary and every command mentioned in the course.` },
-  { icon: Link2, t: "One-click tools and links", d: "Every install, skill, MCP server and doc the course mentions has a direct, checked link, gathered on one resources page." },
-  { icon: ImageIcon, t: "Diagrams that explain", d: "Simple diagrams show how each concept works at a glance, so the ideas click before you touch the keyboard." },
+  { icon: Link2, t: "One-click tools and links", d: "Every install, skill, MCP server and doc the course mentions has a direct, checked link, gathered on the Tools and links page." },
+  { icon: ImageIcon, t: "Diagrams that explain", d: "Each concept has a diagram that shows how the parts connect before you read the details." },
   { icon: PlayCircle, t: "Curated videos", d: `${videoCount} hand-picked talks and walkthroughs, checked link by link, matched to each module.` },
   { icon: Layers3, t: "Real capstone", d: "Build a small team app from an empty folder using every technique: specs, hooks, subagents and parallel worktrees." },
-  { icon: NotebookPen, t: "Your notes and bookmarks", d: "Bookmark any lesson and keep private notes as you go. Find them all on your progress page." },
+  { icon: NotebookPen, t: "Your notes and bookmarks", d: "Bookmark any lesson and keep private notes as you go. Find them all on the Progress page." },
 ]
 
 export function Home() {
@@ -41,6 +42,11 @@ export function Home() {
   const next = lessons.find((l) => !done.has(l.id))
   const started = doneCount > 0
   const fresh = allVideos.filter(isNew).slice(0, 10)
+  // a fresh load of #syllabus or #paths: scroll once this lazily loaded page exists
+  useEffect(() => {
+    const id = location.hash.slice(1)
+    if (id) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView())
+  }, [])
 
   return (
     <div>
@@ -135,7 +141,7 @@ export function Home() {
                   })}
                 </div>
                 <div className="mt-auto flex items-center justify-between pt-6 text-sm font-medium">
-                  <span className="text-muted-foreground tabular-nums">{d}/{ls.length} lessons done</span>
+                  <span className="text-muted-foreground tabular-nums">{d}/{ls.length} lessons complete</span>
                   <span className="flex items-center gap-1 text-primary">{d ? "Continue" : "Start path"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
                 </div>
               </motion.a>
@@ -166,7 +172,7 @@ export function Home() {
                     {pct === 1 ? <CheckCircle2 className="absolute top-3 right-3 size-5 text-ok" /> : null}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <h3 className="flex items-baseline gap-2.5 text-[1.2rem] leading-snug font-bold"><span className="text-muted-foreground/60 tabular-nums">{m.n}</span>{m.title}</h3>
+                    <h3 className="flex items-baseline gap-2.5 text-[1.2rem] leading-snug font-bold"><span className="text-muted-foreground tabular-nums">{m.n}</span>{m.title}</h3>
                     <p className="mt-2 text-[14.5px] text-muted-foreground">{m.blurb}</p>
                     <div className="mt-auto pt-5">
                       <div className="flex items-center justify-between text-xs text-muted-foreground">

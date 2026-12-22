@@ -177,7 +177,7 @@ cause and a proposed fix for each.</span>
     <li>A plugin's <code>agents/</code> directory</li>
   </ol>
   <p>Commit project agents in <code>.claude/agents/</code> so the whole team gets them. Keep personal helpers in <code>~/.claude/agents/</code>. Both directories are scanned recursively, so you can organize them into subfolders. An agent's identity comes only from its <code>name</code> field, not the filename or folder, but keeping the filename equal to the name saves confusion.</p>
-  <p>Note that a project agent beats a personal one with the same name. Skills (module 8) resolve the other way round, with personal beating project, so don't assume the two behave alike.</p>
+  <p>A project agent beats a personal one with the same name. Skills (module 8) resolve the other way around, with personal beating project, so don't assume the two behave alike.</p>
 
   <h2>Creating one: ask Claude or write the file</h2>
   <p>In current versions, <code>/agents</code> prints a reminder to ask Claude or to edit <code>.claude/agents/</code> and <code>~/.claude/agents/</code> directly. Older versions (2.1.197 and earlier) opened a wizard instead. Either way, the result is a file you can read and edit. The quickest route is to ask:</p>

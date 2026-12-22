@@ -122,7 +122,7 @@
     <li>Project files cannot start you in <code>auto</code> or <code>bypassPermissions</code>, and their allow rules wait for workspace trust.</li>
     <li><code>/status</code> and <code>claude doctor</code> tell you which files loaded and what was rejected.</li>
   </ul>
-  <details class="quiz"><summary>A teammate commits <code>"defaultMode": "bypassPermissions"</code> to <code>.claude/settings.json</code>. What happens when you open the repo?</summary><p>Nothing changes. That value is ignored in project and local settings, so you start in whatever mode your user settings, a flag or the built-in default gives you. Only user settings, managed settings or a flag can select <code>auto</code> or <code>bypassPermissions</code>.</p></details>
+  <details class="quiz"><summary>A teammate commits <code>"defaultMode": "bypassPermissions"</code> to <code>.claude/settings.json</code>. What happens when you open the repo?</summary><p>That value is ignored in project and local settings. If your user settings or a flag pick a mode, you get that one; otherwise the session starts in manual mode, not bypass. Only user settings, managed settings or a flag can select <code>auto</code> or <code>bypassPermissions</code>.</p></details>
   <details class="quiz"><summary>Your user settings allow <code>Bash(git status)</code> and the project settings allow <code>Bash(npm run lint)</code>. Which rules apply in that repo?</summary><p>Both. Permission arrays merge across scopes, so the effective allow list contains the rules from every layer. Precedence only decides conflicts between single values, such as two different <code>model</code> settings.</p></details>
   </div>
 </section>
@@ -399,7 +399,7 @@
   <div class="try"><h3>Try it</h3><ol>
     <li>Run <code>claude auto-mode defaults</code> in your shell and skim the built-in rules. Then run <code>claude auto-mode config</code> and look for differences.</li>
     <li>In a session in your practice repo, run <code>/sandbox</code> and turn it on (on Linux or WSL2, install the required packages first if prompted).</li>
-    <li>Ask Claude: <code>use the shell to create a file at ~/sandbox-test.txt</code>. Watch what happens to a write outside the project directory.</li>
+    <li>Start a session with <code>claude --permission-mode default</code> (in auto mode Claude may retry a blocked command outside the sandbox), then ask: <code>use the shell to create a file at ~/sandbox-test.txt</code>. Watch what happens to a write outside the project directory.</li>
     <li>Ask: <code>use curl to fetch https://example.com and show the status code</code>. Note how the network request is handled.</li>
     <li>Open <code>/permissions</code> and check "Recently blocked" for anything auto mode stopped.</li>
   </ol><p>What to notice: the sandbox stopped the shell from writing outside the project, but it would not have stopped the Edit tool. That is why you need both permission rules and the sandbox.</p></div>

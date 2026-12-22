@@ -287,7 +287,7 @@ agent: code-reviewer
 Review the following uncommitted changes using your checklist and output format.
 
 !`git diff HEAD`</code></pre>
-  <p>If <code>git diff</code> isn't covered by your allow rules, expect a permission check the first time.</p>
+  <p>Injected commands never prompt. If no allow rule covers <code>git diff</code>, the skill aborts with <code>Shell command permission check failed</code>, even in auto mode, because this skill forks into a subagent. Add <code>allowed-tools: Bash(git diff *)</code> to the frontmatter.</p>
 
   <h2>Supporting files keep SKILL.md lean</h2>
   <p>The body loads in full whenever the skill runs, and after compaction each skill keeps only up to 5,000 tokens (25,000 across all skills). Keep <code>SKILL.md</code> under 500 lines, and move anything that is needed only sometimes into separate files that the body links to:</p>

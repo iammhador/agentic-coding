@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react"
 import { motion, AnimatePresence, useScroll, useSpring } from "motion/react"
 import { ArrowLeft, ArrowRight, Check, Clock, PlayCircle, Target, ListTree, Link2, ExternalLink, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Kbd } from "@/components/ui/kbd"
 import { Outline } from "@/components/course/Outline"
 import { LessonBody, type Heading } from "@/components/course/LessonBody"
 import { VideoCard } from "@/components/course/bits"
@@ -52,11 +51,11 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
 
   useEffect(() => {
     setHeads([])
-    window.scrollTo({ top: 0 })
   }, [lesson.id])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || /input|textarea|select/i.test((e.target as HTMLElement)?.tagName) || document.querySelector("[role=dialog]")) return
+      const t = e.target as HTMLElement | null
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || /input|textarea|select/i.test(t?.tagName ?? "") || t?.isContentEditable || t?.closest?.("pre,.codewrap,.figscroll,.tw,[role=tablist],[role=radiogroup]") || document.querySelector("[role=dialog]")) return
       if (e.key === "ArrowRight" && next) go(next.id)
       if (e.key === "ArrowLeft" && prev) go(prev.id)
     }
@@ -108,14 +107,11 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
             )}
           </nav>
           </div>
-          <motion.h1 key={lesson.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3 text-[2.15rem] leading-[1.06] font-bold text-balance md:text-[2.9rem] md:leading-[1.04]">
-            {lesson.title}
-          </motion.h1>
+          <h1 className="mt-3 text-[2.15rem] leading-[1.06] font-bold text-balance md:text-[2.9rem] md:leading-[1.04]">{lesson.title}</h1>
           <div className="mt-4 mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5"><Clock className="size-4" /> About {lesson.minutes} min</span>
             {!isCheat ? <BookmarkButton id={lesson.id} /> : null}
             {isDone ? <span className="flex items-center gap-1.5 text-ok"><Check className="size-4" /> Completed</span> : null}
-            {!isCheat ? <span className="hidden items-center gap-1.5 md:flex"><Kbd>←</Kbd><Kbd>→</Kbd> to move between lessons</span> : null}
           </div>
 
           <LessonBody id={lesson.id} onHeadings={onHeadings} />
@@ -143,13 +139,13 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {prev ? (
-              <a href={"#" + prev.id} className="group rounded-xl border bg-card p-4 transition-colors hover:border-primary/40">
+              <a href={"#" + prev.id} aria-keyshortcuts="ArrowLeft" title="Previous lesson (←)" className="group rounded-xl border bg-card p-4 transition-colors hover:border-primary/40">
                 <span className="flex items-center gap-1 text-xs text-muted-foreground"><ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" /> Previous</span>
                 <span className="mt-1 block font-medium">{prev.title}</span>
               </a>
             ) : <span className="hidden sm:block" />}
             {next ? (
-              <a href={"#" + next.id} className="group rounded-xl border bg-card p-4 text-right transition-colors hover:border-primary/40">
+              <a href={"#" + next.id} aria-keyshortcuts="ArrowRight" title="Next lesson (→)" className="group rounded-xl border bg-card p-4 text-right transition-colors hover:border-primary/40">
                 <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground">
                   {m && next.moduleId !== m.id ? <span className="font-medium text-primary">New module · {moduleById[next.moduleId].title}</span> : "Next"}
                   <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />

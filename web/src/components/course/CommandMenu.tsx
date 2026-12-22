@@ -8,7 +8,16 @@ import { go, useBookmarks } from "@/lib/store"
 
 type Doc = { id: string; t: string; m: string; h: string[]; x: string }
 let indexPromise: Promise<Doc[]> | null = null
-const loadIndex = () => (indexPromise ??= fetch("search.json").then((r) => (r.ok ? r.json() : [])).catch(() => []))
+const loadIndex = () =>
+  (indexPromise ??= fetch("search.json")
+    .then((r) => {
+      if (!r.ok) throw new Error(String(r.status))
+      return r.json() as Promise<Doc[]>
+    })
+    .catch(() => {
+      indexPromise = null // try again next time the menu opens
+      return [] as Doc[]
+    }))
 
 const pages = [
   { id: "", t: "Course home", icon: Home },

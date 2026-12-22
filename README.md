@@ -20,8 +20,9 @@ From your first session to running several agents in parallel.
 ## What it is
 
 A text-first course you read in the browser. Every lesson has worked examples, a hands-on exercise and a recap,
-and every module ends with key terms, common mistakes and a short quiz. The final module is a capstone: build a
-small team app from an empty folder using specs, hooks, subagents and parallel worktrees.
+and every module ends with key terms, common mistakes and a short quiz. Module 14 is a capstone: build a
+small team app from an empty folder using specs, hooks, subagents and parallel worktrees. Modules 15 and 16 cover
+everyday playbooks and running Claude Code on a team.
 
 It is written for working engineers. You should be comfortable with a terminal and git; you don't need any
 experience with AI tools.

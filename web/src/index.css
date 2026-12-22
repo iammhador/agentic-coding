@@ -192,7 +192,7 @@
 
 /* hero backdrop */
 .grid-bg{background-image:linear-gradient(to right,color-mix(in oklab,var(--foreground) 6%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in oklab,var(--foreground) 6%,transparent) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 75%)}
-.glow{background:radial-gradient(600px circle at 70% 20%,color-mix(in oklab,var(--brand) 18%,transparent),transparent 60%),radial-gradient(500px circle at 10% 80%,color-mix(in oklab,var(--warm) 14%,transparent),transparent 60%)}
+.glow{background:radial-gradient(700px circle at 75% 15%,color-mix(in oklab,var(--brand) 10%,transparent),transparent 65%)}
 
 /* ---------- lesson prose ---------- */
 .lesson{font-size:16.5px;line-height:1.72;color:var(--foreground)}
@@ -204,16 +204,19 @@
 .lesson strong,.lesson b{font-weight:620}
 .lesson ul,.lesson ol{padding-left:1.4em}.lesson ul{list-style:disc}.lesson ol{list-style:decimal}
 .lesson li+li{margin-top:.35em}.lesson li::marker{color:var(--muted-foreground)}
-.lesson code{font-family:var(--font-mono);font-size:.86em;background:var(--muted);border:1px solid var(--border);padding:.1em .38em;border-radius:6px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lesson code{font-family:var(--font-mono);font-size:.86em;background:color-mix(in oklab,var(--foreground) 6%,transparent);padding:.12em .36em;border-radius:5px;overflow-wrap:break-word;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .lesson pre{font-family:var(--font-mono);background:var(--muted);border:1px solid var(--border);border-radius:12px;padding:16px 18px;overflow-x:auto;font-size:13.5px;line-height:1.6}
 .lesson pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
 .codebox{position:relative}
 .codebox .lbl{font-family:var(--font-mono);font-size:12.5px;color:var(--muted-foreground);margin:0 0 6px;overflow-wrap:anywhere}
 .codebox .codewrap{position:relative}
+.codebox .codewrap pre{padding-right:5.5rem}
 .codebox .copy{position:absolute;right:8px;top:8px;font-size:12px;font-weight:500;padding:4px 10px;border-radius:8px;border:1px solid var(--border);background:var(--background);color:var(--foreground);opacity:.85;transition:opacity .15s,border-color .15s}
 .codebox .copy:hover{opacity:1;border-color:var(--brand)}
 .lesson .tw{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
-.lesson table{width:100%;border-collapse:collapse;font-size:14.5px}
+.lesson table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
+.lesson .tw table{min-width:560px}
+.lesson td code{white-space:nowrap;background:none;padding:0;color:color-mix(in oklab,var(--brand) 70%,var(--foreground))}
 .lesson th,.lesson td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
 .lesson tr:last-child td{border-bottom:0}
 .lesson th{background:var(--muted);font-weight:600}
@@ -237,23 +240,19 @@
 .lesson .warn{border-color:color-mix(in oklab,var(--warm) 50%,var(--border));background:color-mix(in oklab,var(--warm) 9%,var(--card))}
 .lesson .warn::before{color:oklch(0.62 0.15 60);--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E")}
 /* try it */
-.lesson .try{border-radius:16px;padding:22px 22px 18px;background:linear-gradient(135deg,var(--brand),color-mix(in oklab,var(--brand) 70%,#7c3aed));color:#fff;box-shadow:0 20px 40px -24px color-mix(in oklab,var(--brand) 80%,transparent)}
-.dark .lesson .try{background:linear-gradient(135deg,oklch(0.44 0.17 264),oklch(0.4 0.17 290));box-shadow:0 20px 40px -24px oklch(0 0 0/.6)}
+.lesson .try{border-radius:14px;padding:20px 22px 18px;background:color-mix(in oklab,var(--brand) 5%,var(--card));border:1px solid color-mix(in oklab,var(--brand) 28%,var(--border));border-left:3px solid var(--brand)}
+.lesson .try>*+*,.lesson .recap>*+*{margin-top:.9em}
 .lesson .try h3{margin:0 0 10px;font-size:1.15rem;display:flex;align-items:center;gap:10px}
-.lesson .try h3::before{content:"";width:22px;height:22px;background:#fff;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 17 10 11 4 5'/%3E%3Cline x1='12' x2='20' y1='19' y2='19'/%3E%3C/svg%3E")}
-.lesson .try a{color:#fff}.lesson .try code{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22);color:#fff}
-.lesson .try pre{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.18);color:#fff}
-.lesson .try li::marker{color:rgba(255,255,255,.7)}
-.lesson .try .hljs *{color:inherit!important}
+.lesson .try h3::before{content:"";width:22px;height:22px;background:var(--brand);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 17 10 11 4 5'/%3E%3Cline x1='12' x2='20' y1='19' y2='19'/%3E%3C/svg%3E")}
 /* compare */
-.lesson .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.lesson .cmp{align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
 .lesson .cmp>div{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--card)}
-.lesson .cmp>div::before{content:"Weak";display:inline-flex;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-bottom:6px;color:var(--destructive);background:color-mix(in oklab,var(--destructive) 12%,transparent)}
+.lesson .cmp>div::before{content:"Weak";display:block;font-size:13px;font-weight:650;margin-bottom:6px;color:var(--destructive)}
 .lesson .cmp>.good{border-color:color-mix(in oklab,var(--ok) 40%,var(--border))}
-.lesson .cmp>.good::before{content:"Strong";color:var(--ok);background:color-mix(in oklab,var(--ok) 14%,transparent)}
+.lesson .cmp>.good::before{content:"Strong";color:var(--ok)}
 .lesson .cmp p{margin:.35em 0}
 /* a paragraph that is only a prompt reads as a prompt box, not a stack of code chips */
-.lesson p.prompt>code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:.7em .9em;border-radius:10px;line-height:1.6;font-size:.84em}
+.lesson li.prompt>code,.lesson p.prompt>code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:.7em .9em;border-radius:10px;line-height:1.6;font-size:.84em}
 .lesson .cmp>.good p.prompt>code{border-color:color-mix(in oklab,var(--ok) 30%,var(--border));background:color-mix(in oklab,var(--ok) 6%,var(--muted))}
 /* steps */
 .lesson ol.steps{list-style:none;padding:0;counter-reset:s}
@@ -270,9 +269,9 @@
 .lesson ul.check li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:6px;background:var(--ok);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.8 10A10 10 0 1 1 17 3.3'/%3E%3Cpath d='m9 11 3 3L22 4'/%3E%3C/svg%3E")}
 .lesson details.quiz{border:1px solid var(--border);border-radius:12px;padding:0 14px;background:var(--background)}
 .lesson details.quiz+details.quiz{margin-top:8px}
-.lesson details.quiz summary{cursor:pointer;padding:12px 0;font-weight:560;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.lesson details.quiz summary{cursor:pointer;padding:12px 0 12px 32px;font-weight:560;list-style:none;display:block;position:relative}
 .lesson details.quiz summary::-webkit-details-marker{display:none}
-.lesson details.quiz summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:7px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.lesson details.quiz summary::before{content:"?";flex:none;width:22px;height:22px;border-radius:7px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:13px;font-weight:700;position:absolute;left:0;top:13px}
 .lesson details.quiz[open]{padding-bottom:12px}
 .lesson details.quiz[open] summary::before{content:"✓";background:var(--ok);color:#fff}
 
@@ -282,12 +281,13 @@
 .hljs-string,.hljs-addition{color:oklch(0.52 0.13 155)}
 .hljs-number,.hljs-literal,.hljs-symbol{color:oklch(0.58 0.15 50)}
 .hljs-attr,.hljs-attribute,.hljs-property,.hljs-variable,.hljs-template-variable{color:oklch(0.5 0.18 320)}
-.hljs-title,.hljs-section,.hljs-name,.hljs-tag{color:oklch(0.55 0.18 25)}
+.hljs-section{color:var(--foreground);font-weight:650}
+.hljs-title,.hljs-name,.hljs-tag{color:oklch(0.5 0.16 290)}
 .dark .hljs-keyword,.dark .hljs-selector-tag,.dark .hljs-built_in,.dark .hljs-meta{color:oklch(0.75 0.13 262)}
 .dark .hljs-string,.dark .hljs-addition{color:oklch(0.78 0.13 155)}
 .dark .hljs-number,.dark .hljs-literal,.dark .hljs-symbol{color:oklch(0.8 0.13 70)}
 .dark .hljs-attr,.dark .hljs-attribute,.dark .hljs-property,.dark .hljs-variable{color:oklch(0.78 0.12 320)}
-.dark .hljs-title,.dark .hljs-section,.dark .hljs-name,.dark .hljs-tag{color:oklch(0.76 0.13 25)}
+.dark .hljs-title,.dark .hljs-name,.dark .hljs-tag{color:oklch(0.78 0.11 290)}
 html{scroll-padding-top:80px}
 
 /* in-lesson diagrams */

@@ -62,7 +62,7 @@
   <h3>Review</h3>
   <p>Every change the agent makes is a change you are about to ship. Reading diffs carefully, asking "why is this here?", and catching the clever workaround that bypasses a security check is now one of the most valuable skills you have. You will review far more code than you write.</p>
   <h3>Accountability</h3>
-  <p>When production breaks at 2 a.m., "the AI wrote it" is not an answer anyone accepts, and it shouldn't be. If you merged it, you own it. That's not a burden to resent; it's the reason your judgment matters.</p>
+  <p>When production breaks at 2 a.m., "the AI wrote it" is not an answer anyone accepts, and it shouldn't be. If you merged it, you own it. That is also why your judgment matters.</p>
 
   <div class="note"><p>A useful mental model: treat Claude Code like a very fast, very well-read new teammate who has never seen your codebase before today. They need context, they need clear tasks, and their pull requests need review. They also never get tired of running the tests again.</p></div>
 
@@ -332,11 +332,11 @@ git add -A &amp;&amp; git commit -m "Initial sample app"</code></pre>
     </svg>
     <figcaption>A commit before the session means everything the agent changes shows up in git diff, ready to keep or throw away.</figcaption>
   </figure>
-  <p>Claude Code also has its own checkpoints that let you rewind its file edits, covered in <a href="#m4-6">lesson 4.6</a>. They're useful, but they don't undo changes made by shell commands, and they aren't a replacement for version control. Git is the safety net you can always trust.</p>
+  <p>Claude Code also has its own checkpoints that let you rewind its file edits, covered in <a href="#m4-6">lesson 4.6</a>. They're useful, but they don't track files that only shell commands changed, and they aren't a replacement for version control. Git is the safety net you can always trust.</p>
 
   <h2>How each lesson works</h2>
   <p>Every lesson has the same shape: a short lead, the core ideas, one <b>Try it</b> exercise, and a recap with a checklist and two questions. Do the exercises. Reading about permission modes is not the same as watching Claude ask for permission in your own repo.</p>
-  <p>Mark a lesson done when you can answer both recap questions without scrolling up. The course remembers your progress in this browser.</p>
+  <p>Mark a lesson complete when you can answer both recap questions without scrolling up. The course remembers your progress in this browser.</p>
 
   <h2>The course map</h2>
   <table>
@@ -352,9 +352,11 @@ git add -A &amp;&amp; git commit -m "Initial sample app"</code></pre>
       <tr><td>11. Spec-driven development</td><td>Agree on a written spec before code is written</td></tr>
       <tr><td>12 and 13. Automation and parallel work</td><td>Run Claude in scripts, CI and pull requests, and run several agents at once</td></tr>
       <tr><td>14. Capstone</td><td>Build "Standup", a small team standup log app, from an empty folder</td></tr>
+      <tr><td>15. Real-world playbooks</td><td>Follow repeatable recipes for onboarding, bug fixes, tests, refactors, upgrades and docs</td></tr>
+      <tr><td>16. Claude Code at work</td><td>Use it in your IDE and across a team, control cost, troubleshoot, and build agents with the SDK</td></tr>
     </tbody>
   </table>
-  <p>Modules 1 to 6 are the core. Work through them in order. After that, the extension modules can be taken in any order, though the capstone assumes you've seen them all.</p>
+  <p>Modules 1 to 6 are the core. Work through them in order. After that, the extension modules can be taken in any order, though the capstone (module 14) assumes you've done modules 1 to 13. Modules 15 and 16 work before or after it.</p>
 
   <div class="try"><h3>Try it</h3><ol>
     <li>Choose option A or B and set up your practice repo.</li>
@@ -368,7 +370,7 @@ git add -A &amp;&amp; git commit -m "Initial sample app"</code></pre>
     <li>Commit before every session so agent changes are easy to review and discard.</li>
     <li>Modules 1 to 6 are the core path; later modules add extensions, automation and a capstone.</li>
   </ul>
-  <details class="quiz"><summary>Why commit before a session when Claude Code has its own checkpoints?</summary><p>Checkpoints only track edits made through Claude's file tools, not changes made by shell commands, and they aren't a replacement for version control. A commit gives you a clean diff of everything that changed and a reliable way back.</p></details>
+  <details class="quiz"><summary>Why commit before a session when Claude Code has its own checkpoints?</summary><p>Checkpoints only track files Claude edited with its file tools, not files that only shell commands changed, and they aren't a replacement for version control. A commit gives you a clean diff of everything that changed and a reliable way back.</p></details>
   <details class="quiz"><summary>Why is a codebase you know better for practice than an unfamiliar one?</summary><p>Because the core skill is judging the agent's work. In code you know, you can tell whether a plan or diff is right. In unfamiliar code, you can't easily tell a good change from a plausible wrong one.</p></details>
   </div>
 </section>

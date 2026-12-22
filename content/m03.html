@@ -84,7 +84,7 @@
     <li>The project-root CLAUDE.md and unscoped rules, reloaded from disk.</li>
     <li>Auto memory and skill descriptions.</li>
     <li>The plan from plan mode.</li>
-    <li>Up to five recently modified files.</li>
+    <li>The paths of up to five recently modified files, so Claude can read them again.</li>
     <li>Background commands and subagents, which keep running.</li>
   </ul>
   <p>Path-scoped rules and nested CLAUDE.md files come back only when Claude touches those paths again. Everything else in the conversation becomes a summary. That is where detail goes missing: the exact error text, the reason you chose one library over another, the constraint you mentioned once in passing.</p>
@@ -191,7 +191,7 @@ creates a row in sessions via createSession() ...</span></div></div>
   <p class="lead">Three commands do most of the work of keeping a session's context healthy: <code>/context</code> to see it, <code>/compact</code> to shrink it, and <code>/clear</code> to start over. Add subagents and you can keep big side jobs out of the window altogether.</p>
 
   <h2>/context shows where the space went</h2>
-  <p><code>/context</code> draws a colored grid of how the window is being used, broken down by category, with suggestions for reducing it. <code>/context all</code> adds per-file detail in a fullscreen view.</p>
+  <p><code>/context</code> draws a colored grid of how the window is being used, broken down by category, with suggestions for reducing it. In fullscreen mode <code>/context</code> collapses the breakdown and <code>/context all</code> expands it.</p>
   <p>You don't need it every few minutes. Reach for it when:</p>
   <ul>
     <li>A session starts feeling sluggish or forgetful and you want to know why.</li>

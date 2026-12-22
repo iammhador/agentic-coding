@@ -22,7 +22,11 @@ const load = (file: string) => {
           if (!r.ok) throw new Error(String(r.status))
           return r.text()
         })
-        .then((t) => new DOMParser().parseFromString(`<body>${t}</body>`, "text/html")),
+        .then((t) => new DOMParser().parseFromString(`<body>${t}</body>`, "text/html"))
+        .catch((e) => {
+          cache.delete(file) // let the next visit try again
+          throw e
+        }),
     )
   }
   return cache.get(file)!
@@ -69,9 +73,11 @@ function enhance(root: HTMLElement): Heading[] {
       }
     }
   })
-  root.querySelectorAll("p").forEach((p) => {
-    const c = p.children[0]
-    if (p.children.length === 1 && c.tagName === "CODE" && p.textContent?.trim() === c.textContent?.trim()) p.classList.add("prompt")
+  // a paragraph (or a long list item) that is only code reads as a prompt box, not a stack of code chips
+  root.querySelectorAll("p, li").forEach((el) => {
+    const c = el.children[0]
+    const only = el.children.length === 1 && c.tagName === "CODE" && el.textContent?.trim() === c.textContent?.trim()
+    if (only && (el.tagName === "P" || (c.textContent?.length ?? 0) > 50)) el.classList.add("prompt")
   })
   root.querySelectorAll("figure.fig > svg").forEach((svg) => {
     const w = document.createElement("div")
@@ -107,6 +113,7 @@ function enhance(root: HTMLElement): Heading[] {
 export function LessonBody({ id, onHeadings }: { id: string; onHeadings?: (h: Heading[]) => void }) {
   const ref = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<"loading" | "ok" | "error">("loading")
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let live = true
     setState("loading")
@@ -122,7 +129,7 @@ export function LessonBody({ id, onHeadings }: { id: string; onHeadings?: (h: He
     return () => {
       live = false
     }
-  }, [id, onHeadings])
+  }, [id, onHeadings, attempt])
   return (
     <>
       {state === "loading" ? (
@@ -132,7 +139,13 @@ export function LessonBody({ id, onHeadings }: { id: string; onHeadings?: (h: He
           ))}
         </div>
       ) : null}
-      {state === "error" ? <p className="text-muted-foreground">The lesson couldn't load. Reload the page and try again.</p> : null}
+      {state === "error" ? (
+        <div role="alert" className="rounded-xl border bg-card p-5">
+          <p className="font-medium">This lesson couldn't load.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Check your connection, then try again.</p>
+          <button type="button" onClick={() => setAttempt((a) => a + 1)} className="mt-3 inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-semibold text-primary-foreground">Try again</button>
+        </div>
+      ) : null}
       <div ref={ref} className="lesson" hidden={state !== "ok"} />
     </>
   )

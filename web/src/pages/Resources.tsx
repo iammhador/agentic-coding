@@ -1,5 +1,4 @@
-import { useMemo, useState } from "react"
-import { motion } from "motion/react"
+import { useEffect, useMemo, useState } from "react"
 import { Link2, Search, ExternalLink, ShieldCheck } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { PageHead } from "@/pages/Extras"
@@ -30,6 +29,19 @@ export function ResourcesPage() {
   const kinds = useMemo(() => [...new Set(directory.flatMap((c) => c.items.map((i) => i.kind)))], [])
   const byLesson = useMemo(() => lessons.map((l) => ({ l, links: linksFor(l.id) })).filter((x) => x.links.length), [])
   const shown = cats.reduce((a, c) => a + c.items.length, 0)
+  const [current, setCurrent] = useState("")
+  useEffect(() => {
+    const els = cats.map((c) => document.getElementById("cat-" + slug(c.category))).filter((e): e is HTMLElement => !!e)
+    const io = new IntersectionObserver(
+      (es) => {
+        const hit = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+        if (hit) setCurrent(hit.target.id)
+      },
+      { rootMargin: "-140px 0px -60% 0px" },
+    )
+    els.forEach((e) => io.observe(e))
+    return () => io.disconnect()
+  }, [cats])
 
   return (
     <div>
@@ -49,7 +61,7 @@ export function ResourcesPage() {
           {(["all", ...kinds] as const).map((k) => {
             const meta = k === "all" ? null : kindMeta[k]
             return (
-              <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k} className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors", kind === k ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
+              <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k} className={cn("flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 text-sm font-medium transition-colors", kind === k ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
                 {meta ? <meta.icon className="size-3.5" /> : null}
                 {meta ? meta.label : "All"}
               </button>
@@ -63,7 +75,7 @@ export function ResourcesPage() {
           <div className="sticky top-32 space-y-1">
             <p className="mb-2 px-2.5 text-sm font-semibold">Categories</p>
             {cats.map((c) => (
-              <a key={c.category} href={"#resources"} onClick={(e) => { e.preventDefault(); document.getElementById("cat-" + slug(c.category))?.scrollIntoView({ behavior: "smooth", block: "start" }) }} className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+              <a key={c.category} href={"#resources"} onClick={(e) => { e.preventDefault(); document.getElementById("cat-" + slug(c.category))?.scrollIntoView({ behavior: "smooth", block: "start" }) }} aria-current={current === "cat-" + slug(c.category) ? "true" : undefined} className={cn("flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground", current === "cat-" + slug(c.category) && "bg-muted font-medium text-foreground")}>
                 {c.category} <span className="text-xs tabular-nums">{c.items.length}</span>
               </a>
             ))}
@@ -74,30 +86,24 @@ export function ResourcesPage() {
         </nav>
 
         <div className="min-w-0 space-y-12">
-          {!shown ? <p className="py-10 text-center text-muted-foreground">Nothing matches “{q}”.</p> : null}
+          {!shown ? <p className="py-10 text-center text-muted-foreground">No links match “{q}”. Try a tool name such as Playwright, or pick All above.</p> : null}
           {cats.map((c) => (
             <section key={c.category} id={"cat-" + slug(c.category)} className="scroll-mt-32">
               <h2 className="mb-4 text-[1.35rem] font-bold">{c.category}</h2>
-              <div className="columns-1 gap-3 md:columns-2">
-                {c.items.map((i, k) => (
-                  <motion.div
-                    key={i.url + i.name}
-                    initial={{ opacity: 0, y: 8 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: Math.min(k, 6) * 0.03 }}
-                    className="mb-3 flex min-w-0 break-inside-avoid flex-col rounded-2xl border bg-card p-4 transition-[box-shadow,border-color] hover:border-primary/30 hover:shadow-[0_18px_40px_-28px_var(--brand)]"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="flex flex-wrap items-center gap-1.5 font-semibold">{i.name}{isNew(i) ? <NewBadge /> : null}</h3>
+              <div className="divide-y rounded-2xl border bg-card px-5">
+                {c.items.map((i) => (
+                  <div key={i.url + i.name} className="py-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <a href={i.url} target="_blank" rel="noopener noreferrer" className="group inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <h3 className="font-semibold group-hover:text-primary group-hover:underline group-hover:underline-offset-4">{i.name}</h3>
+                        <ExternalLink className="size-3.5 text-muted-foreground transition-colors group-hover:text-primary" />
+                        {isNew(i) ? <NewBadge /> : null}
+                      </a>
                       <KindBadge kind={i.kind} />
                     </div>
-                    <p className="mt-1.5 text-sm text-muted-foreground">{i.desc}</p>
-                    {i.cmd ? <CopyCmd cmd={i.cmd} className="mt-3" /> : null}
-                    <a href={i.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex h-8 w-fit items-center gap-1.5 rounded-lg border bg-background px-3 text-sm font-medium text-primary transition-colors hover:border-primary/40 hover:bg-brand-soft">
-                      {i.kind === "install" ? "Install guide" : i.kind === "repo" || i.kind === "skill" ? "View on site" : "Open"} <ExternalLink className="size-3.5" />
-                    </a>
-                  </motion.div>
+                    <p className="mt-1 max-w-[70ch] text-[15px] text-muted-foreground">{i.desc}</p>
+                    {i.cmd ? <CopyCmd cmd={i.cmd} className="mt-3 max-w-2xl" /> : null}
+                  </div>
                 ))}
               </div>
             </section>

@@ -252,7 +252,7 @@ claude mcp add --transport stdio db -- npx -y @bytebase/dbhub \
 
   <h2>Install it and confirm it connects</h2>
   <ol class="steps">
-    <li><b>Check Node.js</b>The server needs Node.js 18 or later: <code>node --version</code>.</li>
+    <li><b>Check Node.js</b>The server needs Node.js 20 or later: <code>node --version</code>.</li>
     <li><b>Add the server</b>From your project directory, run the command below. It uses the default local scope, so only you get it, in this project.</li>
     <li><b>Confirm with claude mcp list</b>The first check may show <code>Failed to connect</code> while <code>npx</code> downloads the package. Wait a moment and run it again.</li>
     <li><b>Check in a session</b>Start <code>claude</code> and run <code>/mcp</code>. The <code>playwright</code> server should be listed as connected.</li>
@@ -342,7 +342,7 @@ claude mcp add --scope project playwright -- npx -y @playwright/mcp@latest</code
   </ol><p>What to notice: what Claude catches from the outside that it wouldn't from reading code, and how much more concrete its "done" becomes when it has to show you the page state.</p></div>
 
   <div class="recap"><h2>Recap</h2><ul class="check">
-    <li>Add the server with <code>claude mcp add playwright -- npx -y @playwright/mcp@latest</code> (Node.js 18+); retry if the first check shows <code>Failed to connect</code>.</li>
+    <li>Add the server with <code>claude mcp add playwright -- npx -y @playwright/mcp@latest</code> (Node.js 20+); retry if the first check shows <code>Failed to connect</code>.</li>
     <li>Verify with <code>claude mcp list</code> and <code>/mcp</code>; allow <code>mcp__playwright__*</code> to avoid a prompt per click.</li>
     <li>Prompt with a URL, exact inputs, a success condition, and an explicit re-check after the fix.</li>
     <li>Turn the browser check into a Playwright test so CI keeps it fixed.</li>

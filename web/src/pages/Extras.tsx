@@ -3,7 +3,6 @@ import { motion } from "motion/react"
 import { Search, PlayCircle, GraduationCap, BookA, RotateCcw, ArrowRight, Target, Trophy, BookOpen, Flame, Bookmark, NotebookPen, Sparkles } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Illustration, VideoCard, CourseRow, fade } from "@/components/course/bits"
 import { modules, courses, videosFor, videoCount, glossary, moduleById, lessons, lessonById, extraFor, totalMinutes, fmtHours, CHECKED, isNew } from "@/data"
@@ -13,15 +12,13 @@ import { VideoHeadPanel, GlossaryHeadPanel, ProgressHeadPanel } from "@/componen
 import { cn } from "@/lib/utils"
 
 /** Page header: title and description on the left, an optional panel on the right (wide screens, or always with asideOnMobile). */
-export function PageHead({ icon: Icon, title, desc, children, aside, asideOnMobile }: { icon: typeof Search; title: string; desc: string; children?: React.ReactNode; aside?: React.ReactNode; asideOnMobile?: boolean }) {
+export function PageHead({ title, desc, children, aside, asideOnMobile }: { icon?: typeof Search; title: string; desc: string; children?: React.ReactNode; aside?: React.ReactNode; asideOnMobile?: boolean }) {
   return (
     <section className="relative overflow-hidden border-b">
       <div className="glow pointer-events-none absolute inset-0 opacity-60" />
-      <div className="grid-bg pointer-events-none absolute inset-0 opacity-50" />
       <div className={cn("relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 py-10 md:px-6 md:py-14", aside && "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14")}>
         <motion.div {...fade} className="min-w-0">
-          <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_var(--brand)]"><Icon className="size-5" /></span>
-          <h1 className="mt-5 text-[2.6rem] leading-[1.02] font-bold text-balance md:text-[3.6rem]">{title}</h1>
+          <h1 className=" text-[2.6rem] leading-[1.02] font-bold text-balance md:text-[3.6rem]">{title}</h1>
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{desc}</p>
           {children}
         </motion.div>
@@ -63,14 +60,14 @@ export function VideosPage() {
       <div className="sticky top-14 z-20 border-b bg-background/85 backdrop-blur-xl">
         <ScrollRow active={mod} label="Filter videos by module" className="mx-auto max-w-[1240px] px-4 md:px-6" innerClassName="py-3">
           {[{ id: "all", t: "All" }, { id: "courses", t: "Free courses" }, ...modules.map((m) => ({ id: m.id, t: `${m.n}. ${m.title}` }))].map((c) => (
-            <button key={c.id} onClick={() => setMod(c.id)} aria-pressed={mod === c.id} className={cn("h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors", mod === c.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
+            <button key={c.id} onClick={() => setMod(c.id)} aria-pressed={mod === c.id} className={cn("h-9 shrink-0 rounded-lg border px-3.5 text-sm font-medium transition-colors", mod === c.id ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted")}>
               {c.t}
             </button>
           ))}
         </ScrollRow>
       </div>
       <div className="mx-auto max-w-[1240px] space-y-12 px-4 py-10 md:px-6">
-        {!shown ? <p className="py-10 text-center text-muted-foreground">No videos match “{q}”.</p> : null}
+        {!shown ? <p className="py-10 text-center text-muted-foreground">No videos match “{q}”. Try a shorter word, or choose All to see every module.</p> : null}
         {fresh.length ? (
           <section>
             <h2 className="mb-4 flex items-center gap-2 text-[1.35rem] font-bold"><Sparkles className="size-5 text-primary" /> Recently added</h2>
@@ -126,35 +123,41 @@ export function GlossaryPage() {
       </PageHead>
       <div className="sticky top-14 z-20 border-b bg-background/85 backdrop-blur-xl">
         <ScrollRow label="Jump to letter" className="mx-auto max-w-[1240px] px-4 md:px-6" innerClassName="gap-1 py-2.5">
-          {groups.map(([c]) => (
-            <button key={c} onClick={() => document.getElementById("g-" + c)?.scrollIntoView({ behavior: "smooth" })} className="grid size-9 shrink-0 place-items-center rounded-lg text-sm font-semibold hover:bg-muted">
-              {c}
-            </button>
-          ))}
+          {["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c) => {
+            const has = groups.some(([g]) => g === c)
+            return (
+              <button key={c} disabled={!has} onClick={() => document.getElementById("g-" + c)?.scrollIntoView({ behavior: "smooth" })} className="grid size-9 shrink-0 place-items-center rounded-lg text-sm font-semibold hover:bg-muted disabled:pointer-events-none disabled:text-muted-foreground/40">
+                {c}
+              </button>
+            )
+          })}
         </ScrollRow>
       </div>
       <div className="mx-auto max-w-[1240px] px-4 py-10 md:px-6">
         {!list.length ? (
-          <div className="py-10 text-center text-muted-foreground"><Illustration id="empty" className="mx-auto mb-4 h-32" />No terms match “{q}”.</div>
+          <div className="py-10 text-center text-muted-foreground"><Illustration id="empty" className="mx-auto mb-4 h-32" />No terms match “{q}”. Try a shorter word, or search the whole course with Ctrl K.</div>
         ) : null}
         <div className="space-y-10">
           {groups.map(([c, items]) => (
             <section key={c} id={"g-" + c} className="scroll-mt-32">
-              <h2 className="mb-4 text-3xl font-bold text-primary">{c}</h2>
-              <dl className="grid gap-3 md:grid-cols-2">
-                {items.map((g) => {
-                  const m = moduleById[g.moduleId]
-                  return (
-                    <div key={g.term + g.moduleId} className="rounded-xl border bg-card p-4">
-                      <dt className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold">{g.term}</span>
-                        <a href={"#" + m.id}><Badge variant="secondary" className="gap-1 rounded-full"><m.icon className="size-3" /> {m.title}</Badge></a>
-                      </dt>
-                      <dd className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{g.def}</dd>
-                    </div>
-                  )
-                })}
-              </dl>
+              <div className="grid gap-x-10 md:grid-cols-[4rem_minmax(0,1fr)]">
+                <h2 className="mb-2 text-3xl font-bold text-primary md:sticky md:top-32 md:self-start">{c}</h2>
+                <dl className="divide-y border-t">
+                  {items.map((g) => {
+                    const m = moduleById[g.moduleId]
+                    const code = /^[-/.$@`]/.test(g.term)
+                    return (
+                      <div key={g.term + g.moduleId} className="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[14rem_minmax(0,1fr)]">
+                        <dt className={cn("font-semibold", code && "font-mono text-[15px]")}>{g.term}</dt>
+                        <dd>
+                          <p className="max-w-[68ch] text-[15px] leading-relaxed text-muted-foreground">{g.def}</p>
+                          <a href={"#" + m.id} className="mt-1.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary"><m.icon className="size-3.5" /> Module {m.n}: {m.title}</a>
+                        </dd>
+                      </div>
+                    )
+                  })}
+                </dl>
+              </div>
             </section>
           ))}
         </div>

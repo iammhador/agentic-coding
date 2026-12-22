@@ -3,7 +3,7 @@
 
   <h2>Plans get used up, specs keep their value</h2>
   <p>In <a href="#m4-3">lesson 4.3</a> you used plan mode: Claude reads the code, writes a plan, you approve it, and it builds. That works well for a single task. Look at where the plan ends up, though. It is saved under <code>~/.claude/plans/</code> on your machine, outside the repository. Nobody reviews it in a pull request, and nobody reads it again after the task ships. Three months later, when someone asks whether password reset links expire after one hour or twenty-four, the plan won't answer them. The code will, if they can find the right line.</p>
-  <p>A spec is a different kind of document. It describes behaviour, not steps: "the system SHALL do X; when Y happens, then Z." It lives in the repo next to the code, it goes through review like code, and it stays true because every change to behaviour also changes the spec. Over time the specs folder becomes the answer to "what does this system actually do?", and both you and the agent can read it.</p>
+  <p>A spec is a different kind of document. It describes behavior, not steps: "the system SHALL do X; when Y happens, then Z." It lives in the repo next to the code, it goes through review like code, and it stays true because every change to behavior also changes the spec. Over time the specs folder becomes the answer to "what does this system actually do?", and both you and the agent can read it.</p>
   <table>
     <thead><tr><th></th><th>Plan mode plan</th><th>Spec</th></tr></thead>
     <tbody>
@@ -13,16 +13,16 @@
       <tr><td>Lifetime</td><td>Until the task ships</td><td>As long as the feature exists</td></tr>
     </tbody>
   </table>
-  <p>Specs matter more with an agent because the agent has no memory of why the code looks the way it does. A <a href="#m5-1">CLAUDE.md</a> tells it about conventions and commands. A spec tells it which behaviours are deliberate and must not change. Without one, "simplify the reset flow" can quietly remove the rule that protects you from account enumeration, because nothing marked it as a requirement.</p>
+  <p>Specs matter more with an agent because the agent has no memory of why the code looks the way it does. A <a href="#m5-1">CLAUDE.md</a> tells it about conventions and commands. A spec tells it which behaviors are deliberate and must not change. Without one, "simplify the reset flow" can quietly remove the rule that protects you from account enumeration, because nothing marked it as a requirement.</p>
 
   <h2>The SDD loop: spec, proposal, tasks, implement, archive</h2>
   <p>Most SDD tools share the same basic shape, even when they name the steps differently:</p>
   <ol class="steps">
-    <li><b>Specs are the source of truth</b>A folder of spec files, one per capability (authentication, billing, exports), describes current behaviour as requirements with concrete scenarios.</li>
+    <li><b>Specs are the source of truth</b>A folder of spec files, one per capability (authentication, billing, exports), describes current behavior as requirements with concrete scenarios.</li>
     <li><b>A proposal describes a change</b>Before any code, you and Claude write down why the change is needed, what will change, and the exact requirements being added, modified or removed. These are called <em>deltas</em>: differences against the current specs.</li>
     <li><b>Tasks break it into checkable steps</b>The proposal becomes a numbered checklist, and each item says how it will be verified.</li>
     <li><b>Implement</b>Claude works through the tasks and checks them off. Because the target is written down, you review the result against the spec rather than against your memory of a chat.</li>
-    <li><b>Archive</b>When the change ships, its deltas are merged into the main specs and the change folder moves to an archive. The specs now describe the new behaviour.</li>
+    <li><b>Archive</b>When the change ships, its deltas are merged into the main specs and the change folder moves to an archive. The specs now describe the new behavior.</li>
   </ol>
   <p>The review happens at step 2, when changing direction costs almost nothing. Rewriting a requirement takes thirty seconds. Rewriting the code an agent built from the wrong requirement takes an afternoon and some tokens.</p>
   <figure class="fig">
@@ -57,13 +57,13 @@
   </figure>
 
   <h2>Three tools, three styles</h2>
-  <p>You can do SDD with plain Markdown files and discipline, but tools help because they give the agent a fixed format and give you validation. Three approaches are common right now:</p>
+  <p>You can do SDD with plain Markdown files and discipline, but tools help because they give the agent a fixed format and give you validation. Three approaches are common:</p>
   <table>
     <thead><tr><th>Tool</th><th>Where specs live</th><th>Flow</th><th>Feels like</th></tr></thead>
     <tbody>
       <tr><td>OpenSpec</td><td><code>openspec/specs/</code> plus <code>openspec/changes/</code></td><td>propose, apply, archive; deltas merge into specs</td><td>Lightweight, built for existing codebases</td></tr>
       <tr><td>GitHub Spec Kit</td><td>Per-feature spec folders created by its CLI</td><td><code>/speckit-constitution</code>, <code>/speckit-specify</code>, <code>/speckit-plan</code>, <code>/speckit-tasks</code>, <code>/speckit-implement</code>, <code>/speckit-converge</code>, with optional clarify, checklist and analyze steps</td><td>Thorough, more phases, needs Python 3.11+ and <code>uv</code></td></tr>
-      <tr><td>Kiro-style specs</td><td><code>.kiro/specs/</code>: <code>requirements.md</code>, <code>design.md</code>, <code>tasks.md</code></td><td>Requirements-first or design-first, plus bugfix specs and a one-pass Quick Spec</td><td>Requirements written in EARS form: <code>WHEN … THE SYSTEM SHALL …</code></td></tr>
+      <tr><td>Kiro-style specs</td><td><code>.kiro/specs/</code>: <code>requirements.md</code>, <code>design.md</code>, <code>tasks.md</code></td><td>Requirements-first or design-first, plus bugfix specs and a one-pass Quick Spec</td><td>Requirements written in EARS (Easy Approach to Requirements Syntax) form: <code>WHEN … THE SYSTEM SHALL …</code></td></tr>
     </tbody>
   </table>
   <p>The difference that matters most is what happens after a feature ships. OpenSpec is built around a persistent spec per capability that changes update through deltas, so it works well on a codebase that already exists. Spec Kit is organized around feature-by-feature specs with more gates between phases, which suits larger greenfield work and teams that want each phase approved. (OpenSpec's own README calls Spec Kit "thorough but heavyweight". That is a competitor's opinion, so judge for yourself.) Kiro is an IDE with specs built in. You can borrow its three-file layout and EARS phrasing even if you never use it.</p>
@@ -72,35 +72,35 @@
   <h2>When SDD is overkill</h2>
   <p>A spec is overhead you pay so you can review the decision before the code exists. That pays off when the decision is the hard part. It doesn't pay off when the change is obvious. Skip it for:</p>
   <ul>
-    <li><b>Small bug fixes</b> where the correct behaviour is already clear. Write a failing test instead (<a href="#m4-5">lesson 4.5</a>).</li>
-    <li><b>Refactors, dependency bumps, docs</b>: anything with no visible behaviour change. OpenSpec even lets a change mark itself <code>skip_specs: true</code> for this case.</li>
+    <li><b>Small bug fixes</b> where the correct behavior is already clear. Write a failing test instead (<a href="#m4-5">lesson 4.5</a>).</li>
+    <li><b>Refactors, dependency bumps, docs</b>: anything with no visible behavior change. OpenSpec even lets a change mark itself <code>skip_specs: true</code> for this case.</li>
     <li><b>Spikes and prototypes</b> you plan to throw away. Spec the real version after you've learned something.</li>
     <li><b>One-line config changes</b>. Use plan mode or just ask.</li>
   </ul>
-  <p>Reach for a spec when the change touches behaviour a user or another system depends on, when more than one person needs to agree, when the work spans several sessions, or when you'll hand it to agents running in parallel (<a href="#m13-1">module 13</a>). A useful test: if you would write a design comment in the ticket before coding it yourself, it deserves a spec.</p>
+  <p>Reach for a spec when the change touches behavior a user or another system depends on, when more than one person needs to agree, when the work spans several sessions, or when you'll hand it to agents running in parallel (<a href="#m13-1">module 13</a>). A useful test: if you would write a design comment in the ticket before coding it yourself, it deserves a spec.</p>
   <div class="tip"><p>SDD and plan mode work together. The spec says <em>what</em>. When Claude implements a task, it can still plan <em>how</em>. The spec is just a much better input to that plan than a one-line prompt.</p></div>
 
   <div class="try"><h3>Try it</h3><ol>
     <li>Pick a feature you shipped recently in your practice repo or at work.</li>
     <li>Without looking at the code, write down three requirements it must meet, each with one concrete scenario in the form "WHEN …, THEN …".</li>
     <li>Now ask Claude in plan mode: <code>Read the code for &lt;feature&gt;. For each of these requirements, tell me whether the code meets it and point to the lines: &lt;paste&gt;</code>.</li>
-    <li>Note any requirement the code doesn't meet, or any behaviour Claude finds that you didn't list.</li>
+    <li>Note any requirement the code doesn't meet, or any behavior Claude finds that you didn't list.</li>
   </ol><p>What to notice: the gaps between what you believed and what the code does are exactly what a spec would have caught, and that was with just three requirements.</p></div>
 
   <div class="recap"><h2>Recap</h2><ul class="check">
-    <li>Plan mode plans describe one change and stay on your machine. Specs describe behaviour and live in the repo.</li>
+    <li>Plan mode plans describe one change and stay on your machine. Specs describe behavior and live in the repo.</li>
     <li>The SDD loop is spec, proposal with deltas, tasks, implement, archive, and the deltas merge back into the specs.</li>
     <li>The cheapest review is the one that happens before code exists.</li>
     <li>OpenSpec suits existing codebases, Spec Kit adds more phases and gates, and Kiro-style specs use three files with EARS phrasing.</li>
     <li>Skip specs for obvious fixes, refactors, spikes and trivial changes.</li>
   </ul>
-  <details class="quiz"><summary>Your teammate says "we already use plan mode, so we don't need specs." What is the strongest counterargument?</summary><p>A plan is consumed by one task and never reviewed or read again. It doesn't record which behaviours are deliberate. A spec persists in the repo, is reviewed by the team, and tells future sessions (human or agent) what must not change. The two complement each other: specs define what, plans work out how.</p></details>
-  <details class="quiz"><summary>Would you write a spec for upgrading your test runner from one major version to the next? Why or why not?</summary><p>No. It changes no user-visible behaviour, so there is nothing for a spec to describe. The existing tests passing is the acceptance criterion. Use plan mode, or an OpenSpec change with <code>skip_specs: true</code> if your team tracks all work as changes.</p></details>
+  <details class="quiz"><summary>Your teammate says "we already use plan mode, so we don't need specs." What is the strongest counterargument?</summary><p>A plan is consumed by one task and never reviewed or read again. It doesn't record which behaviors are deliberate. A spec persists in the repo, is reviewed by the team, and tells future sessions (human or agent) what must not change. The two complement each other: specs define what, plans work out how.</p></details>
+  <details class="quiz"><summary>Would you write a spec for upgrading your test runner from one major version to the next? Why or why not?</summary><p>No. It changes no user-visible behavior, so there is nothing for a spec to describe. The existing tests passing is the acceptance criterion. Use plan mode, or an OpenSpec change with <code>skip_specs: true</code> if your team tracks all work as changes.</p></details>
   </div>
 </section>
 
 <section id="m11-2">
-  <p class="lead">This lesson installs OpenSpec, connects it to Claude Code, and walks through what it puts in your repo. OpenSpec has changed a lot this year, and most tutorials online show commands that no longer exist, so pay attention to the version notes.</p>
+  <p class="lead">This lesson installs OpenSpec, connects it to Claude Code, and walks through what it puts in your repo. OpenSpec changed its commands in both 1.0 and 2.0, and many tutorials still show the old ones, so check which version a guide was written for.</p>
 
   <h2>Know which generation you are reading about</h2>
   <p>OpenSpec has gone through three generations of commands. If a blog post or video uses the old ones, it is out of date:</p>
@@ -288,7 +288,7 @@ expire. Don't reveal whether an email is registered.</span>
   <p>The propose skill stops before implementing. That pause is deliberate: now you review.</p>
 
   <h2>Step 2: review what it wrote</h2>
-  <p>Read the files in this order: proposal (is this the right change?), spec (is the behaviour right?), design (is the approach sound?), tasks (is the order sensible?). Most of your time should go on the spec.</p>
+  <p>Read the files in this order: proposal (is this the right change?), spec (is the behavior right?), design (is the approach sound?), tasks (is the order sensible?). Most of your time should go on the spec.</p>
   <pre data-label="openspec/changes/add-password-reset/proposal.md"><code class="language-markdown">## Why
 Users who forget their password cannot recover their account and must
 email support, which takes about a day to resolve.
@@ -309,7 +309,7 @@ email support, which takes about a day to resolve.
 - New Prisma model `PasswordResetToken` (migration required)
 - New routes: /forgot-password, /reset-password
 - Uses src/lib/mailer.ts; no new dependencies</code></pre>
-  <p>The delta spec is where behaviour gets pinned down. Because <code>password-reset</code> is a new capability, the spec opens with <code>## Purpose</code>, followed by <code>## ADDED Requirements</code>:</p>
+  <p>The delta spec is where behavior gets pinned down. Because <code>password-reset</code> is a new capability, the spec opens with <code>## Purpose</code>, followed by <code>## ADDED Requirements</code>:</p>
   <pre data-label="openspec/changes/add-password-reset/specs/password-reset/spec.md"><code class="language-markdown">## Purpose
 
 Lets users who forgot their password regain access by proving they
@@ -346,7 +346,7 @@ and SHALL invalidate the link once used.
   <h3>Edit the spec: what's missing?</h3>
   <p>Now read it as a skeptic. Three things are wrong or missing here:</p>
   <ul>
-    <li>The proposal said links expire, but no requirement says <em>when</em>. Untested behaviour is undefined behaviour.</li>
+    <li>The proposal said links expire, but no requirement says <em>when</em>. Untested behavior is undefined behavior.</li>
     <li>"Sign the user out of other sessions" appears in the proposal but has no requirement or scenario, so nothing would check it.</li>
     <li>Nothing stops someone from flooding a victim's inbox with reset emails.</li>
   </ul>
@@ -418,7 +418,7 @@ openspec validate --all --strict</code></pre>
     <li>Find one missing scenario in the spec, add it by hand, then run <code>/openspec-update-change &lt;name&gt;</code>.</li>
     <li>Run <code>openspec validate &lt;name&gt; --strict</code> and fix anything it reports.</li>
     <li><code>/clear</code>, then <code>/openspec-apply-change &lt;name&gt;</code>. Run the tests yourself, then <code>/openspec-archive-change &lt;name&gt;</code> and open the new file in <code>openspec/specs/</code>.</li>
-  </ol><p>What to notice: how much of your effort went into step 3 compared with step 5. The scenario you added is behaviour the agent would otherwise have guessed at.</p></div>
+  </ol><p>What to notice: how much of your effort went into fixing the spec (exercise step 3) compared with implementing it (exercise step 5). The scenario you added is behavior the agent would otherwise have guessed at.</p></div>
 
   <div class="recap"><h2>Recap</h2><ul class="check">
     <li><code>/openspec-propose</code> writes proposal, spec deltas, optional design and tasks, then stops for review.</li>
@@ -428,7 +428,7 @@ openspec validate --all --strict</code></pre>
     <li>Archive with <code>/openspec-archive-change</code> in the same pull request, so <code>openspec/specs/</code> describes what ships.</li>
   </ul>
   <details class="quiz"><summary>The proposal mentioned "sign out other sessions", but the first spec draft didn't include it. Why does that matter if the proposal already says it?</summary><p>The proposal is a summary of intent. Requirements and scenarios are what get implemented, tested and merged into the long-lived specs. Something mentioned only in the proposal has no scenario, so nothing defines or checks it, and after archiving it isn't in <code>openspec/specs/</code> at all.</p></details>
-  <details class="quiz"><summary>Halfway through apply, Claude discovers the session library can't revoke sessions per user. What should you do?</summary><p>Stop and update the change. Revise the requirement, or the design if there's another way to meet it, with <code>/openspec-update-change</code>, review the edit, then resume apply. Letting the code ship without the behaviour while the spec still claims it creates exactly the drift SDD is meant to prevent.</p></details>
+  <details class="quiz"><summary>Halfway through apply, Claude discovers the session library can't revoke sessions per user. What should you do?</summary><p>Stop and update the change. Revise the requirement, or the design if there's another way to meet it, with <code>/openspec-update-change</code>, review the edit, then resume apply. Letting the code ship without the behavior while the spec still claims it creates exactly the drift SDD is meant to prevent.</p></details>
   </div>
 </section>
 
@@ -436,9 +436,9 @@ openspec validate --all --strict</code></pre>
   <p class="lead">Most real work changes features that already exist. This lesson covers the MODIFIED, REMOVED and RENAMED deltas, how to keep specs authoritative when code and requests disagree with them, and how a team reviews specs in pull requests.</p>
 
   <h2>Specs only stay useful if every change goes through them</h2>
-  <p>After <a href="#m11-3">lesson 11.3</a>, <code>openspec/specs/password-reset/spec.md</code> describes how reset works. It's only worth trusting if every behaviour change updates it. The rule is simple: <b>if a user, an API client or a test would notice the difference, the change gets a delta.</b> Refactors with no visible change don't need one.</p>
+  <p>After <a href="#m11-3">lesson 11.3</a>, <code>openspec/specs/password-reset/spec.md</code> describes how reset works. It's only worth trusting if every behavior change updates it. The rule is simple: <b>if a user, an API client or a test would notice the difference, the change gets a delta.</b> Refactors with no visible change don't need one.</p>
   <p>Proposing a change to an existing capability works the same way as before. Claude reads the current spec and writes deltas against it:</p>
-  <pre data-label="In Claude Code"><code class="language-bash">/openspec-propose shorten-reset-expiry: security review asks for 15-minute reset links instead of 60, and we're dropping the "send me a new link" button on expired links in favour of the normal request form.</code></pre>
+  <pre data-label="In Claude Code"><code class="language-bash">/openspec-propose shorten-reset-expiry: security review asks for 15-minute reset links instead of 60, and we're dropping the "send me a new link" button on expired links in favor of the normal request form.</code></pre>
   <p>The proposal lists <code>password-reset</code> under <code>### Modified Capabilities</code> this time, and the delta spec uses the other section headers.</p>
   <figure class="fig">
     <svg viewBox="0 0 680 262" role="img" aria-labelledby="fig-m11-4-t">
@@ -512,7 +512,7 @@ and SHALL invalidate the link once used.
 ### Requirement: Resend from expired link
 **Reason**: Duplicates the request form and bypassed the per-address rate limit.
 **Migration**: Expired and used links now point to /forgot-password, which applies the normal limit.</code></pre>
-  <p>The Migration line is for the people and systems that depended on the old behaviour: support docs, a mobile client, an email template. If you can't write one, you probably haven't finished thinking about the removal.</p>
+  <p>The Migration line is for the people and systems that depended on the old behavior: support docs, a mobile client, an email template. If you can't write one, you probably haven't finished thinking about the removal.</p>
 
   <h3>RENAMED: change the name, keep the content</h3>
   <p>Use RENAMED when a requirement's name no longer fits but its content is still right, so its history stays connected. It uses a FROM/TO pair:</p>
@@ -536,14 +536,14 @@ and SHALL invalidate the link once used.
   <h2>Team workflow: specs in pull requests</h2>
   <p>Because changes are plain Markdown in the repo, they fit into code review with no extra tooling. Two patterns work well:</p>
   <ul>
-    <li><b>Proposal first, then code.</b> For anything contentious or large, open a pull request containing only <code>openspec/changes/&lt;name&gt;/</code>. Reviewers argue about behaviour while it's cheap. Once it's merged, implement on a new branch. This is also how you hand a well-defined task to a parallel session or a cloud agent (<a href="#m13-3">lesson 13.3</a>).</li>
+    <li><b>Proposal first, then code.</b> For anything contentious or large, open a pull request containing only <code>openspec/changes/&lt;name&gt;/</code>. Reviewers argue about behavior while it's cheap. Once it's merged, implement on a new branch. This is also how you hand a well-defined task to a parallel session or a cloud agent (<a href="#m13-3">lesson 13.3</a>).</li>
     <li><b>One pull request, spec on top.</b> For routine changes, put proposal, code and archive in one pull request, and ask reviewers to read the delta before the diff. The delta tells them what the code is supposed to do, which makes the code review faster and sharper.</li>
   </ul>
   <p>A few habits keep this from becoming bureaucracy:</p>
   <ul>
     <li>Run <code>openspec validate --all --strict</code> in CI so broken formats fail the build, not a reviewer's patience. (<a href="#m12-1">Module 12</a> covers running Claude itself in CI.)</li>
     <li>Have the archive land in the same pull request as the implementation, so <code>main</code> never has code without its spec.</li>
-    <li>Ask Claude to summarize the delta for reviewers: <code>/openspec summarize what shorten-reset-expiry changes in behaviour, as a PR description</code>.</li>
+    <li>Ask Claude to summarize the delta for reviewers: <code>/openspec summarize what shorten-reset-expiry changes in behavior, as a PR description</code>.</li>
     <li>Use <code>skip_specs: true</code> in a change's <code>.openspec.yaml</code> for refactors you still want to track as changes, so nobody writes fake requirements to satisfy the process.</li>
   </ul>
 

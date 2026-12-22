@@ -1,5 +1,5 @@
 <section id="m15-1">
-  <p class="lead">Your first week in a new codebase used to go on reading before you could change anything safely. With Claude Code you can have a working map in an hour, provided you treat everything it tells you as a claim to check. This playbook covers which read-only questions to ask, in what order, and where to write down what you learn.</p>
+  <p class="lead">Your first week in a new codebase used to be spent reading before you could change anything safely. With Claude Code you can have a working map in an hour, provided you treat everything it tells you as a claim to check. This playbook covers which read-only questions to ask, in what order, and where to write down what you learn.</p>
 
   <h2>Use it when you need a map before you change anything</h2>
   <p>Use this playbook when you join a team, inherit a service, pick up a client project, or are asked to fix something in a repo you have never opened. The goal isn't to understand everything. It is to know enough to make your first change without breaking something you didn't know existed: how to run and test the app, where requests come in, where data lives, and which parts are strange.</p>
@@ -164,7 +164,7 @@ and list those under "Open questions" instead.</code></pre>
   </ol>
 
   <h2>Read the issue with gh, and treat it as data</h2>
-  <p>Claude Code's best-practice guidance is to hand Claude the artifact directly instead of retyping it, and to use <code>gh</code> for issues. Run <code>gh auth login</code> once; after that Claude can read the issue, comments included, through its Bash tool. The usual permission rules apply, so if you do this often, an allow rule such as <code>Bash(gh issue view *)</code> saves a prompt (<a href="#m6-2">lesson 6.2</a>).</p>
+  <p>Hand Claude the issue itself instead of retyping it; <code>gh</code> does that from the terminal. Run <code>gh auth login</code> once; after that Claude can read the issue, comments included, through its Bash tool. The usual permission rules apply, so if you do this often, an allow rule such as <code>Bash(gh issue view *)</code> saves a prompt (<a href="#m6-2">lesson 6.2</a>).</p>
   <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/work/storefront · claude</span></div><div class="body"><span class="u">Read issue #482 with gh issue view 482 --comments. Summarize expected vs actual behavior, steps to reproduce and environment, and list anything missing. Don't change code.</span>
 <span class="t">⏺ Bash</span> gh issue view 482 --comments
 <span class="d">Expected: SAVE10 applied after changing quantity takes 10% off the new subtotal.
@@ -378,7 +378,7 @@ Mark which batches are independent of each other.</code></pre>
     <li><b>Groundwork</b>Any shared change every batch needs (new functions, an adapter) lands first, as one commit.</li>
     <li><b>Migrate in batches</b>One batch, run the checks, commit, next batch. Each commit can be reverted or bisected on its own.</li>
     <li><b>Parallelize independent batches</b>Only where they don't share files (next sections).</li>
-    <li><b>Contract</b>Delete the old code once a search shows zero remaining callers, and paste that search in the final commit or PR.</li>
+    <li><b>Remove the old code</b>Delete it once a search shows zero remaining callers, and paste that search in the final commit or PR.</li>
     <li><b>Review commit by commit</b>Then merge.</li>
   </ol>
   <figure class="fig">
@@ -597,7 +597,7 @@ and I will fill it in. Flag any change you can't explain from the diff.</code></
   <p>If you write PRs this way all the time, turn the prompt into a skill that injects <code>git diff</code> output through dynamic context injection (<a href="#m8-3">lesson 8.3</a>), so the rules come with it every time.</p>
 
   <h2>Check every claim against the code</h2>
-  <p>Generated docs tend to drift towards plausible fiction: a flag that doesn't exist, an environment variable under its old name, a setup step typical projects have and yours doesn't. The fix is a short verification routine:</p>
+  <p>Generated docs tend to drift toward plausible fiction: a flag that doesn't exist, an environment variable under its old name, a setup step typical projects have and yours doesn't. The fix is a short verification routine:</p>
   <ol class="steps">
     <li><b>Generate from sources</b>Point Claude at the code, the <code>package.json</code> scripts or <code>composer.json</code>, and the config loader, not at the old docs or its memory.</li>
     <li><b>Ask for citations</b><code>For each command and environment variable in the new Setup section, cite the file where it's defined.</code> Anything without a citation gets checked or deleted.</li>
