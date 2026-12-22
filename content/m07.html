@@ -109,7 +109,7 @@
   <ul>
     <li><b>Research and broad searches.</b> "Find every caller of <code>legacyAuth()</code> and classify how each uses the return value." Lots of reading, one table back.</li>
     <li><b>Independent review.</b> A reviewer that did not write the code reads it without the author's assumptions. Because it has no conversation history, it can't be talked into agreeing with your reasoning. You will build one in <a href="#m7-4">lesson 7.4</a>.</li>
-    <li><b>Parallel independent work.</b> "Investigate these three flaky tests in parallel using separate subagents." Each one is self-contained, so they can run at the same time. At least 20 can run at once by default.</li>
+    <li><b>Parallel independent work.</b> "Investigate these three flaky tests in parallel using separate subagents." Each one is self-contained, so they can run at the same time. By default up to 64 can run at once, or 32 on a machine with 4 GB of memory or less; <code>CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS</code> changes the limit.</li>
     <li><b>Noisy verification.</b> Running a slow test suite and reporting only the failures keeps hundreds of lines of output out of your context.</li>
   </ul>
   <div class="term"><div class="chrome"><i></i><i></i><i></i><span>~/standup · claude</span></div><div class="body"><span class="u">Three e2e tests are flaky: login.spec, entries.spec, export.spec. Investigate

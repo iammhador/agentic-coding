@@ -18,6 +18,20 @@
     "url": "https://code.claude.com/docs/en/sub-agents",
     "kind": "docs",
     "note": "The built-in Explore subagent for wide, read-only codebase searches"
+   },
+   {
+    "label": "Large codebases",
+    "url": "https://code.claude.com/docs/en/large-codebases",
+    "kind": "docs",
+    "note": "Nested CLAUDE.md and per-package skills",
+    "added": "2026-12"
+   },
+   {
+    "label": "Code intelligence plugins",
+    "url": "https://code.claude.com/docs/en/plugins/code-intelligence",
+    "kind": "docs",
+    "note": "Navigate by symbol with a language server",
+    "added": "2026-12"
    }
   ],
   "m15-2": [
@@ -50,6 +64,13 @@
     "url": "https://git-scm.com/docs/git-bisect",
     "kind": "docs",
     "note": "Find the commit that introduced a regression, including bisect run"
+   },
+   {
+    "label": "Sentry MCP",
+    "url": "https://mcp.sentry.dev/",
+    "kind": "mcp",
+    "note": "Pull the stack trace behind a reported error",
+    "added": "2026-12"
    }
   ],
   "m15-3": [
@@ -67,7 +88,7 @@
    },
    {
     "label": "Laravel testing",
-    "url": "https://laravel.com/docs/12.x/testing",
+    "url": "https://laravel.com/php/docs/testing",
     "kind": "docs",
     "note": "php artisan test and reporting test coverage"
    },
@@ -82,6 +103,13 @@
     "url": "https://infection.github.io/",
     "kind": "tool",
     "note": "Mutation testing for PHP"
+   },
+   {
+    "label": "/goal",
+    "url": "https://code.claude.com/docs/en/goal",
+    "kind": "docs",
+    "note": "Keep going until the new tests pass",
+    "added": "2026-12"
    }
   ],
   "m15-4": [
@@ -99,8 +127,8 @@
    },
    {
     "label": "ts-morph",
-    "url": "https://ts-morph.com/",
-    "kind": "docs",
+    "url": "https://github.com/dsherret/ts-morph",
+    "kind": "repo",
     "note": "TypeScript compiler API wrapper, handy for writing codemods"
    },
    {
@@ -114,12 +142,19 @@
     "url": "https://git-scm.com/docs/git-diff",
     "kind": "docs",
     "note": "--color-moved and -w for reviewing large refactor diffs"
+   },
+   {
+    "label": "Dynamic workflows",
+    "url": "https://code.claude.com/docs/en/workflows",
+    "kind": "docs",
+    "note": "Fan a large migration out to many subagents",
+    "added": "2026-12"
    }
   ],
   "m15-5": [
    {
     "label": "Laravel upgrade guide",
-    "url": "https://laravel.com/docs/12.x/upgrade",
+    "url": "https://laravel.com/php/docs/12.x/upgrade",
     "kind": "docs",
     "note": "Official step-by-step guide for the 11 to 12 upgrade"
    },
@@ -178,6 +213,13 @@
     "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes",
     "kind": "docs",
     "note": "GitHub's built-in release notes from merged PRs"
+   },
+   {
+    "label": "/ship and /steward",
+    "url": "https://code.claude.com/docs/en/ship-command",
+    "kind": "docs",
+    "note": "Open the PR and let Claude handle review feedback",
+    "added": "2026-12"
    }
   ]
  }

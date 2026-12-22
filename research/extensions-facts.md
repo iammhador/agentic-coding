@@ -1,6 +1,6 @@
 # Claude Code extension points and automation: fact sheet
 
-Verified against the official Claude Code docs at code.claude.com/docs (fetched 2026-12-14) and the changelog. The current release in the changelog is **2.1.346 (December 11, 2026)**. Items marked **UNVERIFIED** were not confirmed against the docs during this research. Items marked **EXAMPLE** are illustrative files written for this sheet, not copied from the docs.
+Verified against the official Claude Code docs at code.claude.com/docs (fetched 2026-12-14) and the changelog. The current release in the changelog is **2.1.346 (December 11, 2026)**; updated 2026-12-22 for **2.1.354 (December 21, 2026)**, see section 12. Items marked **UNVERIFIED** were not confirmed against the docs during this research. Items marked **EXAMPLE** are illustrative files written for this sheet, not copied from the docs.
 
 Source pages (all under https://code.claude.com/docs/en/):
 - sub-agents.md, skills.md, hooks.md (reference), hooks-guide.md, mcp.md, mcp-quickstart.md
@@ -1030,3 +1030,21 @@ claude daemon status
 - Agent teams, workflows, scheduled tasks, goal, remote-control, cross-session messaging, desktop parallel-session UI, /batch details.
 - plugins/security.md specifics and the full marketplace reference beyond the fields listed.
 - The Playwright MCP tool names (for example `browser_navigate` is referenced in the Playwright walkthrough output, not in a schema).
+
+---
+
+## 12. Delta 2.1.347 to 2.1.354 (checked 2026-12-22)
+
+Sources: CHANGELOG.md and code.claude.com/docs/en/ sub-agents, mcp, hooks, headless, skills, env-vars, permissions.
+
+- **Subagents:** default concurrent limit is 64, or 32 with 4 GB of memory or less (v2.1.349; was 20). Override with `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`. From 2.1.354, when you ask for more than can run, Claude starts the rest as others finish instead of stopping to ask.
+- **Skills from MCP servers: generally available (2.1.353).** A server (added by you, from a plugin, or a claude.ai connector, v2.1.347+) can provide skills. Name: `<server>:<skill>`, run as `/<server>:<skill>` (e.g. `/docs:pdf report.pdf`). Connector and plugin servers add a prefix (`claude_ai_Docs:pdf`, `plugin_my-plugin_docs:pdf`). Approval: a prompt in Manual/acceptEdits; the classifier decides in auto mode; **Allow this version** skips prompts until the skill's files change. Rules: `Skill(mcp__docs__*)` (deny, ask, or allow in user/managed settings for user/local/managed servers), `Skill(docs:pdf)`, `mcp__docs` (skills and tools). On with Pro/Max/Ultra `/login`; off on Team/Enterprise until the org turns them on; on by default for Team/Enterprise from January 21, 2027; on cloud providers an admin sets `disableDirectMcpSkills: false` in managed settings (not in `claude -p`).
+- **MCP events (2.1.349, opt-in beta, Pro/Max/Ultra; docs say v2.1.345+):** Claude can subscribe to server events and start work when one arrives. Not in `bypassPermissions` or `dontAsk`. Treat events as untrusted input (prompt injection).
+- **Hooks:** `UserPromptSubmit` input gains `attachments` (v2.1.348): entries with `type` `image` or `document`, optional `media_type`, and `file_path` for saved images. `onFailure` accepts `"continue"` or `"block"`. `mcp_tool` hooks now retry (and may run twice) when their server restarts or its connection drops, instead of blocking (2.1.354); `"onFailure": "block"` blocks if the retry fails. Managed `PostToolUse` hooks can't turn a failed tool call into a success by rewriting its output (2.1.354). The 2.1.353 change letting `SubagentStop` hooks block or read structured output was reverted in 2.1.354 (use a `PreToolUse` hook on `StructuredOutput`).
+- **Headless:** `claude -p --output-format json` adds `earlier_results` (v2.1.353), an array of earlier turns' answers when background work started another turn; `result` holds only the last turn. Robust read: `jq -r '.earlier_results[]?, .result'`.
+- **Breaking (2.1.347), Agent SDK apps and Claude Code GitHub Actions:** read-only Bash commands with shell syntax such as `$` or brackets now need the app's permission or a `Bash` allow rule. (Changelog only; not yet on the github-actions docs page.)
+- **Skills `$N` (2.1.347):** `$N` is one digit; use `$ARGUMENTS[10]` for later arguments. `$N` right after one or two capitals (`ID$1`) stays literal; use `$ARGUMENTS[1]`. A literal `$` before a digit is escaped as `\$1.00` (skills docs). (One-digit rule: changelog only.)
+- **Plugins:** plugins installed from npm need npm 7+ (2.1.354). `claude plugin disable --all` leaves on-by-default built-in plugins alone (2.1.353). Built-in "Claude Platform" plugin searches the Claude API docs on Pro/Max/Ultra (2.1.349; turn off in `/plugin`). `pluginRedirects` managed setting (2.1.352).
+- **MCP sign-in:** experimental XAA sign-in removed (`claude mcp xaa`, `--xaa`, `oauth.xaa`, `xaaIdp`) (2.1.352). `/logout` and `claude auth logout` ask MCP servers to revoke recent logins (2.1.347). Sign-in prompt appears when a server asks for auth during a tool call (2.1.349).
+- **Env:** `CLAUDE_CODE_WEB_SEARCH_MODEL` chooses the WebSearch model (2.1.349).
+- **Code review:** `/code-review --stack` (2.1.352, changelog; not yet in the commands table). Code Review (GitHub app) skips errors a compiler or type checker would catch (2.1.353).

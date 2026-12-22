@@ -27,7 +27,9 @@
     "docs": [
       {"title": "Quickstart", "url": "https://code.claude.com/docs/en/quickstart"},
       {"title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices"},
-      {"title": "Common workflows", "url": "https://code.claude.com/docs/en/common-workflows"}
+      {"title": "Common workflows", "url": "https://code.claude.com/docs/en/common-workflows"},
+      {"title": "How Claude Code works", "url": "https://code.claude.com/docs/en/how-claude-code-works"},
+      {"title": "Glossary", "url": "https://code.claude.com/docs/en/glossary"}
     ],
     "quiz": [
       {
@@ -102,7 +104,7 @@
       {"term": "Permission mode", "def": "The session setting that decides what runs without asking: default (shown as manual), acceptEdits, plan, auto, dontAsk or bypassPermissions. Interactive sessions start in auto mode; claude -p starts in default and denies anything that would prompt."},
       {"term": "Auto mode", "def": "A permission mode in which reads and edits inside the working directory are approved, and other actions not settled by a rule go to a separate classifier model that allows or blocks them. It judges whether an action is dangerous, not whether your code is correct."},
       {"term": "Slash command", "def": "An instruction that starts with / at the beginning of a message and controls the session, such as /clear, /model or /diff. The / menu also lists skills and commands from plugins and MCP servers."},
-      {"term": "Model alias", "def": "A short name such as opus, sonnet, haiku, fable or opusplan that points to the current version of a model family. On most providers the default model is Opus 5.5; /status shows which model you are actually running."},
+      {"term": "Model alias", "def": "A short name such as opus, sonnet, haiku, fable or opusplan that points to the current version of a model family. On most plans and providers the default model is Opus 5.6 (since version 2.1.354); /status shows which model you are actually running."},
       {"term": "Effort level", "def": "How much the model reasons per step: low, medium, high, xhigh or max on the current models, with medium as the default. Including the word ultrathink in a prompt asks for deeper reasoning on that one turn."},
       {"term": "Fast mode", "def": "Runs the same model up to 2.5 times faster at a higher price per token. Quality does not change; on subscription plans it is billed to usage credits rather than included plan usage."}
     ],
@@ -206,7 +208,9 @@
     "docs": [
       {"title": "Explore the context window", "url": "https://code.claude.com/docs/en/context-window"},
       {"title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices"},
-      {"title": "Manage sessions", "url": "https://code.claude.com/docs/en/sessions"}
+      {"title": "Manage sessions", "url": "https://code.claude.com/docs/en/sessions"},
+      {"title": "Commands", "url": "https://code.claude.com/docs/en/commands"},
+      {"title": "How Claude Code uses prompt caching", "url": "https://code.claude.com/docs/en/prompt-caching"}
     ],
     "quiz": [
       {
@@ -384,7 +388,9 @@
     ],
     "docs": [
       {"title": "How Claude remembers your project", "url": "https://code.claude.com/docs/en/memory"},
-      {"title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices"}
+      {"title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices"},
+      {"title": "Explore the .claude directory", "url": "https://code.claude.com/docs/en/claude-directory"},
+      {"title": "Set up Claude Code in a monorepo or large codebase", "url": "https://code.claude.com/docs/en/large-codebases"}
     ],
     "quiz": [
       {
@@ -561,7 +567,9 @@
     ],
     "docs": [
       {"title": "Create custom subagents", "url": "https://code.claude.com/docs/en/sub-agents"},
-      {"title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices"}
+      {"title": "Best practices for Claude Code", "url": "https://code.claude.com/docs/en/best-practices"},
+      {"title": "Extend Claude Code", "url": "https://code.claude.com/docs/en/features-overview"},
+      {"title": "Orchestrate subagents at scale with dynamic workflows", "url": "https://code.claude.com/docs/en/workflows"}
     ],
     "quiz": [
       {

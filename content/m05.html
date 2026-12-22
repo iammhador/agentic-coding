@@ -87,7 +87,7 @@ paths:
     <li><b>What loads:</b> <code>MEMORY.md</code> is the index; its first 200 lines (or 25 KB) load at session start. Other topic files in the folder load on demand.</li>
     <li><b>Control:</b> <code>/memory</code> lets you view entries and toggle auto memory (it writes <code>autoMemoryEnabled</code> to <code>~/.claude/settings.json</code>). <code>autoMemoryDirectory</code> moves the folder.</li>
   </ul>
-  <p>Because it lives in your home directory, auto memory is personal. Your teammates don't see it. Anything the whole team needs belongs in the project CLAUDE.md instead. <a href="#m5-4">Lesson 5.4</a> covers how to steer what goes where.</p>
+  <p>Because it lives in your home directory, auto memory is personal. Your teammates don't see it. Anything the whole team needs belongs in the project CLAUDE.md instead, and so does any rule Claude must follow: since version 2.1.348, <code>MEMORY.md</code> is no longer presented to Claude as instructions it must follow exactly. <a href="#m5-4">Lesson 5.4</a> covers how to steer what goes where.</p>
 
   <div class="try"><h3>Try it</h3><ol>
     <li>In your practice repo, create <code>CLAUDE.local.md</code> with one line, such as <code>When you finish a task, end your reply with "Done."</code>, and add <code>CLAUDE.local.md</code> to <code>.gitignore</code>.</li>

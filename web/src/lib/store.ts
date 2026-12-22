@@ -123,3 +123,46 @@ export function useOutlineHidden() {
     },
   }
 }
+
+/* Bookmarks and per-lesson notes. Kept separate from progress: "Reset progress" leaves them alone. */
+const BOOKMARKS = "ccfc-bookmarks-v1"
+const NOTES = "ccfc-notes-v1"
+export type Note = { text: string; updated: number }
+const bookmarkStore = createStore<string[]>(() => read<string[]>(BOOKMARKS, []))
+const noteStore = createStore<Record<string, Note>>(() => read<Record<string, Note>>(NOTES, {}))
+
+export function useBookmarks() {
+  const list = useSyncExternalStore(bookmarkStore.subscribe, bookmarkStore.get)
+  return {
+    bookmarks: list,
+    has: (id: string) => list.includes(id),
+    toggle(id: string) {
+      const cur = bookmarkStore.get()
+      const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]
+      write(BOOKMARKS, next)
+      bookmarkStore.set(next)
+    },
+  }
+}
+
+export function useNotes() {
+  const notes = useSyncExternalStore(noteStore.subscribe, noteStore.get)
+  return {
+    notes,
+    save(id: string, text: string) {
+      const next = { ...noteStore.get() }
+      if (text.trim()) next[id] = { text, updated: Date.now() }
+      else delete next[id]
+      write(NOTES, next)
+      noteStore.set(next)
+    },
+  }
+}
+
+/* Keep tabs in sync: a note or bookmark saved in one tab shows up in the others. */
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key === BOOKMARKS) bookmarkStore.set(read<string[]>(BOOKMARKS, []))
+    if (e.key === NOTES) noteStore.set(read<Record<string, Note>>(NOTES, {}))
+  })
+}

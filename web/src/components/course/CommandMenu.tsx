@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from "react"
-import { BookOpen, LayoutGrid, PlayCircle, BookA, BarChart3, ScrollText, Home, Hash, Link2, ExternalLink } from "lucide-react"
+import { BookOpen, LayoutGrid, PlayCircle, BookA, BarChart3, ScrollText, Home, Hash, Link2, ExternalLink, Bookmark } from "lucide-react"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { modules, glossary, lessonById, moduleById, directory } from "@/data"
 
 const tools = directory.flatMap((c) => c.items.map((i) => ({ ...i, category: c.category })))
-import { go } from "@/lib/store"
+import { go, useBookmarks } from "@/lib/store"
 
 type Doc = { id: string; t: string; m: string; h: string[]; x: string }
 let indexPromise: Promise<Doc[]> | null = null
@@ -29,6 +29,7 @@ function snippet(text: string, q: string) {
 export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const [q, setQ] = useState("")
   const [docs, setDocs] = useState<Doc[]>([])
+  const { bookmarks } = useBookmarks()
   useEffect(() => {
     if (open) loadIndex().then(setDocs)
     else setQ("")
@@ -67,6 +68,16 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
       <CommandInput placeholder="Search lessons, commands, concepts…" value={q} onValueChange={setQ} />
       <CommandList className="max-h-[min(60vh,520px)]">
         {empty ? <CommandEmpty>No matches for “{q}”. Try a command like /compact or a word like hooks.</CommandEmpty> : null}
+        {!query && bookmarks.length ? (
+          <CommandGroup heading="Bookmarks">
+            {bookmarks.filter((id) => lessonById[id]).map((id) => (
+              <CommandItem key={"bm-" + id} value={"bm-" + id} onSelect={() => pick(id)}>
+                <Bookmark className="fill-current text-primary" />
+                <span className="text-muted-foreground tabular-nums">{lessonById[id].n}</span> {lessonById[id].title}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        ) : null}
         {!query ? (
           <CommandGroup heading="Modules">
             {modules.map((m) => (

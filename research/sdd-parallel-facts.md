@@ -23,7 +23,8 @@ Researched 2026-12-14 from primary sources: official GitHub repos, the npm regis
 | 2.2.0 | 2026-11-24 | `/openspec` router skill |
 | 2.3.0 | 2026-12-02 | lifecycle actions (hooks) |
 | 2.4.0 | 2026-12-11 | presets, dedicated store checkouts for parallel worktrees |
-| **2.4.1** | **2026-12-12** | **latest** at time of writing |
+| 2.4.1 | 2026-12-12 | safer global skill updates (asks before discarding edits unless `--force`) |
+| **2.4.2** | **2026-12-21** | **latest** as of 2026-12-22; Explore skill shortened, no CLI changes |
 
 ### Breaking changes to teach (very important: most online tutorials are out of date)
 There have been three generations of slash commands:
@@ -392,3 +393,10 @@ git worktree prune
 - Conductor: https://www.conductor.build (home, /announcement, /terms, /privacy, /changelog); /docs/installation ; /docs/first-workspace ; /docs/concepts/workflow ; /docs/concepts/workspaces-and-branches ; /docs/concepts/git-worktrees ; /docs/reference/scripts ; /docs/reference/files-to-copy ; /docs/faq ; /docs/cloud/faq
 - Claude Code: https://code.claude.com/docs/en/worktrees ; /agent-view ; /agents ; /claude-code-on-the-web ; /cli-reference ; /common-workflows ; /desktop
 - git: `git worktree -h` and `git help worktree` (git 2.56.1); https://git-scm.com/docs/git-worktree
+
+---
+
+## Update 2026-12-22: OpenSpec 2.4.2
+
+- **2.4.2 (2026-12-21), patch:** the Explore skill (`/openspec-explore`) is less than half its previous length (about 1,400 words instead of 3,300). Steps for creating a change, and for a project not set up for OpenSpec, moved into reference files the agent reads only when needed. Explore still never writes code and still asks before writing planning files. Rules for stores, custom schemas and Create lifecycle actions are kept. Run `openspec update` after upgrading to refresh installed skills. No CLI commands, flags, skill names or file layouts changed. Source: https://github.com/Fission-AI/OpenSpec/releases/tag/v2.4.2 and the repo's `CHANGELOG.md`.
+- **2.4.1 (2026-12-12), recorded for completeness:** `init` and `update` now ask before discarding edits to **global** skills unless you pass `--force`; dry runs report global skill changes separately. `openspec init --scope project` saves the choice in the project config. Source: OpenSpec `CHANGELOG.md`.

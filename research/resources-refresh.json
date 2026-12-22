@@ -1,0 +1,1098 @@
+{
+ "fixes": [
+  {
+   "file": "data/resources-m16.json",
+   "old": "https://code.claude.com/docs/en/champion-kit",
+   "new": "https://claude.dev/champion-kit/",
+   "reason": "308 redirect: the docs page moved to the claude.dev blog (lesson m16-3)."
+  },
+  {
+   "file": "data/resources-m15.json",
+   "old": "https://laravel.com/docs/12.x/upgrade",
+   "new": "https://laravel.com/php/docs/12.x/upgrade",
+   "reason": "Redirect: Laravel docs moved under /php/docs/. Kept 12.x because lesson m15-5 uses the 11 to 12 upgrade as its example; Laravel 13 is now current (see notes)."
+  },
+  {
+   "file": "data/resources-m15.json",
+   "old": "https://laravel.com/docs/12.x/testing",
+   "new": "https://laravel.com/php/docs/testing",
+   "reason": "Redirect: Laravel docs moved under /php/docs/. The unversioned path always serves the current release (13.x), and testing advice is not tied to the lesson's upgrade example."
+  },
+  {
+   "file": "data/resources.json",
+   "field": "cmd",
+   "item": "Notion MCP",
+   "old": "",
+   "new": "claude mcp add --transport http notion https://mcp.notion.com/mcp",
+   "reason": "Directory item had no install command. Source: developers.notion.com/guides/mcp/get-started-with-mcp (Claude Code section)."
+  },
+  {
+   "file": "data/resources.json",
+   "field": "cmd",
+   "item": "Supabase MCP",
+   "old": "",
+   "new": "claude mcp add --scope project --transport http supabase \"https://mcp.supabase.com/mcp?features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching%2Cfeedback%2Cnotebooks\"",
+   "reason": "Directory item had no install command. Source: supabase.com/docs/guides/ai-tools/mcp, Claude Code tab, default feature set."
+  }
+ ],
+ "remove": [],
+ "directoryAdd": [
+  {
+   "category": "Get started",
+   "items": [
+    {
+     "name": "Extend Claude Code",
+     "desc": "When to reach for CLAUDE.md, skills, subagents, hooks, MCP or plugins.",
+     "url": "https://code.claude.com/docs/en/features-overview",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Glossary",
+     "desc": "Plain definitions of the agent loop, compaction, hooks, MCP and other terms.",
+     "url": "https://code.claude.com/docs/en/glossary",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Error reference",
+     "desc": "Look up a runtime error message, what it means and how to fix it.",
+     "url": "https://code.claude.com/docs/en/errors",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Example settings files",
+     "desc": "Ready settings.json files for a developer, a team and an organization.",
+     "url": "https://code.claude.com/docs/en/settings-example",
+     "kind": "docs",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "Skills you can install",
+   "items": [
+    {
+     "name": "frontend-design",
+     "desc": "Anthropic's skill for distinctive, production-grade UI that avoids generic AI styling.",
+     "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design",
+     "kind": "skill",
+     "cmd": "/plugin install frontend-design@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "Next.js agent skills",
+     "desc": "Official Next.js skills; next-dev-loop checks each edit against the running dev server.",
+     "url": "https://nextjs.org/docs/app/guides/ai-agents",
+     "kind": "skill",
+     "cmd": "npx skills add vercel/next.js --skill next-dev-loop",
+     "added": "2026-12"
+    },
+    {
+     "name": "Cloudflare skills",
+     "desc": "Cloudflare's skills for Workers, Durable Objects, the Agents SDK and Wrangler.",
+     "url": "https://github.com/cloudflare/skills",
+     "kind": "skill",
+     "cmd": "/plugin marketplace add cloudflare/skills\n/plugin install cloudflare@cloudflare",
+     "added": "2026-12"
+    },
+    {
+     "name": "Expo skills",
+     "desc": "Expo's official skills for building, upgrading and shipping React Native apps.",
+     "url": "https://docs.expo.dev/skills/",
+     "kind": "skill",
+     "cmd": "/plugin install expo@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "Stripe plugin",
+     "desc": "Stripe's official plugin with payments skills and the Stripe MCP server.",
+     "url": "https://github.com/stripe/ai",
+     "kind": "skill",
+     "cmd": "claude plugin install stripe@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "Hugging Face skills",
+     "desc": "Hugging Face's skills for models, datasets, training and Spaces.",
+     "url": "https://github.com/huggingface/skills",
+     "kind": "skill",
+     "cmd": "/plugin marketplace add huggingface/skills\n/plugin install hf-cli@huggingface-skills",
+     "added": "2026-12"
+    },
+    {
+     "name": "skills.sh",
+     "desc": "Searchable directory of skills you can install with npx skills add.",
+     "url": "https://www.skills.sh/",
+     "kind": "tool",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "Plugins and marketplaces",
+   "items": [
+    {
+     "name": "claude-code-setup",
+     "desc": "Official plugin that reads your repo and suggests hooks, skills, MCP servers and subagents.",
+     "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup",
+     "kind": "skill",
+     "cmd": "/plugin install claude-code-setup@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "claude-security",
+     "desc": "Official plugin that scans your codebase for vulnerabilities and drafts patches you review.",
+     "url": "https://code.claude.com/docs/en/claude-security",
+     "kind": "skill",
+     "cmd": "/plugin install claude-security@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "ralph-loop",
+     "desc": "Official plugin that re-runs one task with a Stop hook until it is done.",
+     "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop",
+     "kind": "skill",
+     "cmd": "/plugin install ralph-loop@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "mcp-server-dev",
+     "desc": "Official skills for designing and building your own MCP servers.",
+     "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/mcp-server-dev",
+     "kind": "skill",
+     "cmd": "/plugin install mcp-server-dev@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "Code intelligence plugins",
+     "desc": "Language server plugins so Claude sees type errors and jumps to symbols.",
+     "url": "https://code.claude.com/docs/en/plugins/code-intelligence",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Plugin security and trust",
+     "desc": "What a plugin can do on your machine and how to vet one before installing.",
+     "url": "https://code.claude.com/docs/en/plugins/security",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Publish a plugin",
+     "desc": "Ship a plugin through your own marketplace or Anthropic's directory.",
+     "url": "https://code.claude.com/docs/en/plugins/publish",
+     "kind": "docs",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "MCP servers",
+   "items": [
+    {
+     "name": "Chrome DevTools MCP",
+     "desc": "Google's server for a live Chrome: console, network, performance traces.",
+     "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+     "kind": "mcp",
+     "cmd": "/plugin marketplace add ChromeDevTools/chrome-devtools-mcp\n/plugin install chrome-devtools-mcp@chrome-devtools-plugins",
+     "added": "2026-12"
+    },
+    {
+     "name": "Figma MCP",
+     "desc": "Figma's server for design files, components and tokens; the plugin adds skills.",
+     "url": "https://github.com/figma/mcp-server-guide",
+     "kind": "mcp",
+     "cmd": "claude plugin install figma@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "Linear MCP",
+     "desc": "Linear's hosted server for issues and projects; sign in with /mcp.",
+     "url": "https://linear.app/docs/mcp",
+     "kind": "mcp",
+     "cmd": "claude mcp add --transport http linear-server https://mcp.linear.app/mcp",
+     "added": "2026-12"
+    },
+    {
+     "name": "Atlassian MCP",
+     "desc": "Atlassian's hosted server for Jira and Confluence; sign in with /mcp.",
+     "url": "https://github.com/atlassian/atlassian-mcp-server",
+     "kind": "mcp",
+     "cmd": "claude mcp add --transport http atlassian https://mcp.atlassian.com/v2/mcp",
+     "added": "2026-12"
+    },
+    {
+     "name": "Stripe MCP",
+     "desc": "Stripe's hosted server for the Stripe API and docs.",
+     "url": "https://docs.stripe.com/mcp",
+     "kind": "mcp",
+     "cmd": "claude mcp add --transport http stripe https://mcp.stripe.com/",
+     "added": "2026-12"
+    },
+    {
+     "name": "Vercel MCP",
+     "desc": "Vercel's hosted server for projects, deployments and build logs.",
+     "url": "https://vercel.com/docs/agent-resources/vercel-mcp",
+     "kind": "mcp",
+     "cmd": "claude mcp add --transport http vercel https://mcp.vercel.com",
+     "added": "2026-12"
+    },
+    {
+     "name": "Microsoft Learn MCP",
+     "desc": "Official Microsoft docs and code samples for Azure, .NET and Windows.",
+     "url": "https://github.com/MicrosoftDocs/mcp",
+     "kind": "mcp",
+     "cmd": "/plugin install microsoft-docs@claude-plugins-official",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "Parallel work",
+   "items": [
+    {
+     "name": "Agent teams",
+     "desc": "Experimental: a lead session coordinates teammates that message each other.",
+     "url": "https://code.claude.com/docs/en/agent-teams",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Projects",
+     "desc": "Hand Claude a stream of related tasks to run as parallel cloud sessions.",
+     "url": "https://code.claude.com/docs/en/claude-projects",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Cross-session messaging",
+     "desc": "Let one session list and message your other sessions.",
+     "url": "https://code.claude.com/docs/en/cross-session-messaging",
+     "kind": "docs",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "CI and GitHub",
+   "items": [
+    {
+     "name": "Claude Ship",
+     "desc": "Overview of the pull request agents: Code Review, PR Steward and Claude Approvals.",
+     "url": "https://code.claude.com/docs/en/claude-ship",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Code Review",
+     "desc": "Managed review that comments inline on every pull request; Team and Enterprise.",
+     "url": "https://code.claude.com/docs/en/code-review",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "/ship and /steward",
+     "desc": "Open a pull request, get it reviewed, and have Claude fix feedback and failing checks.",
+     "url": "https://code.claude.com/docs/en/ship-command",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "PR Steward",
+     "desc": "Pushes fixes for failing checks, merge conflicts and review comments.",
+     "url": "https://code.claude.com/docs/en/pr-steward",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Ultrareview",
+     "desc": "Deep multi-agent review in the cloud with /code-review ultra.",
+     "url": "https://code.claude.com/docs/en/ultrareview",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Scheduled tasks",
+     "desc": "Run Claude in the cloud on a schedule, an API call or a GitHub event.",
+     "url": "https://code.claude.com/docs/en/routines",
+     "kind": "docs",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "Capstone stack",
+   "items": [
+    {
+     "name": "Next.js for AI agents",
+     "desc": "Version-matched docs, agent rules and skills built into Next.js 16.",
+     "url": "https://nextjs.org/docs/app/guides/ai-agents",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Next.js MCP server",
+     "desc": "Give Claude the dev server's errors, routes and logs.",
+     "url": "https://nextjs.org/docs/app/guides/mcp",
+     "kind": "mcp",
+     "cmd": "npx add-mcp next-devtools-mcp@latest",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "Learn more",
+   "items": [
+    {
+     "name": "Introduction to subagents",
+     "desc": "Anthropic's course on delegating work to subagents in Claude Code.",
+     "url": "https://anthropic.skilljar.com/introduction-to-subagents",
+     "kind": "course",
+     "added": "2026-12"
+    },
+    {
+     "name": "MCP: Advanced topics",
+     "desc": "Anthropic's follow-up course on sampling, notifications and transports.",
+     "url": "https://anthropic.skilljar.com/model-context-protocol-advanced-topics",
+     "kind": "course",
+     "added": "2026-12"
+    },
+    {
+     "name": "Deploying Claude Enterprise",
+     "desc": "Anthropic's course on access, governance, spend and visibility for a rollout.",
+     "url": "https://anthropic.skilljar.com/deploying-claude-enterprise-with-confidence",
+     "kind": "course",
+     "added": "2026-12"
+    },
+    {
+     "name": "Code with Claude 2026",
+     "desc": "Recorded talks from Anthropic's developer conference in San Francisco and London.",
+     "url": "https://claude.com/code-with-claude",
+     "kind": "course",
+     "added": "2026-12"
+    },
+    {
+     "name": "What's new in Claude Code",
+     "desc": "A 20-minute Code with Claude talk on what shipped and how to start.",
+     "url": "https://claude.com/code-with-claude/session/ldn-whats-new-in-claude-code",
+     "kind": "course",
+     "added": "2026-12"
+    },
+    {
+     "name": "Effective context engineering",
+     "desc": "Anthropic's post on curating what goes into an agent's context.",
+     "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Writing effective tools for agents",
+     "desc": "Anthropic's post on designing and testing tools and MCP servers.",
+     "url": "https://www.anthropic.com/research/writing-tools-for-agents",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Building agents with the Agent SDK",
+     "desc": "Anthropic's post on the gather, act, verify loop behind the SDK.",
+     "url": "https://claude.com/resources/articles/building-agents-with-the-claude-agent-sdk",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "How Anthropic teams use Claude Code",
+     "desc": "How Anthropic's own teams use Claude Code day to day.",
+     "url": "https://claude.com/resources/articles/how-anthropic-teams-use-claude-code",
+     "kind": "docs",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "IDE, desktop and web",
+   "items": [
+    {
+     "name": "VS Code extension",
+     "desc": "The official extension for VS Code and forks such as Cursor.",
+     "url": "https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code",
+     "kind": "install",
+     "added": "2026-12"
+    },
+    {
+     "name": "Use the VS Code extension",
+     "desc": "Add files, review and undo edits, and manage sessions in the editor.",
+     "url": "https://code.claude.com/docs/en/vs-code-guide",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "JetBrains plugin",
+     "desc": "Runs the claude CLI inside IntelliJ, PyCharm and other JetBrains IDEs.",
+     "url": "https://plugins.jetbrains.com/plugin/27310-claude-code-beta-",
+     "kind": "install",
+     "added": "2026-12"
+    },
+    {
+     "name": "Desktop app",
+     "desc": "Download the desktop app's Code tab for macOS, Windows and Linux (beta).",
+     "url": "https://code.claude.com/docs/en/desktop-quickstart",
+     "kind": "install",
+     "added": "2026-12"
+    },
+    {
+     "name": "Cloud quickstart",
+     "desc": "Connect a GitHub repo, send a task from the browser and review the PR.",
+     "url": "https://code.claude.com/docs/en/web-quickstart",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Remote Control",
+     "desc": "Continue a local session from your phone or any browser.",
+     "url": "https://code.claude.com/docs/en/remote-control",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Claude Code on mobile",
+     "desc": "Start, watch and steer tasks from the Claude app on iOS and Android.",
+     "url": "https://code.claude.com/docs/en/mobile",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Claude in Chrome",
+     "desc": "Let Claude test your web app and read console logs in your browser.",
+     "url": "https://code.claude.com/docs/en/chrome",
+     "kind": "docs",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "Real-world playbooks",
+   "items": [
+    {
+     "name": "Common workflows",
+     "desc": "Official recipes for exploring code, fixing bugs, refactoring and writing tests.",
+     "url": "https://code.claude.com/docs/en/common-workflows",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Monorepos and large codebases",
+     "desc": "Nested CLAUDE.md files, sparse worktrees and per-package skills.",
+     "url": "https://code.claude.com/docs/en/large-codebases",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Dynamic workflows",
+     "desc": "Scripted runs of many subagents for audits and large migrations.",
+     "url": "https://code.claude.com/docs/en/workflows",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "/goal",
+     "desc": "Set a finish condition and Claude keeps working until it is met.",
+     "url": "https://code.claude.com/docs/en/goal",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "feature-dev",
+     "desc": "Official plugin: explore, design and review a feature with dedicated agents.",
+     "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/feature-dev",
+     "kind": "skill",
+     "cmd": "/plugin install feature-dev@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "code-modernization",
+     "desc": "Official plugin for legacy code: assess, plan, then upgrade or rewrite with proof.",
+     "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-modernization",
+     "kind": "skill",
+     "cmd": "/plugin install code-modernization@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "code-simplifier",
+     "desc": "Official agent that tidies recently changed code without changing behavior.",
+     "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier",
+     "kind": "skill",
+     "cmd": "/plugin install code-simplifier@claude-plugins-official",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "Teams, cost and rollout",
+   "items": [
+    {
+     "name": "Manage costs",
+     "desc": "/usage, spend controls and habits that keep token use down.",
+     "url": "https://code.claude.com/docs/en/costs",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Usage analytics",
+     "desc": "Team, Enterprise and Console dashboards for adoption and spend.",
+     "url": "https://code.claude.com/docs/en/analytics",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Monitoring with OpenTelemetry",
+     "desc": "Export usage and cost metrics to your own observability stack.",
+     "url": "https://code.claude.com/docs/en/monitoring-usage",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Set up for your organization",
+     "desc": "Admin decision map: provider, settings delivery, policy and rollout.",
+     "url": "https://code.claude.com/docs/en/admin-setup",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Managed settings",
+     "desc": "Enforce settings on every machine through MDM, files or the admin console.",
+     "url": "https://code.claude.com/docs/en/managed-settings",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Control MCP access",
+     "desc": "Allowlist, denylist or provide MCP servers for everyone.",
+     "url": "https://code.claude.com/docs/en/managed-mcp",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "session-report",
+     "desc": "Official plugin: an HTML report of tokens, cache hits and costly prompts.",
+     "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/session-report",
+     "kind": "skill",
+     "cmd": "/plugin install session-report@claude-plugins-official",
+     "added": "2026-12"
+    },
+    {
+     "name": "champion-kit",
+     "desc": "Official plugin for running hackathons, office hours and adoption reports.",
+     "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/champion-kit",
+     "kind": "skill",
+     "cmd": "/plugin install champion-kit@claude-plugins-official",
+     "added": "2026-12"
+    }
+   ]
+  },
+  {
+   "category": "Agent SDK",
+   "items": [
+    {
+     "name": "Agent SDK for TypeScript",
+     "desc": "The @anthropic-ai/claude-agent-sdk package: source, changelog and issues.",
+     "url": "https://github.com/anthropics/claude-agent-sdk-typescript",
+     "kind": "install",
+     "cmd": "npm install @anthropic-ai/claude-agent-sdk",
+     "added": "2026-12"
+    },
+    {
+     "name": "Agent SDK for Python",
+     "desc": "The claude-agent-sdk package: source, changelog and issues.",
+     "url": "https://github.com/anthropics/claude-agent-sdk-python",
+     "kind": "install",
+     "cmd": "pip install claude-agent-sdk",
+     "added": "2026-12"
+    },
+    {
+     "name": "Agent SDK quickstart",
+     "desc": "Install, set a key and build a small bug-fixing agent.",
+     "url": "https://code.claude.com/docs/en/agent-sdk/quickstart",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "How the agent loop works",
+     "desc": "Messages, tool calls and context inside an SDK agent.",
+     "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Custom tools",
+     "desc": "Expose your own functions to the agent through an in-process MCP server.",
+     "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Hosting the Agent SDK",
+     "desc": "Run agents in production: containers, sessions and scaling.",
+     "url": "https://code.claude.com/docs/en/agent-sdk/hosting",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "Securely deploying agents",
+     "desc": "Isolation, credentials and network controls for deployed agents.",
+     "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment",
+     "kind": "docs",
+     "added": "2026-12"
+    },
+    {
+     "name": "agent-sdk-dev",
+     "desc": "Official plugin that scaffolds and checks Agent SDK projects.",
+     "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/agent-sdk-dev",
+     "kind": "skill",
+     "cmd": "/plugin install agent-sdk-dev@claude-plugins-official",
+     "added": "2026-12"
+    }
+   ]
+  }
+ ],
+ "lessonAdd": {
+  "m1-1": [
+   {
+    "label": "Building effective agents",
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "kind": "docs",
+    "note": "Anthropic's guide to what makes a system an agent",
+    "added": "2026-12"
+   },
+   {
+    "label": "Glossary",
+    "url": "https://code.claude.com/docs/en/glossary",
+    "kind": "docs",
+    "note": "Plain definitions of the terms used in this course",
+    "added": "2026-12"
+   }
+  ],
+  "m1-2": [
+   {
+    "label": "How Claude Code works",
+    "url": "https://code.claude.com/docs/en/how-claude-code-works",
+    "kind": "docs",
+    "note": "The agent loop and the tools it uses",
+    "added": "2026-12"
+   }
+  ],
+  "m1-3": [
+   {
+    "label": "How Claude Code is used in practice",
+    "url": "https://www.anthropic.com/research/claude-code-expertise",
+    "kind": "docs",
+    "note": "Anthropic's study of real sessions and where people step in",
+    "added": "2026-12"
+   }
+  ],
+  "m2-4": [
+   {
+    "label": "How we built auto mode",
+    "url": "https://www.anthropic.com/research/claude-code-auto-mode",
+    "kind": "docs",
+    "note": "Why auto mode exists and how its classifier decides",
+    "added": "2026-12"
+   }
+  ],
+  "m2-6": [
+   {
+    "label": "Advisor tool",
+    "url": "https://code.claude.com/docs/en/advisor",
+    "kind": "docs",
+    "note": "Let a stronger model weigh in on hard calls",
+    "added": "2026-12"
+   }
+  ],
+  "m3-2": [
+   {
+    "label": "Effective context engineering",
+    "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+    "kind": "docs",
+    "note": "Anthropic on choosing what goes into context",
+    "added": "2026-12"
+   }
+  ],
+  "m3-3": [
+   {
+    "label": "Prompt caching",
+    "url": "https://code.claude.com/docs/en/prompt-caching",
+    "kind": "docs",
+    "note": "Why /compact and model switches change cost",
+    "added": "2026-12"
+   }
+  ],
+  "m4-1": [
+   {
+    "label": "Common workflows",
+    "url": "https://code.claude.com/docs/en/common-workflows",
+    "kind": "docs",
+    "note": "Step-by-step guides for everyday tasks",
+    "added": "2026-12"
+   }
+  ],
+  "m4-2": [
+   {
+    "label": "Best practices",
+    "url": "https://code.claude.com/docs/en/best-practices",
+    "kind": "docs",
+    "note": "Explore, plan, code and verify in Anthropic's words",
+    "added": "2026-12"
+   }
+  ],
+  "m4-4": [
+   {
+    "label": "/goal",
+    "url": "https://code.claude.com/docs/en/goal",
+    "kind": "docs",
+    "note": "Keep Claude working until a condition is met",
+    "added": "2026-12"
+   }
+  ],
+  "m4-5": [
+   {
+    "label": "Ultrareview",
+    "url": "https://code.claude.com/docs/en/ultrareview",
+    "kind": "docs",
+    "note": "Deep multi-agent review in the cloud before merging",
+    "added": "2026-12"
+   }
+  ],
+  "m5-1": [
+   {
+    "label": "Large codebases",
+    "url": "https://code.claude.com/docs/en/large-codebases",
+    "kind": "docs",
+    "note": "Nested CLAUDE.md files for monorepos",
+    "added": "2026-12"
+   }
+  ],
+  "m6-2": [
+   {
+    "label": "Example settings files",
+    "url": "https://code.claude.com/docs/en/settings-example",
+    "kind": "docs",
+    "note": "Real permission rules for a developer, team and org",
+    "added": "2026-12"
+   }
+  ],
+  "m6-3": [
+   {
+    "label": "Choose a sandbox environment",
+    "url": "https://code.claude.com/docs/en/sandbox-environments",
+    "kind": "docs",
+    "note": "Sandbox, dev container, Docker or VM compared",
+    "added": "2026-12"
+   },
+   {
+    "label": "Making Claude Code safer with sandboxing",
+    "url": "https://www.anthropic.com/research/claude-code-sandboxing",
+    "kind": "docs",
+    "note": "Anthropic on filesystem and network isolation",
+    "added": "2026-12"
+   }
+  ],
+  "m7-2": [
+   {
+    "label": "Extend Claude Code",
+    "url": "https://code.claude.com/docs/en/features-overview",
+    "kind": "docs",
+    "note": "When a subagent beats a skill, hook or CLAUDE.md",
+    "added": "2026-12"
+   },
+   {
+    "label": "Introduction to subagents",
+    "url": "https://anthropic.skilljar.com/introduction-to-subagents",
+    "kind": "course",
+    "note": "Anthropic's free course on subagents",
+    "added": "2026-12"
+   }
+  ],
+  "m8-4": [
+   {
+    "label": "frontend-design plugin",
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design",
+    "kind": "skill",
+    "note": "Anthropic's skill for distinctive UI",
+    "added": "2026-12"
+   }
+  ],
+  "m9-3": [
+   {
+    "label": "ralph-loop plugin",
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop",
+    "kind": "skill",
+    "note": "A Stop hook that loops a task until done",
+    "added": "2026-12"
+   }
+  ],
+  "m10-2": [
+   {
+    "label": "Chrome DevTools MCP",
+    "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+    "kind": "mcp",
+    "note": "Console, network and performance from a live Chrome",
+    "added": "2026-12"
+   }
+  ],
+  "m10-4": [
+   {
+    "label": "Plugin security and trust",
+    "url": "https://code.claude.com/docs/en/plugins/security",
+    "kind": "docs",
+    "note": "Vet a plugin before you install it",
+    "added": "2026-12"
+   },
+   {
+    "label": "Publish a plugin",
+    "url": "https://code.claude.com/docs/en/plugins/publish",
+    "kind": "docs",
+    "note": "Share a plugin through a marketplace",
+    "added": "2026-12"
+   }
+  ],
+  "m12-1": [
+   {
+    "label": "Scheduled tasks",
+    "url": "https://code.claude.com/docs/en/routines",
+    "kind": "docs",
+    "note": "Run Claude on a schedule or a GitHub event",
+    "added": "2026-12"
+   },
+   {
+    "label": "Stop babysitting your agents",
+    "url": "https://claude.com/code-with-claude/session/ldn-stop-babysitting-your-agents",
+    "kind": "course",
+    "note": "Code with Claude talk: a scheduled task built end to end",
+    "added": "2026-12"
+   }
+  ],
+  "m12-3": [
+   {
+    "label": "Code Review",
+    "url": "https://code.claude.com/docs/en/code-review",
+    "kind": "docs",
+    "note": "Managed PR review for Team and Enterprise",
+    "added": "2026-12"
+   },
+   {
+    "label": "/ship and /steward",
+    "url": "https://code.claude.com/docs/en/ship-command",
+    "kind": "docs",
+    "note": "Open a PR and let Claude work the feedback",
+    "added": "2026-12"
+   }
+  ],
+  "m13-1": [
+   {
+    "label": "Run agents in parallel",
+    "url": "https://code.claude.com/docs/en/agents",
+    "kind": "docs",
+    "note": "Subagents, agent view, teams and cloud compared",
+    "added": "2026-12"
+   }
+  ],
+  "m13-3": [
+   {
+    "label": "Agent teams",
+    "url": "https://code.claude.com/docs/en/agent-teams",
+    "kind": "docs",
+    "note": "Experimental lead and teammate sessions",
+    "added": "2026-12"
+   }
+  ],
+  "m14-2": [
+   {
+    "label": "Next.js for AI agents",
+    "url": "https://nextjs.org/docs/app/guides/ai-agents",
+    "kind": "docs",
+    "note": "Bundled docs and agent rules in Next.js 16",
+    "added": "2026-12"
+   },
+   {
+    "label": "claude-code-setup plugin",
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-code-setup",
+    "kind": "skill",
+    "note": "Suggests hooks, skills and MCP servers for a repo",
+    "added": "2026-12"
+   }
+  ],
+  "m15-1": [
+   {
+    "label": "Large codebases",
+    "url": "https://code.claude.com/docs/en/large-codebases",
+    "kind": "docs",
+    "note": "Nested CLAUDE.md and per-package skills",
+    "added": "2026-12"
+   },
+   {
+    "label": "Code intelligence plugins",
+    "url": "https://code.claude.com/docs/en/plugins/code-intelligence",
+    "kind": "docs",
+    "note": "Navigate by symbol with a language server",
+    "added": "2026-12"
+   }
+  ],
+  "m15-2": [
+   {
+    "label": "Sentry MCP",
+    "url": "https://mcp.sentry.dev/",
+    "kind": "mcp",
+    "note": "Pull the stack trace behind a reported error",
+    "added": "2026-12"
+   }
+  ],
+  "m15-3": [
+   {
+    "label": "/goal",
+    "url": "https://code.claude.com/docs/en/goal",
+    "kind": "docs",
+    "note": "Keep going until the new tests pass",
+    "added": "2026-12"
+   }
+  ],
+  "m15-4": [
+   {
+    "label": "Dynamic workflows",
+    "url": "https://code.claude.com/docs/en/workflows",
+    "kind": "docs",
+    "note": "Fan a large migration out to many subagents",
+    "added": "2026-12"
+   }
+  ],
+  "m15-6": [
+   {
+    "label": "/ship and /steward",
+    "url": "https://code.claude.com/docs/en/ship-command",
+    "kind": "docs",
+    "note": "Open the PR and let Claude handle review feedback",
+    "added": "2026-12"
+   }
+  ],
+  "m16-2": [
+   {
+    "label": "session-report plugin",
+    "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/session-report",
+    "kind": "skill",
+    "note": "See which prompts and sessions cost the most",
+    "added": "2026-12"
+   }
+  ],
+  "m16-4": [
+   {
+    "label": "Error reference",
+    "url": "https://code.claude.com/docs/en/errors",
+    "kind": "docs",
+    "note": "Look up an error message and its fix",
+    "added": "2026-12"
+   }
+  ]
+ },
+ "docsAdd": {
+  "m1": [
+   {
+    "title": "How Claude Code works",
+    "url": "https://code.claude.com/docs/en/how-claude-code-works"
+   },
+   {
+    "title": "Glossary",
+    "url": "https://code.claude.com/docs/en/glossary"
+   }
+  ],
+  "m3": [
+   {
+    "title": "Commands",
+    "url": "https://code.claude.com/docs/en/commands"
+   },
+   {
+    "title": "How Claude Code uses prompt caching",
+    "url": "https://code.claude.com/docs/en/prompt-caching"
+   }
+  ],
+  "m5": [
+   {
+    "title": "Explore the .claude directory",
+    "url": "https://code.claude.com/docs/en/claude-directory"
+   },
+   {
+    "title": "Set up Claude Code in a monorepo or large codebase",
+    "url": "https://code.claude.com/docs/en/large-codebases"
+   }
+  ],
+  "m7": [
+   {
+    "title": "Extend Claude Code",
+    "url": "https://code.claude.com/docs/en/features-overview"
+   },
+   {
+    "title": "Orchestrate subagents at scale with dynamic workflows",
+    "url": "https://code.claude.com/docs/en/workflows"
+   }
+  ],
+  "m8": [
+   {
+    "title": "Skill authoring best practices",
+    "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+   },
+   {
+    "title": "Anthropic's plugin marketplaces",
+    "url": "https://code.claude.com/docs/en/plugins/anthropic-marketplaces"
+   }
+  ],
+  "m9": [
+   {
+    "title": "Settings files and precedence",
+    "url": "https://code.claude.com/docs/en/settings"
+   },
+   {
+    "title": "Debug your configuration",
+    "url": "https://code.claude.com/docs/en/debug-your-config"
+   }
+  ],
+  "m11": [
+   {
+    "title": "OpenSpec docs",
+    "url": "https://openspec.dev/docs/installation"
+   },
+   {
+    "title": "Spec Kit docs",
+    "url": "https://github.github.io/spec-kit/"
+   }
+  ],
+  "m12": [
+   {
+    "title": "CLI reference",
+    "url": "https://code.claude.com/docs/en/cli-reference"
+   },
+   {
+    "title": "Automate work with scheduled tasks",
+    "url": "https://code.claude.com/docs/en/routines"
+   }
+  ],
+  "m13": [
+   {
+    "title": "Run agents in parallel",
+    "url": "https://code.claude.com/docs/en/agents"
+   },
+   {
+    "title": "Orchestrate teams of Claude Code sessions",
+    "url": "https://code.claude.com/docs/en/agent-teams"
+   }
+  ],
+  "m14": [
+   {
+    "title": "How Next.js supports AI coding agents",
+    "url": "https://nextjs.org/docs/app/guides/ai-agents"
+   },
+   {
+    "title": "Review with /code-review",
+    "url": "https://code.claude.com/docs/en/code-review-local"
+   }
+  ]
+ }
+}

@@ -8,6 +8,7 @@ import { LessonBody, type Heading } from "@/components/course/LessonBody"
 import { VideoCard } from "@/components/course/bits"
 import { lessons, moduleById, videosFor, extraFor, linksFor, type Lesson } from "@/data"
 import { LessonLinks } from "@/components/course/Links"
+import { BookmarkButton, LessonNotes } from "@/components/course/LessonNotes"
 import { useDone, go, useOutlineHidden } from "@/lib/store"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
@@ -112,6 +113,7 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
           </motion.h1>
           <div className="mt-4 mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5"><Clock className="size-4" /> About {lesson.minutes} min</span>
+            {!isCheat ? <BookmarkButton id={lesson.id} /> : null}
             {isDone ? <span className="flex items-center gap-1.5 text-ok"><Check className="size-4" /> Completed</span> : null}
             {!isCheat ? <span className="hidden items-center gap-1.5 md:flex"><Kbd>←</Kbd><Kbd>→</Kbd> to move between lessons</span> : null}
           </div>
@@ -119,6 +121,8 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
           <LessonBody id={lesson.id} onHeadings={onHeadings} />
 
           {!isCheat ? <LessonLinks links={linksFor(lesson.id)} /> : null}
+
+          {!isCheat ? <LessonNotes key={lesson.id} id={lesson.id} /> : null}
 
           {!isCheat ? (
             <div className="mt-12 flex flex-col items-center gap-3 rounded-2xl border bg-card p-6 text-center">

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { AgentLoop } from "@/components/course/AgentLoop"
 import { Illustration, SectionHead, VideoCard, fade } from "@/components/course/bits"
-import { modules, lessons, totalMinutes, videoCount, courses, paths, pathMinutes, fmtHours, moduleById, glossary, resourceCount } from "@/data"
+import { modules, lessons, totalMinutes, videoCount, courses, paths, pathMinutes, fmtHours, moduleById, glossary, resourceCount, CHECKED, CC_VERSION } from "@/data"
 import { useDone } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
@@ -18,7 +18,7 @@ const faqs = [
   { q: "Where do I find the things to install?", a: "Every lesson that installs or references a tool has a Tools and links box with direct buttons, and the Tools and links page in the top menu gathers all of them, including ready-made skills, plugins and MCP servers with their exact install commands." },
   { q: "Do I need a paid Claude plan?", a: "A paid Claude plan is recommended so you can practise without hitting limits. Lesson 2.1 covers the sign-in options." },
   { q: "Which stack do the examples use?", a: "Mostly Node and TypeScript (Next.js, Express) and PHP with Laravel, with some Python. The workflows themselves work in any stack, and every exercise runs on your own codebase." },
-  { q: "How current is it?", a: "Commands, settings and file formats were checked against the official Claude Code documentation in December 2026 (Claude Code 2.1.346). Claude Code changes quickly, so if something on screen looks different, the official docs win." },
+  { q: "How current is it?", a: `Commands, settings and file formats were checked against the official Claude Code documentation in ${CHECKED} (Claude Code ${CC_VERSION}). Claude Code changes quickly, so if something on screen looks different, the official docs win.` },
   { q: "Where is my progress saved?", a: "In this browser only. Completed lessons and quiz scores stay here between visits, but they won't follow you to another device or browser." },
   { q: "Is this an official Anthropic course?", a: "No. It is an independent study course. Claude and Claude Code are Anthropic's trademarks. The video library links to Anthropic's own free courses if you want the official ones too." },
 ]
@@ -49,7 +49,7 @@ export function Home() {
         <div className="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 py-14 md:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr]">
           <motion.div {...fade}>
             <Badge variant="outline" className="h-7 gap-1.5 rounded-full bg-background/70 px-3 text-[13px] backdrop-blur">
-              <Sparkles className="size-3.5 text-primary" /> Updated for Claude Code 2.1, December 2026
+              <Sparkles className="size-3.5 text-primary" /> Updated for Claude Code {CC_VERSION.split(".").slice(0, 2).join(".")}, {CHECKED}
             </Badge>
             <h1 className="mt-5 text-4xl font-semibold tracking-tight text-balance md:text-6xl md:leading-[1.04]">
               Learn to build real software with <span className="bg-gradient-to-r from-primary to-[color-mix(in_oklab,var(--brand)_55%,#7c3aed)] bg-clip-text text-transparent">Claude Code</span>

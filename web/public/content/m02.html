@@ -40,7 +40,7 @@ claude auth logout</code></pre>
     <li><b>Cloud providers</b>: Amazon Bedrock, Google Cloud's Agent Platform (formerly Vertex AI) or Microsoft Foundry, enabled with the <code>CLAUDE_CODE_USE_BEDROCK</code>, <code>CLAUDE_CODE_USE_VERTEX</code> or <code>CLAUDE_CODE_USE_FOUNDRY</code> environment variables.</li>
   </ul>
   <p>If you have an <code>ANTHROPIC_API_KEY</code> set in your shell, Claude Code will ask once whether to use it, and it takes precedence over your subscription login. That surprises people who expected their plan to be billed. Run <code>/status</code> in a session to see exactly which credential is in use.</p>
-  <div class="tip"><p>Need separate work and personal accounts? Give each its own config directory: <code>alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'</code>.</p></div>
+  <div class="tip"><p>Need separate work and personal accounts? Give each its own config directory: <code>alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work claude'</code>. Since version 2.1.347, a session with <code>CLAUDE_CONFIG_DIR</code> set doesn't load your <code>~/.claude</code> instructions, so add the line <code>@~/.claude/CLAUDE.md</code> to the new directory's <code>CLAUDE.md</code> if you want them in both.</p></div>
 
   <h2>Keep it updated, and verify the install</h2>
   <p>Native installs check for updates on startup and periodically, install them in the background, and apply them the next time you start Claude Code. To update right away, or to switch builds:</p>
@@ -501,27 +501,28 @@ claude --permission-mode acceptEdits</code></pre>
   <table>
     <thead><tr><th>Alias</th><th>Resolves to (Anthropic API)</th><th>Good for</th></tr></thead>
     <tbody>
-      <tr><td><code>default</code></td><td>Your account's default: Opus 5.5 on most providers</td><td>Leaving it to the default</td></tr>
-      <tr><td><code>opus</code> (also <code>best</code>)</td><td>Opus 5.5</td><td>Most coding work: features, debugging, refactors</td></tr>
-      <tr><td><code>sonnet</code></td><td>Sonnet 5.5</td><td>Lighter tasks where cost matters</td></tr>
+      <tr><td><code>default</code></td><td>Your account's default: Opus 5.6 on most plans and providers (Opus 5.5 on Enterprise until an admin allows 5.6)</td><td>Leaving it to the default</td></tr>
+      <tr><td><code>opus</code> (also <code>best</code>)</td><td>Opus 5.6</td><td>Most coding work: features, debugging, refactors</td></tr>
+      <tr><td><code>sonnet</code></td><td>Sonnet 5.6</td><td>Lighter tasks where cost matters</td></tr>
       <tr><td><code>haiku</code></td><td>Haiku 5.5</td><td>Simple, high-volume jobs, often in subagents</td></tr>
       <tr><td><code>fable</code></td><td>Fable 5.2</td><td>The hardest, longest-running tasks</td></tr>
       <tr><td><code>opusplan</code></td><td>Opus in plan mode, Sonnet for execution</td><td>Careful planning with cheaper execution</td></tr>
     </tbody>
   </table>
-  <p>On other providers some aliases resolve differently; for example, Microsoft Foundry defaults to Sonnet 5.5, and <code>sonnet</code> and <code>haiku</code> point to older versions on some cloud providers. <code>/status</code> shows which model you're actually running. There are also 1M-token context variants such as <code>sonnet[1m]</code> and <code>opus[1m]</code>.</p>
+  <p>On other providers some aliases resolve differently; for example, Microsoft Foundry defaults to Sonnet 5.6, <code>haiku</code> points to Haiku 4.5 on cloud providers, and Amazon Bedrock keeps an older Opus and Sonnet in regions that don't have 5.6 yet. <code>/status</code> shows which model you're actually running. The 1M-token context variants such as <code>sonnet[1m]</code> and <code>opus[1m]</code> only matter on older models; Opus 5.6 and Sonnet 5.6 already have a 1M-token window.</p>
   <h3>Switching models</h3>
   <pre><code class="language-bash">claude --model sonnet             # for this session
-claude --model claude-opus-5-5    # a full model ID also works</code></pre>
+claude --model claude-opus-5-5    # a full model ID pins that version</code></pre>
+  <p>Aliases move when new models ship. In version 2.1.354, <code>opus</code> and <code>sonnet</code> moved from 5.5 to 5.6, and Opus 5.5 or Sonnet 5.5 picks saved to your account moved with them. To stay on a version, use its full ID, such as <code>/model claude-opus-5-5</code>, or set <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code>.</p>
   <p>Inside a session, <code>/model</code> opens a picker, and <code>/model sonnet</code> switches directly. A <code>/model</code> choice is saved as your default; the picker also lets you apply a choice to the current session only. <code>Option+P</code> (macOS) or <code>Alt+P</code> switches model without clearing what you've typed.</p>
 
   <h2>Effort controls how much the model thinks</h2>
-  <p>On the current models, extended thinking can't be switched off; the effort level controls how much the model reasons. Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2 support <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> and <code>max</code>, and default to <code>medium</code>.</p>
+  <p>On the current models, extended thinking can't be switched off; the effort level controls how much the model reasons. Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5 and Fable 5.2 support <code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> and <code>max</code>, and default to <code>medium</code>.</p>
   <pre><code class="language-bash">/effort high          # in a session
 /effort status        # show the current level
 /effort auto          # clear your choice, back to the model default
 claude --effort high  # at startup</code></pre>
-  <p>In the <code>/model</code> picker, the left and right arrows adjust effort too. You can save a default with the <code>effortLevel</code> setting, which accepts <code>low</code> through <code>xhigh</code> but not <code>max</code>.</p>
+  <p>In the <code>/model</code> picker, the left and right arrows adjust effort too, and at the prompt <code>Shift+Up</code> / <code>Shift+Down</code> move one level up or down for the current session. In terminals that don't pass those keys, such as Apple Terminal, press <code>Ctrl+X</code> then <code>=</code> or <code>-</code>. A level you save with <code>/effort</code> is stored per model, so a level saved for Opus 5.5 doesn't carry over to Opus 5.6. The <code>effortLevel</code> setting, which accepts <code>low</code> through <code>xhigh</code> but not <code>max</code>, sets a default in project, local or managed settings; in your user settings it's ignored for the 5.5 models, Fable 5.2 and newer.</p>
   <p>Higher effort means more reasoning per step: slower, more tokens, and usually better results on hard problems. Lower effort is faster and cheaper, and can reduce quality. Medium is a sensible everyday level; raise it for tricky debugging or design work, and lower it for mechanical changes.</p>
 
   <figure class="fig">
@@ -551,7 +552,7 @@ claude --effort high  # at startup</code></pre>
   <p>Include the word <code>ultrathink</code> anywhere in a prompt to ask for deeper reasoning on that turn only, without changing your effort setting:</p>
   <pre><code class="language-markdown">ultrathink: the order total is sometimes off by one cent after applying two
 discounts. Work out every place rounding happens before proposing a fix.</code></pre>
-  <div class="note"><p>Older guides say "think", "think hard" or "think more" trigger extended thinking. They don't any more; those are ordinary words. <code>ultrathink</code> is the one remaining keyword. The <code>Option+T</code> / <code>Alt+T</code> thinking toggle has no effect on the 5.5 models or Fable, where effort controls thinking instead.</p></div>
+  <div class="note"><p>Older guides say "think", "think hard" or "think more" trigger extended thinking. They don't any more; those are ordinary words. <code>ultrathink</code> is the one remaining keyword. The <code>Option+T</code> / <code>Alt+T</code> thinking toggle has no effect on Opus and Sonnet 5.5 or later, Haiku 5.5 or Fable, where effort controls thinking instead.</p></div>
   <p>You may also see <code>ultracode</code> alongside the effort levels, as in <code>/effort ultracode</code>. It isn't an effort level but a separate mode in which Claude orchestrates dynamic workflows for substantial tasks. You won't need it for this module.</p>
 
   <h2>Fast mode trades money for speed</h2>
@@ -560,6 +561,7 @@ discounts. Work out every place rounding happens before proposing a fix.</code><
     <li>Turn it on with <code>/fast</code>, <code>Option+O</code> / <code>Alt+O</code>, or <code>"fastMode": true</code> in user settings. A <code>↯</code> icon shows when it's on.</li>
     <li>On subscription plans, fast mode is billed to usage credits, not your plan's included usage, so usage credits must be turned on (<code>/usage-credits</code>). On Team and Enterprise, an Owner has to enable it.</li>
     <li>It isn't available on Amazon Bedrock, Microsoft Foundry or Claude Platform on AWS.</li>
+    <li>On the Anthropic API, including subscription plans, Opus 5.6 has no general fast mode. With fast mode on, new sessions start on Opus 5.5 at fast-mode prices; if you pick Opus 5.6, it runs at standard speed even though <code>/fast</code> shows ON.</li>
     <li>The first time you enable it in a conversation, the conversation so far is billed as a cache write at fast-mode prices. Turning it on late in a long session is not free.</li>
   </ul>
   <div class="warn"><p>Fast mode is easy to leave on by accident. Use it when waiting is the real cost, such as a live debugging session with a teammate, and turn it off afterwards. Check <code>/usage</code> if your spend looks higher than expected.</p></div>
@@ -568,7 +570,7 @@ discounts. Work out every place rounding happens before proposing a fix.</code><
   <table>
     <thead><tr><th>Task</th><th>A reasonable starting point</th></tr></thead>
     <tbody>
-      <tr><td>Everyday features, bug fixes, refactors</td><td>Default model (Opus 5.5) at medium effort</td></tr>
+      <tr><td>Everyday features, bug fixes, refactors</td><td>Default model (Opus 5.6) at medium effort</td></tr>
       <tr><td>Tricky bug, unclear design, subtle concurrency or money logic</td><td>Raise effort to high or xhigh, or use <code>ultrathink</code> for the key turn</td></tr>
       <tr><td>Mechanical edits, renames, formatting, boilerplate</td><td>Lower effort, or <code>sonnet</code></td></tr>
       <tr><td>Very hard, long-running work</td><td><code>fable</code></td></tr>
@@ -586,7 +588,7 @@ discounts. Work out every place rounding happens before proposing a fix.</code><
   </ol><p>What to notice: higher effort often finds more cases but takes longer. Decide for yourself where the extra wait is worth it.</p></div>
 
   <div class="recap"><h2>Recap</h2><ul class="check">
-    <li>Pick models by alias: <code>opus</code> (Opus 5.5, the default), <code>sonnet</code>, <code>haiku</code>, <code>fable</code>, <code>opusplan</code>.</li>
+    <li>Pick models by alias: <code>opus</code> (Opus 5.6, the default), <code>sonnet</code>, <code>haiku</code>, <code>fable</code>, <code>opusplan</code>.</li>
     <li>Effort levels run from <code>low</code> to <code>max</code>; the default on current models is <code>medium</code>.</li>
     <li><code>ultrathink</code> deepens one turn; "think hard" is just text.</li>
     <li>Fast mode is the same model, faster and more expensive, billed to usage credits on subscriptions.</li>
@@ -652,6 +654,7 @@ the rules in @docs/orders.md. update the request class to match the doc.</code><
       <tr><td><code>Ctrl+D</code> twice</td><td>Exit</td></tr>
       <tr><td><code>Option+P</code> / <code>Alt+P</code></td><td>Switch model without clearing the prompt</td></tr>
       <tr><td><code>Option+O</code> / <code>Alt+O</code></td><td>Toggle fast mode</td></tr>
+      <tr><td><code>Shift+Up</code> / <code>Shift+Down</code></td><td>Raise or lower the effort level for this session</td></tr>
       <tr><td><code>?</code> (empty prompt)</td><td>Show the shortcut help panel</td></tr>
     </tbody>
   </table>

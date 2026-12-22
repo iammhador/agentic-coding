@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Download, BookOpen, FolderGit2, Sparkles, Plug, Wrench, GraduationCap, ExternalLink, Copy, Check, Link2 } from "lucide-react"
-import type { LessonLink, ResourceKind } from "@/data"
+import { isNew, type LessonLink, type ResourceKind } from "@/data"
+import { NewBadge } from "@/components/course/bits"
 import { cn } from "@/lib/utils"
 
 export const kindMeta: Record<ResourceKind, { icon: typeof Download; label: string; cls: string }> = {
@@ -67,7 +68,7 @@ export function LinkCard({ l }: { l: LessonLink }) {
     >
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg", k.cls)}><k.icon className="size-4" /></span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold">{l.label}</span>
+        <span className="flex items-center gap-1.5"><span className="truncate text-sm font-semibold">{l.label}</span>{isNew(l) ? <NewBadge className="shrink-0" /> : null}</span>
         <span className="line-clamp-2 text-xs text-muted-foreground">{l.note || host(l.url)}</span>
       </span>
       <span className="flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground transition-transform group-hover:translate-x-0.5">

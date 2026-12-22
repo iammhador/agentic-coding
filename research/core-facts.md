@@ -1,6 +1,6 @@
 # Claude Code core facts (course source of truth)
 
-Verified against code.claude.com/docs (quickstart, cli-reference, commands, interactive-mode, permission-modes, permissions, settings, memory, model-config, fast-mode, context-window, checkpointing, sessions, common-workflows, best-practices, sandboxing, setup, authentication, output-styles, skills, changelog) on 2026-12-14. Latest release per the changelog: **2.1.346 (Dec 11, 2026)**.
+Verified against code.claude.com/docs (quickstart, cli-reference, commands, interactive-mode, permission-modes, permissions, settings, memory, model-config, fast-mode, context-window, checkpointing, sessions, common-workflows, best-practices, sandboxing, setup, authentication, output-styles, skills, changelog) on 2026-12-14. Latest release per the changelog: **2.1.346 (Dec 11, 2026)**. Updated 2026-12-22 for **2.1.354 (Dec 21, 2026)**: see "Delta 2.1.347 to 2.1.354" at the end and research/facts-delta-2026-12.md.
 
 Items marked **UNVERIFIED** could not be confirmed from the docs fetched for this sheet.
 
@@ -10,7 +10,7 @@ Items marked **UNVERIFIED** could not be confirmed from the docs fetched for thi
 
 - **Starting permission mode is `auto`, not `default`.** From v2.1.283, interactive terminal and VS Code sessions start in auto mode on every plan and provider. `claude -p` and Agent SDK runs with no mode set start in `default` (v2.1.302+) and deny anything that would prompt unless allowed.
 - **`defaultMode` of `auto` or `bypassPermissions` in `.claude/settings.json` or `.claude/settings.local.json` is ignored.** Set it in user or managed settings, or pass a flag.
-- **Default model is Opus 5.5** (Pro, Max, Ultra, Team, Enterprise, API, Bedrock, Google Cloud). Sonnet 5.5 is the default on Microsoft Foundry. The default effort is `medium` on Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2.
+- **Default model is Opus 5.6** (v2.1.354+: Pro, Max, Ultra, Team, Anthropic API, Claude Platform on AWS, Google Cloud, most Bedrock regions). Enterprise stays on Opus 5.5 until an admin allows 5.6. Sonnet 5.6 is the default on Microsoft Foundry and for a `claude setup-token` token on a machine with no saved login. The default effort is `medium` on Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5 and Fable 5.2.
 - **"think", "think hard" are not keywords.** `ultrathink` still is. Extended thinking cannot be switched off on Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable; effort controls it.
 - **Fast mode is billed to usage credits on subscription plans**, not included in plan limits. It costs more per token (Opus 5.5 $8/$40 per MTok input/output; Fable 5.2 $16/$80; Opus 5 $10/$50). It is unavailable on Bedrock, Foundry and Claude Platform on AWS. Opus 4.7 fast mode was removed July 24, 2026; Opus 4.8 fast mode is removed November 30, 2026.
 - **Renamed or removed commands:** `/vim` removed (use `/config` -> Editor mode); `/release-notes` is now `/changelog` (old name still works); `/pr-comments` removed in v2.1.91; `claude login` and `claude logout` now point to `claude auth login` / `claude auth logout`; `--enable-auto-mode` removed in v2.1.111 (auto is in the Shift+Tab cycle; use `--permission-mode auto`).
@@ -380,10 +380,10 @@ Type `/` to list. Not all are visible on every plan or platform. Bundled skills 
 ### Aliases (`/model`, `--model`, `"model"` setting)
 | Alias | Resolves to |
 | :- | :- |
-| `default` | Runtime default for your account (Opus 5.5 on most providers; Sonnet 5.5 on Foundry) |
+| `default` | Runtime default for your account (Opus 5.6 on most plans and providers; Opus 5.5 on Enterprise until allowed; Sonnet 5.6 on Foundry) |
 | `best` | Same as `opus` |
-| `opus` | Opus 5.5 (Anthropic API, Agent Platform, Foundry, Bedrock) |
-| `sonnet` | Sonnet 5.5 (Anthropic API, Agent Platform, Foundry); Sonnet 4.6 on Claude Platform on AWS; Sonnet 4.5 on Bedrock |
+| `opus` | Opus 5.6 (Anthropic API, Claude Platform on AWS, Claude Models on Google Cloud, Bedrock incl. Mantle, Agent Platform, Foundry). Older Opus on Mantle, in Bedrock regions without 5.6, with org restrictions, or with fast mode on |
+| `sonnet` | Sonnet 5.6 (same providers as `opus`; was 4.5 on Bedrock and 4.6 on Claude Platform on AWS before v2.1.354) |
 | `haiku` | Haiku 5.5 (Anthropic API); Haiku 4.5 on most other providers |
 | `fable` | Fable model for the hardest, longest-running tasks (Fable 5.2 outside gateway sessions) |
 | `opusplan` | Opus in plan mode, Sonnet for execution |
@@ -646,3 +646,60 @@ Common workflow recipes (common-workflows page): understand a codebase ("give me
 - `CLAUDE_CODE_SUBAGENT_MODEL` behavior: named but not described in the model-config excerpt read.
 - Exact per-OS Bash sandbox dependency packages: on the sandbox-setup page, not read.
 - Full settings-reference key list and env-var reference: linked but not fetched in full; the table above is illustrative.
+
+---
+
+## Delta 2.1.347 to 2.1.354 (checked 2026-12-22)
+
+Sources: CHANGELOG.md (2.1.347–2.1.354) and code.claude.com/docs/en/ model-config, fast-mode, memory, settings-reference, interactive-mode, keybindings, permission-modes, auto-mode-config, sandbox-setup, code-review-local, commands. Releases: 2.1.347 (Dec 14), 2.1.348 (Dec 15), 2.1.349–2.1.351 (Dec 16), 2.1.352 (Dec 17; current `stable`), 2.1.353 (Dec 18), 2.1.354 (Dec 21; `latest`).
+
+### Models (2.1.354)
+- New: Opus 5.6 (`claude-opus-5-6`) and Sonnet 5.6 (`claude-sonnet-5-6`), both with a 1M-token window; the changelog gives $4/$20 and $2/$10 per MTok. `opus` and `sonnet` resolve to them on the Anthropic API, Claude Platform on AWS, Claude Models on Google Cloud, Bedrock (incl. Mantle) and Agent Platform/Foundry. `haiku`: Haiku 5.5 on the Anthropic API, Haiku 4.5 elsewhere. `fable`: Fable 5.2.
+- Default model by account: Opus 5.6 for Pro, Max, Ultra, Team, Anthropic API, Claude Platform on AWS and Google Cloud; Bedrock: Opus 5.6 except on Mantle or in regions that keep an older version (EU, Japan, Australia until they get a 5.6 profile); Enterprise: Opus 5.5 until an admin allows 5.6; Foundry: Sonnet 5.6; a `claude setup-token` token on a machine with no saved login: Sonnet 5.6.
+- Saved Opus 5.5/Sonnet 5.5 picks on your account move to 5.6; full model IDs in settings stay. Pin with the full ID (`/model claude-opus-5-5`) or `ANTHROPIC_DEFAULT_OPUS_MODEL` / `ANTHROPIC_DEFAULT_SONNET_MODEL`.
+- Opus 5.6 needs data retention unless your organization is confirmed for ZDR with it.
+- `sonnet[1m]` has no effect on Sonnet 5 or later and `opus[1m]` has none on Opus 4.7 or later (native 1M).
+- Breaking: Sonnet 5.6 errors if `CLAUDE_CODE_EXTRA_BODY` sets thinking to `disabled` or `between_tools`.
+- Sonnet 4.6 left the Pro/Max/Ultra model list on Dec 17, 2026 (still usable with `--model claude-sonnet-4-6`).
+- Thinking can't be turned off on Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5, or Fable.
+
+### Effort
+- Default `medium` on Fable 5.2, Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5.
+- `/effort <level>` (or Enter in the slider or `/model`) saves the level per model under `modelSettings` in user settings; `s` applies it to the session only. A level saved for a 5.5 model doesn't carry over to 5.6 (and neither does an auto-compact window).
+- A top-level `effortLevel` works in project, local, managed and `--settings`; in user settings it's ignored for Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 and newer models. Neither key accepts `max`.
+- Shortcuts: `Shift+Up` / `Shift+Down`, or `Ctrl+X` then `=` / `-` (session only). Keybinding actions `chat:increaseEffort` / `chat:decreaseEffort`. Anthropic API from v2.1.311 (Ctrl+X forms v2.1.323); cloud providers from v2.1.354 on the newest models; not on the Claude apps gateway or with `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`.
+
+### Fast mode
+- Not generally available for Opus 5.6 on the Anthropic API. With fast mode on, new sessions start on Opus 5.5 at fast pricing; picking Opus 5.6 runs at standard speed even though `/fast` shows ON; background sessions stay on Opus 5.6 at standard speed.
+- Opus 5.6 fast mode exists on Google Cloud's Agent Platform (v2.1.354; regions `global`, `us`, `eu`) and Claude Models on Google Cloud ($8/$40).
+- Prices unchanged: Fable 5.2 $16/$80, Opus 5.5 $8/$40, Opus 5 $10/$50. Still not on Bedrock, Foundry, Claude Platform on AWS.
+
+### Keyboard shortcuts (add to section 3)
+| Keys | Effect |
+| :- | :- |
+| `Shift+Up` / `Shift+Down` (or `Ctrl+X` `=` / `-`) | Raise / lower effort for this session. |
+| `Ctrl+X Y` | In a "Blocked by auto mode" prompt: allow (always, or for the session when offered). |
+| `Ctrl+X O` | In a "Blocked by auto mode" prompt: allow once. |
+
+### Memory and config
+- Breaking (2.1.347): with `CLAUDE_CONFIG_DIR` set, `~/.claude` instructions (`CLAUDE.md`, `rules/`) stop loading. Keep them with `@~/.claude/CLAUDE.md` in `$CLAUDE_CONFIG_DIR/CLAUDE.md` and a symlink from `$CLAUDE_CONFIG_DIR/rules` to `~/.claude/rules`.
+- 2.1.352: startup warning when `CLAUDE_CONFIG_DIR` starts with `~` (a literal `~` isn't expanded). In settings `env`, write an absolute path.
+- 2.1.348: `MEMORY.md` is no longer presented to Claude as instructions it must follow exactly; put strict rules in `CLAUDE.md`.
+- 2.1.354: startup warning and a `/status` line when `MEMORY.md` exceeds its 200-line or 25 KB load limit.
+
+### Permissions, auto mode, sandbox
+- 2.1.347: auto mode block prompt when Claude stops without a blocked action; `Ctrl+X Y` always allow, `Ctrl+X O` allow once. 2.1.348: commands with pipes or `&&` can be allowed for the session from that prompt.
+- 2.1.347: a built-in check refuses `rm` of your home folder, the whole disk or a top-level system folder (macOS, Linux, WSL), even in a script.
+- 2.1.347: plan mode asks you more often before planning when the request is unclear.
+- 2.1.349: sandbox network prompt reworked: an unallowed site fails at once, a card asks after the turn (`Ctrl+X O` session, `Ctrl+X Y` always), Claude retries. 2.1.353: `Ctrl+X D` denies and moves on.
+- 2.1.354: `sandbox.filesystem.ask`: paths sandboxed commands can't use until you approve them. Entries are strings or `{ "path", "access": "write", "reason", "yesLasts": "session" }`.
+- 2.1.353: `disableAllHooks`, `disableSkillShellExecution` and `"skipWebFetchPreflight": false` in user settings override a project's `.claude/settings.json` (not `settings.local.json`).
+
+### Commands
+- `/code-review`: below `max` effort on Fable and Opus 5.5 or later, it hides nits and pre-existing bugs by default (also in `-p` and the SDK from 2.1.347); `--include-nits`, `--include-pre-existing` show them. Security and `REVIEW.md` findings are labeled; "Important" label removed (2.1.347).
+- `/eval-builder [question]` (2.1.347, beta, subscription sign-in): test `/code-review` on your repository's past bugs and tune `REVIEW.md`.
+- `/remote-control <message>` turns Remote Control on and sends the message; `/remote-control off` turns it off (2.1.347).
+- `/goal`: changelog 2.1.354 says conditions can be up to 8,000 characters (docs still say 4,000; see Unverified).
+
+### Open items for this delta
+- See "Unverified" in research/facts-delta-2026-12.md.

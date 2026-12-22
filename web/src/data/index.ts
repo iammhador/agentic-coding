@@ -9,7 +9,10 @@ import {
 
 export type Lesson = { id: string; title: string; minutes: number; moduleId: string; index: number; n: string }
 export type Module = { id: string; n: number; title: string; blurb: string; lessons: Lesson[]; minutes: number; icon: LucideIcon }
-export type Video = { title: string; by: string; url: string; year: string; length: string; why: string }
+export type Video = { title: string; by: string; url: string; year?: string; length?: string; why: string; added?: string }
+/** Items tagged with `added` in the latest refresh get a "New" badge. */
+export const isNew = (x: { added?: string }) => !!x.added && x.added === LATEST_REFRESH
+export const LATEST_REFRESH = "2026-12"
 export type Term = { term: string; def: string }
 export type Extra = {
   summary: string
@@ -24,6 +27,10 @@ const icons: LucideIcon[] = [Compass, Terminal, Layers, Repeat, FileText, Shield
 
 type RawModule = { id: string; title: string; blurb: string; lessons: [string, string, number][] }
 const raw = courseJson as { title: string; modules: RawModule[] }
+
+/** When links and facts were last checked, and the Claude Code version the lessons match. Update both on every refresh. */
+export const CHECKED = "December 2026"
+export const CC_VERSION = "2.1.354"
 
 export const lessons: Lesson[] = []
 export const modules: Module[] = raw.modules.map((m, mi) => {
@@ -60,8 +67,8 @@ export const pathMinutes = (ids: string[]) => ids.reduce((a, id) => a + (moduleB
 export const fmtHours = (min: number) => (min < 60 ? `${min} min` : `${Math.round((min / 60) * 10) / 10} h`)
 
 export type ResourceKind = "install" | "docs" | "repo" | "skill" | "mcp" | "tool" | "course"
-export type LessonLink = { label: string; url: string; kind: ResourceKind; note?: string }
-export type DirItem = { name: string; desc: string; url: string; kind: ResourceKind; cmd?: string }
+export type LessonLink = { label: string; url: string; kind: ResourceKind; note?: string; added?: string }
+export type DirItem = { name: string; desc: string; url: string; kind: ResourceKind; cmd?: string; added?: string }
 const R = resourcesJson as { lessons: Record<string, LessonLink[]>; directory: { category: string; items: DirItem[] }[] }
 const safe = (u: string) => /^https:\/\//.test(u)
 export const linksFor = (id: string): LessonLink[] => (R.lessons[id] ?? []).filter((l) => safe(l.url))

@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from "react"
-import { ChevronRight, CheckCircle2, Circle, ScrollText, Link2, PlayCircle } from "lucide-react"
+import { ChevronRight, CheckCircle2, Circle, ScrollText, Link2, PlayCircle, Bookmark } from "lucide-react"
 import { modules, lessonById } from "@/data"
-import { useDone, useHash } from "@/lib/store"
+import { useBookmarks, useDone, useHash } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
 /** Course outline: modules with their lessons, ticks and per-module progress. */
 export function Outline({ className }: { className?: string }) {
   const hash = useHash()
   const { done } = useDone()
+  const { has: marked } = useBookmarks()
   const current = lessonById[hash]?.moduleId ?? (/^m\d+$/.test(hash) ? hash : "")
   const ref = useRef<HTMLElement>(null)
   // Only the current module starts expanded, so the list stays short.
@@ -64,7 +65,8 @@ export function Outline({ className }: { className?: string }) {
                         )}
                       >
                         {ok ? <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-ok" /> : <Circle className="mt-0.5 size-3.5 shrink-0 opacity-50" />}
-                        <span>{l.title}</span>
+                        <span className="flex-1">{l.title}</span>
+                        {marked(l.id) ? <Bookmark className="mt-0.5 size-3.5 shrink-0 fill-current text-primary" aria-label="Bookmarked" /> : null}
                       </a>
                     </li>
                   )

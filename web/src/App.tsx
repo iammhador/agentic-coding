@@ -31,7 +31,7 @@ function usePrefetchPages() {
     return () => clearTimeout(t)
   }, [])
 }
-import { lessonById, moduleById } from "@/data"
+import { lessonById, moduleById, CHECKED } from "@/data"
 import { useHash } from "@/lib/store"
 
 const cheat = { id: "cheatsheet" as const, title: "Cheat sheet", minutes: 5, moduleId: "" as const, index: -1 as const, n: "" as const }
@@ -49,7 +49,7 @@ function Footer() {
           <a href="#cheatsheet" className="hover:text-foreground">Cheat sheet</a>
           <a href="#progress" className="hover:text-foreground">Progress</a>
         </nav>
-        <p className="w-full text-xs">An independent study course, not affiliated with or endorsed by Anthropic. Claude and Claude Code are Anthropic's trademarks. Facts checked against the official docs in December 2026.</p>
+        <p className="w-full text-xs">An independent study course, not affiliated with or endorsed by Anthropic. Claude and Claude Code are Anthropic's trademarks. Facts checked against the official docs in {CHECKED}.</p>
       </div>
     </footer>
   )

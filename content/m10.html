@@ -70,6 +70,7 @@ claude mcp remove &lt;name&gt;</code></pre>
     </tbody>
   </table>
   <p>A skill teaches Claude <em>how</em> to do something with the tools it has. An MCP server gives Claude a tool it didn't have. They combine well: a skill can describe your team's process for triaging errors, and call tools from an error-tracker MCP server to do it.</p>
+  <p>A server can also ship skills of its own, generally available since version 2.1.353. They're named <code>&lt;server&gt;:&lt;skill&gt;</code> and run like commands, such as <code>/docs:pdf report.pdf</code> for a <code>pdf</code> skill on a server named <code>docs</code>. In manual mode you approve each one before it loads; in auto mode the classifier decides. On Team and Enterprise plans they stay off until your organization turns them on.</p>
 
   <h2>Reach for the CLI first</h2>
   <p>Here's an opinion worth adopting: if a solid CLI exists, start there. Claude already knows widely used tools like <code>gh</code>, <code>psql</code>, <code>docker</code> and <code>git</code>, because they are all over its training data. A CLI has advantages an MCP server doesn't:</p>

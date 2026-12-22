@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react"
 import { motion } from "motion/react"
-import { Search, PlayCircle, GraduationCap, BookA, RotateCcw, ArrowRight, Target, Trophy, BookOpen, Flame } from "lucide-react"
+import { Search, PlayCircle, GraduationCap, BookA, RotateCcw, ArrowRight, Target, Trophy, BookOpen, Flame, Bookmark, NotebookPen, Sparkles } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Illustration, Ring, VideoCard, fade } from "@/components/course/bits"
-import { modules, courses, videosFor, videoCount, glossary, moduleById, lessons, extraFor, totalMinutes, fmtHours } from "@/data"
-import { useDone, useQuizScores } from "@/lib/store"
+import { modules, courses, videosFor, videoCount, glossary, moduleById, lessons, lessonById, extraFor, totalMinutes, fmtHours, CHECKED, isNew } from "@/data"
+import { useDone, useQuizScores, useBookmarks, useNotes } from "@/lib/store"
 import { ScrollRow } from "@/components/course/ScrollRow"
 import { cn } from "@/lib/utils"
 
@@ -32,11 +32,12 @@ export function VideosPage() {
   const match = (v: { title: string; by: string; why: string }) => !query || (v.title + " " + v.by + " " + v.why).toLowerCase().includes(query)
   const groups = modules.map((m) => ({ m, vids: videosFor(m.id).filter(match) })).filter((g) => g.vids.length && (mod === "all" || mod === g.m.id))
   const cs = courses.filter(match)
+  const fresh = mod === "all" && !query ? modules.flatMap((m) => videosFor(m.id)).filter(isNew).slice(0, 8) : []
   const shown = groups.reduce((a, g) => a + g.vids.length, 0) + (mod === "all" || mod === "courses" ? cs.length : 0)
 
   return (
     <div>
-      <PageHead icon={PlayCircle} title="Video library" desc={`${videoCount} hand-picked talks and walkthroughs plus ${courses.length} free courses, matched to the modules. Every link was checked in December 2026. Videos open on YouTube.`}>
+      <PageHead icon={PlayCircle} title="Video library" desc={`${videoCount} hand-picked talks and walkthroughs plus ${courses.length} free courses, matched to the modules. Every link was checked in ${CHECKED}. Videos open on YouTube.`}>
         <div className="relative mt-6 max-w-md">
           <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search videos by title, channel or topic" className="h-12 rounded-xl bg-background pl-10 text-base" aria-label="Search videos" />
@@ -53,10 +54,16 @@ export function VideosPage() {
       </div>
       <div className="mx-auto max-w-[1240px] space-y-12 px-4 py-10 md:px-6">
         {!shown ? <p className="py-10 text-center text-muted-foreground">No videos match “{q}”.</p> : null}
+        {fresh.length ? (
+          <section>
+            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold"><Sparkles className="size-5 text-primary" /> Recently added</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{fresh.map((v) => <VideoCard key={"new-" + v.url} v={v} />)}</div>
+          </section>
+        ) : null}
         {(mod === "all" || mod === "courses") && cs.length ? (
           <section>
             <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold"><GraduationCap className="size-5 text-primary" /> Free full courses</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{cs.map((v) => <VideoCard key={v.url} v={v} />)}</div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{cs.map((v) => <VideoCard key={v.url} v={v} />)}</div>
           </section>
         ) : null}
         {mod !== "courses" &&
@@ -66,7 +73,7 @@ export function VideosPage() {
                 <h2 className="flex items-center gap-2 text-xl font-semibold"><m.icon className="size-5 text-primary" /> Module {m.n}: {m.title}</h2>
                 <a href={"#" + m.id} className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">Open module <ArrowRight className="size-3.5" /></a>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{vids.map((v) => <VideoCard key={v.url} v={v} />)}</div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{vids.map((v) => <VideoCard key={v.url} v={v} />)}</div>
             </section>
           ))}
         <p className="text-sm text-muted-foreground">Titles and channels are shown exactly as they appear on the video site. If a video disappears or looks out of date, the lessons and the official docs take priority.</p>
@@ -144,6 +151,10 @@ export function ProgressPage() {
   const quizzes = modules.filter((m) => scores[m.id] !== undefined)
   const next = lessons.find((l) => !done.has(l.id))
   const modsDone = modules.filter((m) => m.lessons.every((l) => done.has(l.id))).length
+  const { bookmarks, toggle: unmark } = useBookmarks()
+  const { notes } = useNotes()
+  const marked = lessons.filter((l) => bookmarks.includes(l.id))
+  const noted = Object.entries(notes).filter(([id]) => lessonById[id]).sort(([, a], [, b]) => b.updated - a.updated)
 
   return (
     <div>
@@ -196,6 +207,53 @@ export function ProgressPage() {
           })}
         </div>
 
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          <section>
+            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold"><Bookmark className="size-5 text-primary" /> Bookmarks</h2>
+            {marked.length ? (
+              <ul className="overflow-hidden rounded-2xl border bg-card">
+                {marked.map((l) => (
+                  <li key={l.id} className="flex items-center gap-3 border-b px-5 py-3.5 last:border-b-0">
+                    <a href={"#" + l.id} className="min-w-0 flex-1 hover:text-primary">
+                      <span className="mr-2 font-mono text-sm text-muted-foreground tabular-nums">{l.n}</span>
+                      <span className="font-medium">{l.title}</span>
+                      <span className="block text-xs text-muted-foreground">{moduleById[l.moduleId].title}</span>
+                    </a>
+                    <button type="button" onClick={() => unmark(l.id)} className="grid size-8 shrink-0 place-items-center rounded-lg text-primary hover:bg-muted" aria-label={`Remove bookmark: ${l.title}`}>
+                      <Bookmark className="size-4 fill-current" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">No bookmarks yet. Use the Bookmark button under any lesson title to save it here.</p>
+            )}
+          </section>
+          <section>
+            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold"><NotebookPen className="size-5 text-primary" /> My notes</h2>
+            {noted.length ? (
+              <ul className="space-y-3">
+                {noted.map(([id, n]) => {
+                  const l = lessonById[id]
+                  return (
+                    <li key={id}>
+                      <a href={"#" + id} className="block rounded-2xl border bg-card p-4 transition-colors hover:border-primary/40">
+                        <span className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="font-medium"><span className="mr-2 font-mono text-sm text-muted-foreground tabular-nums">{l.n}</span>{l.title}</span>
+                          <span className="text-xs text-muted-foreground">{new Date(n.updated).toLocaleDateString(undefined, { dateStyle: "medium" })}</span>
+                        </span>
+                        <span className="mt-1.5 line-clamp-3 block text-sm whitespace-pre-line text-muted-foreground">{n.text}</span>
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : (
+              <p className="rounded-2xl border border-dashed p-5 text-sm text-muted-foreground">No notes yet. Every lesson has a My notes box near the end; what you write there shows up here.</p>
+            )}
+          </section>
+        </div>
+
         <Dialog>
           <DialogTrigger asChild>
             <Button variant="outline" className="mt-8 h-10 rounded-xl px-4"><RotateCcw /> Reset progress</Button>
@@ -203,7 +261,7 @@ export function ProgressPage() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Reset all progress?</DialogTitle>
-              <DialogDescription>This clears your completed lessons and quiz scores in this browser. It can't be undone.</DialogDescription>
+              <DialogDescription>This clears your completed lessons and quiz scores in this browser. Your bookmarks and notes are kept. It can't be undone.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>

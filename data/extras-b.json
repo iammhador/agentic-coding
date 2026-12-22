@@ -72,6 +72,14 @@
       {
         "title": "Install and manage plugins",
         "url": "https://code.claude.com/docs/en/plugins/install"
+      },
+      {
+        "title": "Skill authoring best practices",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices"
+      },
+      {
+        "title": "Anthropic's plugin marketplaces",
+        "url": "https://code.claude.com/docs/en/plugins/anthropic-marketplaces"
       }
     ],
     "quiz": [
@@ -209,6 +217,14 @@
       {
         "title": "Security",
         "url": "https://code.claude.com/docs/en/security"
+      },
+      {
+        "title": "Settings files and precedence",
+        "url": "https://code.claude.com/docs/en/settings"
+      },
+      {
+        "title": "Debug your configuration",
+        "url": "https://code.claude.com/docs/en/debug-your-config"
       }
     ],
     "quiz": [
@@ -487,6 +503,14 @@
       {
         "title": "Extend Claude with skills",
         "url": "https://code.claude.com/docs/en/skills"
+      },
+      {
+        "title": "OpenSpec docs",
+        "url": "https://openspec.dev/docs/installation"
+      },
+      {
+        "title": "Spec Kit docs",
+        "url": "https://github.github.io/spec-kit/"
       }
     ],
     "quiz": [
@@ -624,6 +648,14 @@
       {
         "title": "Claude Code GitLab CI/CD",
         "url": "https://code.claude.com/docs/en/gitlab-ci-cd"
+      },
+      {
+        "title": "CLI reference",
+        "url": "https://code.claude.com/docs/en/cli-reference"
+      },
+      {
+        "title": "Automate work with scheduled tasks",
+        "url": "https://code.claude.com/docs/en/routines"
       }
     ],
     "quiz": [
@@ -761,6 +793,14 @@
       {
         "title": "Use Claude Code in the cloud",
         "url": "https://code.claude.com/docs/en/claude-code-on-the-web"
+      },
+      {
+        "title": "Run agents in parallel",
+        "url": "https://code.claude.com/docs/en/agents"
+      },
+      {
+        "title": "Orchestrate teams of Claude Code sessions",
+        "url": "https://code.claude.com/docs/en/agent-teams"
       }
     ],
     "quiz": [
@@ -898,6 +938,14 @@
       {
         "title": "Run parallel sessions with worktrees",
         "url": "https://code.claude.com/docs/en/worktrees"
+      },
+      {
+        "title": "How Next.js supports AI coding agents",
+        "url": "https://nextjs.org/docs/app/guides/ai-agents"
+      },
+      {
+        "title": "Review with /code-review",
+        "url": "https://code.claude.com/docs/en/code-review-local"
       }
     ],
     "quiz": [

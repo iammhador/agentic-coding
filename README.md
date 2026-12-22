@@ -1,5 +1,7 @@
 # Claude Code field course
 
+**Take the course: https://iammhador.github.io/claude-code-course/**
+
 A free, self-paced, text-based course for working engineers on building production software with Claude Code — from installing it to running several agents in parallel. 16 modules, 74 lessons, each with examples, a hands-on exercise and a recap, plus a cheat sheet, a curated video library and a capstone.
 
 ## Layout

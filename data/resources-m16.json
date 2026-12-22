@@ -11,21 +11,23 @@
       {"label": "Manage costs effectively", "url": "https://code.claude.com/docs/en/costs", "kind": "docs", "note": "/usage, the plan usage breakdown, team spend controls by setup, and the habits that reduce token use."},
       {"label": "How Claude Code uses prompt caching", "url": "https://code.claude.com/docs/en/prompt-caching", "kind": "docs", "note": "Why a long session or a model switch costs more, what /compact costs, and how to check your cache hit rate."},
       {"label": "Claude plans and pricing", "url": "https://claude.com/pricing", "kind": "docs", "note": "Current subscription plans and what each includes."},
-      {"label": "Track team usage with analytics", "url": "https://code.claude.com/docs/en/analytics", "kind": "docs", "note": "The Team, Enterprise and Console dashboards, and what their usage and contribution metrics mean."}
+      {"label": "Track team usage with analytics", "url": "https://code.claude.com/docs/en/analytics", "kind": "docs", "note": "The Team, Enterprise and Console dashboards, and what their usage and contribution metrics mean."},
+      {"label": "session-report plugin", "url": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/session-report", "kind": "skill", "note": "See which prompts and sessions cost the most", "added": "2026-12"}
     ],
     "m16-3": [
       {"label": "Set up Claude Code for your organization", "url": "https://code.claude.com/docs/en/admin-setup", "kind": "docs", "note": "The admin decision map: provider, how settings reach devices, what to enforce, usage visibility and data handling."},
       {"label": "Deploy managed settings", "url": "https://code.claude.com/docs/en/managed-settings", "kind": "docs", "note": "Delivery mechanisms per OS, how managed sources combine, and how to verify a policy with /status."},
       {"label": "Configure server-managed settings", "url": "https://code.claude.com/docs/en/server-managed-settings", "kind": "docs", "note": "Managed settings from the claude.ai admin console for Team and Enterprise, without MDM."},
       {"label": "Manage Claude Code plugins for your organization", "url": "https://code.claude.com/docs/en/plugins/org", "kind": "docs", "note": "Require a marketplace and plugins per repository or fleet-wide, and restrict where users can install from."},
-      {"label": "Champion kit", "url": "https://code.claude.com/docs/en/champion-kit", "kind": "docs", "note": "Anthropic's playbook for engineers growing adoption on their team, including a thirty-day plan."}
+      {"label": "Champion kit", "url": "https://claude.dev/champion-kit/", "kind": "docs", "note": "Anthropic's playbook for engineers growing adoption on their team, including a thirty-day plan."}
     ],
     "m16-4": [
       {"label": "Debug your configuration", "url": "https://code.claude.com/docs/en/debug-your-config", "kind": "docs", "note": "Why CLAUDE.md, settings, hooks, MCP servers or skills aren't taking effect, safe mode, and a common-causes table."},
       {"label": "Troubleshooting", "url": "https://code.claude.com/docs/en/troubleshooting", "kind": "docs", "note": "Performance, hangs, auto-compact thrashing and search problems, with a table pointing to the right page for other issues."},
       {"label": "Troubleshoot installation and login", "url": "https://code.claude.com/docs/en/troubleshoot-install", "kind": "docs", "note": "PATH, conflicting installs, update failures, OAuth and 403 errors."},
       {"label": "Claude Code changelog", "url": "https://code.claude.com/docs/en/changelog", "kind": "docs", "note": "Release notes by version. Read the Changed entries before upgrading anything your scripts depend on."},
-      {"label": "anthropics/claude-code", "url": "https://github.com/anthropics/claude-code", "kind": "repo", "note": "The public repository with CHANGELOG.md and the issue tracker for known problems."}
+      {"label": "anthropics/claude-code", "url": "https://github.com/anthropics/claude-code", "kind": "repo", "note": "The public repository with CHANGELOG.md and the issue tracker for known problems."},
+      {"label": "Error reference", "url": "https://code.claude.com/docs/en/errors", "kind": "docs", "note": "Look up an error message and its fix", "added": "2026-12"}
     ],
     "m16-5": [
       {"label": "Agent SDK overview", "url": "https://code.claude.com/docs/en/agent-sdk/overview", "kind": "docs", "note": "What the SDK is, how it compares to the CLI, the Client SDK and Managed Agents, and its capabilities."},
