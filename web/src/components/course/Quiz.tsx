@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "motion/react"
 import { CheckCircle2, XCircle, RotateCcw, Trophy, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -14,6 +14,15 @@ export function Quiz({ moduleId, quiz }: { moduleId: string; quiz: Extra["quiz"]
   const [picked, setPicked] = useState<number | null>(null)
   const [right, setRight] = useState(0)
   const [finished, setFinished] = useState(false)
+  const nextBtn = useRef<HTMLButtonElement>(null)
+  const moved = useRef(false)
+  // after an answer, move focus to "Next"; after "Next", to the new question once it has appeared
+  useEffect(() => {
+    if (picked !== null) nextBtn.current?.focus()
+  }, [picked])
+  const questionRef = useCallback((el: HTMLHeadingElement | null) => {
+    if (el && moved.current) el.focus({ preventScroll: true })
+  }, [])
   if (!quiz.length) return null
   const q = quiz[i]
   const best = scores[moduleId]
@@ -24,6 +33,7 @@ export function Quiz({ moduleId, quiz }: { moduleId: string; quiz: Extra["quiz"]
     if (k === q.answer) setRight((r) => r + 1)
   }
   const next = () => {
+    moved.current = true
     if (i + 1 < quiz.length) {
       setI(i + 1)
       setPicked(null)
@@ -42,7 +52,7 @@ export function Quiz({ moduleId, quiz }: { moduleId: string; quiz: Extra["quiz"]
   if (finished) {
     const great = right >= quiz.length - 1
     return (
-      <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl border bg-card p-8 text-center">
+      <motion.div role="status" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl border bg-card p-8 text-center">
         <div className={cn("mx-auto grid size-14 place-items-center rounded-2xl", great ? "bg-ok/15 text-ok" : "bg-brand-soft text-primary")}>
           <Trophy className="size-7" />
         </div>
@@ -65,8 +75,8 @@ export function Quiz({ moduleId, quiz }: { moduleId: string; quiz: Extra["quiz"]
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={i} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.2 }}>
-          <h3 className="text-lg font-semibold leading-snug text-balance">{q.q}</h3>
-          <div className="mt-4 grid gap-2" role="radiogroup" aria-label="Answers">
+          <h3 ref={questionRef} tabIndex={-1} className="text-lg font-semibold leading-snug text-balance outline-none">{q.q}</h3>
+          <div className="mt-4 grid gap-2" role="group" aria-label="Answers">
             {q.options.map((o, k) => {
               const isAns = k === q.answer
               const isPick = k === picked
@@ -74,9 +84,9 @@ export function Quiz({ moduleId, quiz }: { moduleId: string; quiz: Extra["quiz"]
               return (
                 <button
                   key={k}
-                  role="radio"
-                  aria-checked={isPick}
-                  disabled={show}
+                  type="button"
+                  aria-pressed={isPick}
+                  aria-disabled={show}
                   onClick={() => choose(k)}
                   className={cn(
                     "flex min-h-12 items-start gap-3 rounded-xl border px-4 py-3 text-left text-[15px] transition-all",
@@ -86,7 +96,7 @@ export function Quiz({ moduleId, quiz }: { moduleId: string; quiz: Extra["quiz"]
                     show && !isAns && !isPick && "opacity-60",
                   )}
                 >
-                  <span className={cn("mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border text-xs font-semibold", show && isAns && "border-ok bg-ok text-white", show && isPick && !isAns && "border-destructive bg-destructive text-white")}>
+                  <span className={cn("mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border text-xs font-semibold", show && isAns && "border-ok bg-ok text-background", show && isPick && !isAns && "border-destructive bg-destructive text-background")}>
                     {show && isAns ? <CheckCircle2 className="size-4" /> : show && isPick ? <XCircle className="size-4" /> : String.fromCharCode(65 + k)}
                   </span>
                   <span>{o}</span>
@@ -94,16 +104,18 @@ export function Quiz({ moduleId, quiz }: { moduleId: string; quiz: Extra["quiz"]
               )
             })}
           </div>
-          {picked !== null ? (
-            <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-xl bg-muted/60 p-4 text-[15px] leading-relaxed">
-              <p className={cn("mb-1 font-semibold", picked === q.answer ? "text-ok" : "text-destructive")}>{picked === q.answer ? "Correct" : "Not quite"}</p>
-              <p className="text-muted-foreground">{q.explain}</p>
-            </motion.div>
-          ) : null}
+          <div role="status">
+            {picked !== null ? (
+              <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-xl bg-muted/60 p-4 text-[15px] leading-relaxed">
+                <p className={cn("mb-1 font-semibold", picked === q.answer ? "text-ok" : "text-destructive")}>{picked === q.answer ? "Correct" : "Not quite"}</p>
+                <p className="text-muted-foreground">{q.explain}</p>
+              </motion.div>
+            ) : null}
+          </div>
         </motion.div>
       </AnimatePresence>
       <div className="mt-5 flex justify-end">
-        <Button className="h-10 px-4" disabled={picked === null} onClick={next}>
+        <Button ref={nextBtn} className="h-10 px-4" disabled={picked === null} onClick={next}>
           {i + 1 < quiz.length ? "Next question" : "See my score"} <ArrowRight />
         </Button>
       </div>

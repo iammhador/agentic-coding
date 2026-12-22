@@ -68,7 +68,7 @@
     --brand: oklch(0.52 0.22 264);
     --brand-soft: oklch(0.95 0.035 264);
     --warm: oklch(0.77 0.16 70);
-    --ok: oklch(0.6 0.15 155);
+    --ok: oklch(0.52 0.14 155);
     --secondary: oklch(0.968 0.006 264);
     --secondary-foreground: oklch(0.22 0.03 266);
     --muted: oklch(0.968 0.006 264);
@@ -136,7 +136,17 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
   body {
     @apply bg-background text-foreground;
     }
@@ -188,7 +198,8 @@
 .il-pulse{animation:il-pulse 2.4s ease-in-out infinite}
 @keyframes blink{50%{opacity:0}}
 .caret{animation:blink 1.1s steps(1) infinite}
-@media (prefers-reduced-motion:reduce){.il-float,.il-pulse,.caret{animation:none}}
+@media (prefers-reduced-motion:reduce){.il-float,.il-pulse,.caret{animation:none}
+  [data-slot=sheet-content],[data-slot=dialog-content],[data-slot=accordion-content],.animate-pulse,.animate-in{animation:none!important}}
 
 /* hero backdrop */
 .grid-bg{background-image:linear-gradient(to right,color-mix(in oklab,var(--foreground) 6%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in oklab,var(--foreground) 6%,transparent) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 30%,transparent 75%)}

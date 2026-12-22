@@ -82,12 +82,17 @@ export function useQuizScores() {
 /* theme: light unless the reader picked dark */
 const modeStore = createStore<"light" | "dark">(() => {
   try {
-    return localStorage.getItem(MODE) === "dark" ? "dark" : "light"
+    const saved = localStorage.getItem(MODE)
+    if (saved === "dark" || saved === "light") return saved
+    return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
   } catch {
     return "light"
   }
 })
-export const applyMode = (m: "light" | "dark") => document.documentElement.classList.toggle("dark", m === "dark")
+export const applyMode = (m: "light" | "dark") => {
+  document.documentElement.classList.toggle("dark", m === "dark")
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", m === "dark" ? "#101321" : "#2258e5")
+}
 applyMode(modeStore.get())
 export function useMode() {
   const mode = useSyncExternalStore(modeStore.subscribe, modeStore.get)
