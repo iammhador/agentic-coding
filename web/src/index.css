@@ -331,3 +331,13 @@ html{scroll-padding-top:80px}
   .lesson figure.fig .figscroll svg { width: 600px; max-width: none; }
   .lesson figure.fig .fighint { display: block; }
 }
+
+/* theme switch: the new theme grows from the toggle as a circle (see useMode) */
+.theme-vt::view-transition-old(root),
+.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.theme-vt::view-transition-old(root) { z-index: 1; }
+.theme-vt::view-transition-new(root) { z-index: 2; }
+/* fallback for browsers without View Transitions */
+.theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after {
+  transition: background-color .4s ease, color .4s ease, border-color .4s ease, fill .4s ease, stroke .4s ease, box-shadow .4s ease !important;
+}

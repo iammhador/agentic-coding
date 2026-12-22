@@ -100,7 +100,7 @@ export default function App() {
         <div className="min-h-screen bg-background">
           <TopBar withOutline={isReader || !!mod} wide={isReader} />
           <AnimatePresence mode="wait" initial={false}>
-            <motion.main key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+            <motion.main key={key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
               <Suspense fallback={<div className="min-h-[70vh]" />}>{page}</Suspense>
             </motion.main>
           </AnimatePresence>

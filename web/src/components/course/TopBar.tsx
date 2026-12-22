@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
 import { Search, Moon, Sun, Menu, PlayCircle, BookA, BarChart3, LayoutGrid, Link2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
@@ -66,8 +67,9 @@ export function TopBar({ withOutline, wide }: { withOutline?: boolean; wide?: bo
         <Logo />
         <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Main">
           {nav.map((n) => (
-            <a key={n.t} href={"#" + n.h} className={cn("rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground", active(n.h) && "bg-muted text-foreground")}>
-              {n.t}
+            <a key={n.t} href={"#" + n.h} aria-current={active(n.h) ? "page" : undefined} className={cn("relative rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground", active(n.h) && "text-foreground")}>
+              {active(n.h) ? <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-muted" transition={{ type: "spring", stiffness: 420, damping: 36 }} /> : null}
+              <span className="relative">{n.t}</span>
             </a>
           ))}
         </nav>
@@ -90,8 +92,28 @@ export function TopBar({ withOutline, wide }: { withOutline?: boolean; wide?: bo
           </TooltipTrigger>
           <TooltipContent>{done.size ? `${lessons.filter((l) => done.has(l.id)).length} of ${lessons.length} lessons complete` : "Mark lessons complete to track progress"}</TooltipContent>
         </Tooltip>
-        <Button variant="outline" size="icon" className="size-10 rounded-xl" onClick={toggle} aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
-          {mode === "dark" ? <Sun className="size-4.5" /> : <Moon className="size-4.5" />}
+        <Button
+          variant="outline"
+          size="icon"
+          className="size-10 overflow-hidden rounded-xl"
+          onClick={(e) => {
+            const b = e.currentTarget.getBoundingClientRect()
+            toggle({ x: b.left + b.width / 2, y: b.top + b.height / 2 })
+          }}
+          aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={mode}
+              initial={{ y: 18, rotate: -90, opacity: 0 }}
+              animate={{ y: 0, rotate: 0, opacity: 1 }}
+              exit={{ y: -18, rotate: 90, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="grid place-items-center"
+            >
+              {mode === "dark" ? <Sun className="size-4.5" /> : <Moon className="size-4.5" />}
+            </motion.span>
+          </AnimatePresence>
         </Button>
       </div>
       <CommandMenu open={open} onOpenChange={setOpen} />

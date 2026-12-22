@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom"
 import { useSyncExternalStore } from "react"
 
 /* Small localStorage-backed stores. Keys are kept from the first version so progress carries over. */
@@ -87,15 +88,42 @@ export function useMode() {
   const mode = useSyncExternalStore(modeStore.subscribe, modeStore.get)
   return {
     mode,
-    toggle() {
+    /** Switch theme. With a pointer position, the new theme grows as a circle from that point. */
+    toggle(from?: { x: number; y: number }) {
       const next = mode === "dark" ? "light" : "dark"
-      try {
-        localStorage.setItem(MODE, next)
-      } catch {
-        /* ignore */
+      const commit = () => {
+        try {
+          localStorage.setItem(MODE, next)
+        } catch {
+          /* ignore */
+        }
+        applyMode(next)
+        flushSync(() => modeStore.set(next))
       }
-      applyMode(next)
-      modeStore.set(next)
+      const root = document.documentElement
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return commit()
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } }
+      if (!doc.startViewTransition) {
+        // no View Transitions: cross-fade the colours instead
+        root.classList.add("theme-fade")
+        commit()
+        setTimeout(() => root.classList.remove("theme-fade"), 450)
+        return
+      }
+      const x = from?.x ?? innerWidth - 40
+      const y = from?.y ?? 28
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+      root.classList.add("theme-vt")
+      const t = doc.startViewTransition(commit)
+      t.ready
+        .then(() =>
+          root.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+            { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
+          ).finished,
+        )
+        .catch(() => {})
+        .finally(() => root.classList.remove("theme-vt"))
     },
   }
 }
