@@ -108,7 +108,7 @@ export function LessonPage({ lesson }: { lesson: Lesson | { id: "cheatsheet"; ti
             )}
           </nav>
           </div>
-          <motion.h1 key={lesson.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3 text-3xl font-semibold tracking-tight text-balance md:text-[2.6rem] md:leading-[1.1]">
+          <motion.h1 key={lesson.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3 text-[2.15rem] leading-[1.06] font-bold text-balance md:text-[2.9rem] md:leading-[1.04]">
             {lesson.title}
           </motion.h1>
           <div className="mt-4 mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">

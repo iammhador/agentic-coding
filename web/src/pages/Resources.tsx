@@ -61,7 +61,7 @@ export function ResourcesPage() {
       <div className="mx-auto grid max-w-[1240px] gap-10 px-4 py-10 md:px-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav className="hidden lg:block" aria-label="Categories">
           <div className="sticky top-32 space-y-1">
-            <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Categories</p>
+            <p className="mb-2 px-2.5 text-sm font-semibold">Categories</p>
             {cats.map((c) => (
               <a key={c.category} href={"#resources"} onClick={(e) => { e.preventDefault(); document.getElementById("cat-" + slug(c.category))?.scrollIntoView({ behavior: "smooth", block: "start" }) }} className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
                 {c.category} <span className="text-xs tabular-nums">{c.items.length}</span>
@@ -77,7 +77,7 @@ export function ResourcesPage() {
           {!shown ? <p className="py-10 text-center text-muted-foreground">Nothing matches “{q}”.</p> : null}
           {cats.map((c) => (
             <section key={c.category} id={"cat-" + slug(c.category)} className="scroll-mt-32">
-              <h2 className="mb-4 text-xl font-semibold">{c.category}</h2>
+              <h2 className="mb-4 text-[1.35rem] font-bold">{c.category}</h2>
               <div className="columns-1 gap-3 md:columns-2">
                 {c.items.map((i, k) => (
                   <motion.div
@@ -105,7 +105,7 @@ export function ResourcesPage() {
 
           {byLesson.length && kind === "all" && !query ? (
             <section id="by-lesson" className="scroll-mt-32">
-              <h2 className="mb-1 text-xl font-semibold">By lesson</h2>
+              <h2 className="mb-1 text-[1.35rem] font-bold">By lesson</h2>
               <p className="mb-4 text-sm text-muted-foreground">The same links, listed under the lesson that uses them.</p>
               <div className="divide-y rounded-2xl border bg-card">
                 {byLesson.map(({ l, links }) => (

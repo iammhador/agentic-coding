@@ -72,8 +72,8 @@ export function ResourcesHeadPanel() {
   return (
     <div className="space-y-3">
       {install ? (
-        <div className="rounded-2xl border bg-card p-5 shadow-[0_24px_50px_-30px_var(--brand)]">
-          <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-primary uppercase"><Terminal className="size-3.5" /> Start here</p>
+        <div className="rounded-2xl border bg-card p-5 shadow-lift">
+          <p className="flex items-center gap-2 text-sm font-semibold text-primary"><Terminal className="size-4" /> Start here</p>
           <p className="mt-2 font-semibold">{install.name}</p>
           <p className="mt-1 text-sm text-muted-foreground">{install.desc}</p>
           <CopyCmd cmd={install.cmd!} className="mt-3 bg-background" />
@@ -98,9 +98,9 @@ export function GlossaryHeadPanel() {
   const g = glossary[i]
   const m = moduleById[g.moduleId]
   return (
-    <div className="rounded-2xl border bg-card p-6 shadow-[0_24px_50px_-30px_var(--brand)]">
+    <div className="rounded-2xl border bg-card p-6 shadow-lift">
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-primary uppercase"><BookOpen className="size-3.5" /> Term spotlight</p>
+        <p className="flex items-center gap-2 text-sm font-semibold text-primary"><BookOpen className="size-4" /> Term spotlight</p>
         <Button variant="outline" size="sm" className="rounded-lg" onClick={() => setI((x) => (x + 1 + Math.floor(Math.random() * (glossary.length - 1))) % glossary.length)}>
           <Shuffle /> Another
         </Button>
@@ -123,7 +123,7 @@ export function ProgressHeadPanel() {
   const d = lessons.filter((l) => done.has(l.id)).length
   const next = lessons.find((l) => !done.has(l.id))
   return (
-    <div className="flex flex-wrap items-center gap-6 rounded-2xl border bg-card p-6 shadow-[0_24px_50px_-30px_var(--brand)]">
+    <div className="flex flex-wrap items-center gap-6 rounded-2xl border bg-card p-6 shadow-lift">
       <Ring value={d / lessons.length} size={116} stroke={10} />
       <div className="min-w-0 flex-1">
         <p className="text-3xl font-semibold tabular-nums">{d}<span className="text-lg text-muted-foreground">/{lessons.length}</span></p>

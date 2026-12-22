@@ -38,18 +38,31 @@ const cheat = { id: "cheatsheet" as const, title: "Cheat sheet", minutes: 5, mod
 
 function Footer() {
   return (
-    <footer className="border-t">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground md:px-6">
-        <Logo />
-        <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
-          <a href="#syllabus" className="hover:text-foreground">Syllabus</a>
-          <a href="#videos" className="hover:text-foreground">Videos</a>
-          <a href="#resources" className="hover:text-foreground">Tools and links</a>
-          <a href="#glossary" className="hover:text-foreground">Glossary</a>
-          <a href="#cheatsheet" className="hover:text-foreground">Cheat sheet</a>
-          <a href="#progress" className="hover:text-foreground">Progress</a>
+    <footer className="border-t bg-muted/40">
+      <div className="mx-auto grid max-w-[1240px] gap-10 px-4 pt-12 pb-8 md:grid-cols-[1.4fr_1fr_1fr] md:px-6">
+        <div className="max-w-sm">
+          <Logo />
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">A free, self-paced course on building real software with an AI coding agent. No account, no tracking: your progress and notes stay in this browser.</p>
+        </div>
+        <nav aria-label="Course" className="text-sm">
+          <p className="font-semibold">Course</p>
+          <ul className="mt-3 space-y-2 text-muted-foreground">
+            <li><a href="#syllabus" className="hover:text-foreground">Syllabus</a></li>
+            <li><a href="#paths" className="hover:text-foreground">Learning paths</a></li>
+            <li><a href="#cheatsheet" className="hover:text-foreground">Cheat sheet</a></li>
+            <li><a href="#progress" className="hover:text-foreground">My progress</a></li>
+          </ul>
         </nav>
-        <p className="w-full text-xs">An independent study course, not affiliated with or endorsed by Anthropic. Claude and Claude Code are Anthropic's trademarks. Facts checked against the official docs in {CHECKED}.</p>
+        <nav aria-label="Library" className="text-sm">
+          <p className="font-semibold">Library</p>
+          <ul className="mt-3 space-y-2 text-muted-foreground">
+            <li><a href="#videos" className="hover:text-foreground">Video library</a></li>
+            <li><a href="#resources" className="hover:text-foreground">Tools and links</a></li>
+            <li><a href="#glossary" className="hover:text-foreground">Glossary</a></li>
+            <li><a href="https://github.com/iammhador/agentic-coding" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">Source and issues on GitHub</a></li>
+          </ul>
+        </nav>
+        <p className="border-t pt-6 text-xs leading-relaxed text-muted-foreground md:col-span-3">An independent study course, not affiliated with or endorsed by Anthropic. Claude and Claude Code are Anthropic's trademarks. Facts checked against the official docs in {CHECKED}.</p>
       </div>
     </footer>
   )

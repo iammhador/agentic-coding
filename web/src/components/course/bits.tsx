@@ -94,7 +94,7 @@ export function VideoCard({ v, compact, stacked }: { v: Video; compact?: boolean
   return (
     <a
       href={href} target="_blank" rel="noopener noreferrer"
-      className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_12px_30px_-18px_var(--brand)]"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-lift"
     >
       <Thumb v={v} />
       <span className="flex flex-1 flex-col p-4">
@@ -109,13 +109,32 @@ export function VideoCard({ v, compact, stacked }: { v: Video; compact?: boolean
   )
 }
 
-export function SectionHead({ eyebrow, title, desc, className, children }: { eyebrow?: string; title: string; desc?: string; className?: string; children?: React.ReactNode }) {
+/** A free course as a quiet list row: who made it, what it is, how long. */
+export function CourseRow({ v }: { v: Video }) {
+  const href = /^https:\/\//.test(v.url) ? v.url : "#"
+  const initials = v.by.split(/[\s.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase()
   return (
-    <div className={cn("flex flex-wrap items-end justify-between gap-4", className)}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className="group flex gap-4 rounded-xl p-3 -mx-3 transition-colors hover:bg-card hover:shadow-lift">
+      <span className="grid size-12 shrink-0 place-items-center rounded-xl border bg-brand-soft font-display text-[15px] font-bold tracking-tight text-primary">{initials}</span>
+      <span className="min-w-0 flex-1">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-semibold leading-snug group-hover:text-primary">{v.title}</span>
+          {isNew(v) ? <NewBadge /> : null}
+        </span>
+        <span className="mt-0.5 block text-sm text-muted-foreground">{[v.by, v.length].filter(Boolean).join(", ")}</span>
+        {v.why ? <span className="mt-1.5 line-clamp-2 block text-[14px] leading-relaxed text-muted-foreground">{v.why}</span> : null}
+      </span>
+      <ExternalLink className="mt-1 size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+    </a>
+  )
+}
+
+export function SectionHead({ title, desc, className, children }: { title: string; desc?: string; className?: string; children?: React.ReactNode }) {
+  return (
+    <div className={cn("flex flex-wrap items-end justify-between gap-x-10 gap-y-5", className)}>
       <div className="max-w-2xl">
-        {eyebrow ? <p className="mb-2 text-sm font-medium text-primary">{eyebrow}</p> : null}
-        <h2 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl">{title}</h2>
-        {desc ? <p className="mt-3 text-base text-muted-foreground md:text-lg">{desc}</p> : null}
+        <h2 className="text-[2rem] leading-[1.08] font-bold text-balance md:text-[2.75rem]">{title}</h2>
+        {desc ? <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">{desc}</p> : null}
       </div>
       {children}
     </div>

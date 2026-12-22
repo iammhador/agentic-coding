@@ -3,11 +3,13 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/schibsted-grotesk";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
+    --font-heading: 'Schibsted Grotesk Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Schibsted Grotesk Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
     --color-brand: var(--brand);
@@ -56,26 +58,26 @@
 
 :root {
     --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --foreground: oklch(0.19 0.03 266);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
+    --card-foreground: oklch(0.19 0.03 266);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
+    --popover-foreground: oklch(0.19 0.03 266);
     --primary: oklch(0.52 0.22 264);
     --primary-foreground: oklch(0.985 0 0);
     --brand: oklch(0.52 0.22 264);
     --brand-soft: oklch(0.95 0.035 264);
     --warm: oklch(0.77 0.16 70);
     --ok: oklch(0.6 0.15 155);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.968 0.006 264);
+    --secondary-foreground: oklch(0.22 0.03 266);
+    --muted: oklch(0.968 0.006 264);
+    --muted-foreground: oklch(0.5 0.025 266);
+    --accent: oklch(0.962 0.01 264);
+    --accent-foreground: oklch(0.22 0.03 266);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
+    --border: oklch(0.915 0.01 264);
+    --input: oklch(0.9 0.012 264);
     --ring: oklch(0.62 0.18 264);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
@@ -83,8 +85,8 @@
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar: oklch(0.985 0.003 264);
+    --sidebar-foreground: oklch(0.19 0.03 266);
     --sidebar-primary: oklch(0.205 0 0);
     --sidebar-primary-foreground: oklch(0.985 0 0);
     --sidebar-accent: oklch(0.97 0 0);
@@ -95,7 +97,7 @@
 
 .dark {
     --background: oklch(0.16 0.012 265);
-    --foreground: oklch(0.985 0 0);
+    --foreground: oklch(0.97 0.004 265);
     --card: oklch(0.2 0.014 265);
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.2 0.014 265);
@@ -106,11 +108,11 @@
     --brand-soft: oklch(0.27 0.06 264);
     --warm: oklch(0.82 0.15 75);
     --ok: oklch(0.72 0.15 155);
-    --secondary: oklch(0.269 0 0);
+    --secondary: oklch(0.255 0.016 265);
     --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
+    --muted: oklch(0.245 0.016 265);
+    --muted-foreground: oklch(0.73 0.018 265);
+    --accent: oklch(0.26 0.02 265);
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
@@ -143,7 +145,18 @@
     }
   html {
     @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     }
+  /* headings: the display face, set tight */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.022em;
+    }
+  h1 { letter-spacing: -0.035em; }
+  ::selection { background: color-mix(in oklab, var(--brand) 22%, transparent); }
   /* slim, theme-coloured scrollbars everywhere */
   * {
     scrollbar-width: thin;
@@ -151,6 +164,10 @@
     }
 }
 
+/* the one elevation style for raised surfaces (cards that float, popovers, the hero window) */
+@utility shadow-lift {
+  box-shadow: 0 1px 0 color-mix(in oklab, var(--foreground) 4%, transparent), 0 1px 2px color-mix(in oklab, var(--foreground) 5%, transparent), 0 18px 40px -22px color-mix(in oklab, oklch(0.35 0.12 264) 35%, transparent);
+}
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
@@ -180,8 +197,8 @@
 /* ---------- lesson prose ---------- */
 .lesson{font-size:16.5px;line-height:1.72;color:var(--foreground)}
 .lesson>*+*{margin-top:1.05em}
-.lesson h2{font-size:1.5rem;line-height:1.25;font-weight:650;letter-spacing:-.015em;margin-top:2.4em;scroll-margin-top:84px}
-.lesson h3{font-size:1.15rem;font-weight:620;margin-top:1.8em;letter-spacing:-.01em}
+.lesson h2{font-size:1.6rem;line-height:1.2;font-weight:700;letter-spacing:-.025em;margin-top:2.4em;scroll-margin-top:84px}
+.lesson h3{font-size:1.2rem;font-weight:680;margin-top:1.8em;letter-spacing:-.015em}
 .lesson p.lead{font-size:1.18rem;line-height:1.6;color:var(--muted-foreground);margin-top:0}
 .lesson a{color:var(--brand);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .lesson strong,.lesson b{font-weight:620}

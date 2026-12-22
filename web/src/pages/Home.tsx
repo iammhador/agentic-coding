@@ -1,13 +1,12 @@
 import { motion } from "motion/react"
 import {
-  ArrowRight, BookOpen, Clock, PlayCircle, Search, Sparkles, Target, Terminal, Trophy, ListChecks, Layers3, BrainCircuit,
+  ArrowRight, BookOpen, Clock, PlayCircle, Search, Sparkles, Target, Terminal, Trophy, Layers3, BrainCircuit,
   CheckCircle2, Route, Link2, ImageIcon, NotebookPen, GraduationCap,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { AgentLoop } from "@/components/course/AgentLoop"
-import { Illustration, SectionHead, VideoCard, fade } from "@/components/course/bits"
+import { Illustration, SectionHead, VideoCard, CourseRow, fade } from "@/components/course/bits"
 import { modules, lessons, totalMinutes, videoCount, courses, paths, pathMinutes, fmtHours, moduleById, glossary, resourceCount, CHECKED, CC_VERSION, allVideos, isNew } from "@/data"
 import { useDone } from "@/lib/store"
 import { ScrollRow } from "@/components/course/ScrollRow"
@@ -47,45 +46,35 @@ export function Home() {
     <div>
       {/* hero */}
       <section className="relative overflow-hidden border-b">
-        <div className="glow pointer-events-none absolute inset-0" />
+        <div className="glow pointer-events-none absolute inset-0 opacity-80" />
         <div className="grid-bg pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto grid max-w-[1240px] items-center gap-8 px-4 pt-10 pb-12 md:gap-12 md:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr]">
+        <div className="relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 pt-12 pb-14 md:gap-12 md:px-6 md:pt-20 md:pb-24 lg:grid-cols-[1.12fr_1fr]">
           <motion.div {...fade}>
-            <Badge variant="outline" className="h-7 gap-1.5 rounded-full bg-background/70 px-3 text-[13px] backdrop-blur">
-              <Sparkles className="size-3.5 text-primary" /> Updated for Claude Code {CC_VERSION.split(".").slice(0, 2).join(".")}, {CHECKED}
-            </Badge>
-            <h1 className="mt-5 text-[2.35rem] leading-[1.08] font-semibold tracking-tight text-balance md:text-6xl md:leading-[1.04]">
-              Learn to build real software with <span className="bg-gradient-to-r from-primary to-[color-mix(in_oklab,var(--brand)_55%,#7c3aed)] bg-clip-text text-transparent">Claude Code</span>
+            <a href="#m16" className="inline-flex items-center gap-2 rounded-full border bg-background/80 py-1 pr-3 pl-2 text-[13px] font-medium text-muted-foreground backdrop-blur transition-colors hover:text-foreground">
+              <span className="relative grid size-2 place-items-center"><span className="absolute size-2 animate-ping rounded-full bg-ok/60 motion-reduce:hidden" /><span className="size-2 rounded-full bg-ok" /></span>
+              Updated for Claude Code {CC_VERSION.split(".").slice(0, 2).join(".")} in {CHECKED}
+            </a>
+            <h1 className="mt-6 text-[2.75rem] leading-[1] font-bold text-balance sm:text-6xl md:text-[4.6rem] md:leading-[0.98]">
+              Learn to build real software with Claude Code<span aria-hidden="true" className="caret ml-[0.12em] inline-block h-[0.78em] w-[0.36em] translate-y-[0.06em] rounded-[0.08em] bg-warm" />
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted-foreground md:text-xl">
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
               A free, self-paced course for developers. Go from your first session to running several agents in parallel, with a hands-on exercise in every lesson.
             </p>
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+            <div className="mt-9 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
               <Button asChild className="h-12 rounded-xl px-6 text-[15px] shadow-[0_14px_30px_-14px_var(--brand)]">
                 <a href={"#" + (next?.id ?? "m1-1")}>
                   {started && next ? <>Continue: lesson {next.n}</> : started ? "Review the course" : "Start learning"} <ArrowRight />
                 </a>
               </Button>
-              <Button asChild variant="outline" className="h-12 rounded-xl px-6 text-[15px]">
+              <Button asChild variant="outline" className="h-12 rounded-xl bg-background/70 px-6 text-[15px] backdrop-blur">
                 <a href="#paths"><Route /> Choose a path</a>
               </Button>
             </div>
-            <dl className="mt-8 grid max-w-lg grid-cols-4 gap-3 md:mt-10 md:gap-4">
-              {[
-                [modules.length, "modules"],
-                [lessons.length, "lessons"],
-                [fmtHours(totalMinutes), "of study"],
-                [videoCount, "videos"],
-              ].map(([v, l]) => (
-                <div key={String(l)}>
-                  <dt className="sr-only">{l}</dt>
-                  <dd className="text-2xl font-semibold tabular-nums md:text-3xl">{v}</dd>
-                  <dd className="text-sm text-muted-foreground">{l}</dd>
-                </div>
-              ))}
-            </dl>
+            <p className="mt-7 text-sm text-muted-foreground">
+              <span className="font-medium text-foreground tabular-nums">{modules.length}</span> modules, <span className="font-medium text-foreground tabular-nums">{lessons.length}</span> lessons, about <span className="font-medium text-foreground">{fmtHours(totalMinutes)}</span> of study. Free, no account needed.
+            </p>
           </motion.div>
-          <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} className="mx-auto w-full max-w-[340px] px-2 sm:max-w-none sm:px-10 sm:py-6">
+          <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }} className="mx-auto w-full max-w-[360px] px-2 sm:max-w-none sm:px-10 sm:py-6">
             <AgentLoop />
           </motion.div>
         </div>
@@ -94,7 +83,7 @@ export function Home() {
       {/* continue card */}
       {started ? (
         <section className="mx-auto max-w-[1240px] px-4 pt-10 md:px-6">
-          <div className="flex flex-wrap items-center gap-5 rounded-2xl border bg-card p-5 shadow-sm">
+          <div className="flex flex-wrap items-center gap-5 rounded-2xl border bg-card p-5 shadow-lift">
             <div className="grid size-12 place-items-center rounded-xl bg-brand-soft text-primary"><Trophy className="size-6" /></div>
             <div className="min-w-0 flex-1">
               <p className="font-semibold">You've completed {doneCount} of {lessons.length} lessons</p>
@@ -113,7 +102,7 @@ export function Home() {
 
       {/* paths */}
       <section id="paths" className="mx-auto max-w-[1240px] scroll-mt-20 px-4 py-16 md:px-6 md:py-20">
-        <SectionHead eyebrow="Learning paths" title="Start where you are" desc="New to Claude Code? Take the paths in order. Already using it daily? Jump straight to the path you need." />
+        <SectionHead title="Start where you are" desc="New to Claude Code? Take the paths in order. Already using it daily? Jump straight to the path you need." />
         <div className={cn("mt-10 grid gap-5 md:grid-cols-2", paths.length > 3 ? "xl:grid-cols-4" : "lg:grid-cols-3")}>
           {paths.map((p, k) => {
             const ls = p.modules.flatMap((id) => moduleById[id].lessons)
@@ -126,19 +115,24 @@ export function Home() {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.05 * k, duration: 0.4 }}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_24px_50px_-28px_var(--brand)]"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card p-6 transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-lift"
               >
                 <div className="flex items-center justify-between">
-                  <Badge className={cn("rounded-full", k === 0 ? "bg-ok/15 text-ok" : k === 1 ? "bg-brand-soft text-primary" : k === 2 ? "bg-warm/20 text-[color-mix(in_oklab,var(--warm)_60%,var(--foreground))]" : "bg-foreground text-background")}>{p.level}</Badge>
+                  <span className="flex items-center gap-2 text-sm font-medium" title={`Level ${k + 1} of ${paths.length}`}>
+                    <span className="flex items-end gap-[3px]" aria-hidden="true">
+                      {paths.map((_, b) => <i key={b} className={cn("w-[5px] rounded-[2px]", b <= k ? "bg-primary" : "bg-border")} style={{ height: 6 + b * 3 }} />)}
+                    </span>
+                    {p.level}
+                  </span>
                   <span className="flex items-center gap-1 text-sm text-muted-foreground"><Clock className="size-3.5" /> {fmtHours(pathMinutes(p.modules))}</span>
                 </div>
-                <h3 className="mt-4 text-xl font-semibold">{p.title}</h3>
+                <h3 className="mt-5 text-[1.4rem] leading-tight font-bold">{p.title}</h3>
                 <p className="mt-2 text-[15px] text-muted-foreground">{p.desc}</p>
                 <div className="mt-5 flex flex-wrap gap-2">
                   {p.modules.map((id) => {
                     const m = moduleById[id]
                     return (
-                      <span key={id} className="inline-flex items-center gap-1.5 rounded-lg border bg-background px-2 py-1 text-xs font-medium">
+                      <span key={id} className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs font-medium text-foreground/80">
                         <m.icon className="size-3.5 text-primary" /> {m.title}
                       </span>
                     )
@@ -157,7 +151,7 @@ export function Home() {
       {/* modules */}
       <section id="syllabus" className="scroll-mt-20 border-y bg-muted/30">
         <div className="mx-auto max-w-[1240px] px-4 py-16 md:px-6 md:py-20">
-          <SectionHead eyebrow="Syllabus" title={`${modules.length} modules, from first prompt to production work`} desc="Each module has short lessons, an overview page with key terms and common mistakes, a quiz, and videos to go deeper." />
+          <SectionHead title={`${modules.length} modules, from first prompt to production work`} desc="Each module has short lessons, an overview page with key terms and common mistakes, a quiz, and videos to go deeper." />
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {modules.map((m, k) => {
               const d = m.lessons.filter((l) => done.has(l.id)).length
@@ -169,15 +163,14 @@ export function Home() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(k * 0.03, 0.3), duration: 0.4 }}
-                  className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_24px_50px_-28px_var(--brand)]"
+                  className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-[border-color,box-shadow] hover:border-primary/35 hover:shadow-lift"
                 >
-                  <div className="relative border-b bg-gradient-to-br from-brand-soft/60 to-transparent">
-                    <Illustration id={m.id} className="mx-auto h-40 w-full max-w-[300px] transition-transform duration-500 group-hover:scale-[1.04]" />
-                    <span className="absolute top-3 left-3 rounded-lg border bg-background/80 px-2 py-0.5 text-xs font-semibold tabular-nums backdrop-blur">Module {m.n}</span>
+                  <div className="relative border-b bg-[radial-gradient(120%_90%_at_50%_100%,var(--brand-soft),transparent_70%)]">
+                    <Illustration id={m.id} className="mx-auto h-40 w-full max-w-[300px] transition-transform duration-500 group-hover:scale-[1.03]" />
                     {pct === 1 ? <CheckCircle2 className="absolute top-3 right-3 size-5 text-ok" /> : null}
                   </div>
                   <div className="flex flex-1 flex-col p-5">
-                    <h3 className="flex items-center gap-2 text-lg font-semibold"><m.icon className="size-4.5 text-primary" /> {m.title}</h3>
+                    <h3 className="flex items-baseline gap-2.5 text-[1.2rem] leading-snug font-bold"><span className="text-muted-foreground/60 tabular-nums">{m.n}</span>{m.title}</h3>
                     <p className="mt-2 text-[14.5px] text-muted-foreground">{m.blurb}</p>
                     <div className="mt-auto pt-5">
                       <div className="flex items-center justify-between text-xs text-muted-foreground">
@@ -187,7 +180,7 @@ export function Home() {
                         </span>
                         <span className="tabular-nums">{d}/{m.lessons.length}</span>
                       </div>
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: pct * 100 + "%" }} /></div>
+                      <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: pct * 100 + "%" }} /></div>
                     </div>
                   </div>
                 </motion.a>
@@ -198,45 +191,40 @@ export function Home() {
       </section>
 
       {/* features */}
-      <section className="mx-auto max-w-[1240px] px-4 py-16 md:px-6 md:py-20">
-        <SectionHead eyebrow="How it works" title="Built for learning by doing" />
-        <div className="mt-10 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f) => (
-            <div key={f.t} className="flex gap-4">
-              <div className="grid size-11 shrink-0 place-items-center rounded-xl border bg-card text-primary shadow-sm"><f.icon className="size-5" /></div>
-              <div>
-                <h3 className="font-semibold">{f.t}</h3>
-                <p className="mt-1 text-[15px] text-muted-foreground">{f.d}</p>
+      <section className="mx-auto max-w-[1240px] px-4 py-16 md:px-6 md:py-24">
+        <SectionHead title="Built for learning by doing" desc="Every lesson follows the same rhythm, so you always know what comes next." />
+        <ol className="relative mt-12 grid gap-8 md:grid-cols-4 md:gap-6">
+          <span aria-hidden="true" className="absolute top-5 right-[12%] left-[12%] hidden h-px bg-[linear-gradient(to_right,var(--border)_60%,transparent_0)] bg-[length:8px_1px] md:block" />
+          {[
+            ["Read the lesson", "Short and practical, with real prompts and code you can copy."],
+            ["Do the exercise", "Run it on your own repo or the practice branch, in 5 to 15 minutes."],
+            ["Mark it complete", "Your progress and the next lesson are remembered in this browser."],
+            ["Take the quiz", "Five judgment questions at the end of each module, with explanations."],
+          ].map(([t, d], k) => (
+            <li key={t} className="relative flex gap-4 md:block md:text-center">
+              <span className={cn("relative z-10 grid size-10 shrink-0 place-items-center rounded-full border font-display text-[15px] font-bold tabular-nums md:mx-auto", k === 0 ? "border-primary bg-primary text-primary-foreground" : "bg-background")}>{k + 1}</span>
+              <div className="md:mt-4">
+                <p className="font-display text-lg font-bold">{t}</p>
+                <p className="mt-1 text-[15px] text-muted-foreground md:mx-auto md:max-w-[15rem]">{d}</p>
               </div>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-16 grid gap-x-12 gap-y-9 border-t pt-12 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((f) => (
+            <div key={f.t}>
+              <h3 className="flex items-center gap-2.5 text-[1.05rem] font-bold"><f.icon className="size-[18px] text-primary" /> {f.t}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{f.d}</p>
             </div>
           ))}
         </div>
-        <ol className="mt-14 grid gap-4 rounded-2xl border bg-card p-6 md:grid-cols-4">
-          {[
-            [BookOpen, "Read the lesson", "Short, practical, with real prompts and code."],
-            [Terminal, "Do the exercise", "Run it on your own repo or the practice branch."],
-            [ListChecks, "Mark it complete", "Your progress and next lesson are remembered."],
-            [Target, "Take the quiz", "Check your judgment at the end of each module."],
-          ].map(([Icon, t, d], k) => {
-            const I = Icon as typeof BookOpen
-            return (
-              <li key={String(t)} className="flex gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{k + 1}</span>
-                <div>
-                  <p className="flex items-center gap-1.5 font-medium"><I className="size-4 text-primary" /> {String(t)}</p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">{String(d)}</p>
-                </div>
-              </li>
-            )
-          })}
-        </ol>
       </section>
 
       {/* free courses */}
       {courses.length ? (
         <section className="border-y bg-muted/30">
           <div className="mx-auto max-w-[1240px] px-4 py-16 md:px-6">
-            <SectionHead eyebrow="Watch alongside" title="Fresh talks and free courses" desc={`${videoCount} hand-picked videos matched to the modules, refreshed in ${CHECKED}. Start with the newest, or take a free full course.`}>
+            <SectionHead title="Fresh talks and free courses" desc={`${videoCount} hand-picked videos matched to the modules, refreshed in ${CHECKED}. Start with the newest, or take a free full course.`}>
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" className="h-11 rounded-xl px-5"><a href="#videos"><PlayCircle /> Open the video library</a></Button>
                 {resourceCount ? <Button asChild variant="outline" className="h-11 rounded-xl px-5"><a href="#resources"><Link2 /> Tools and links ({resourceCount})</a></Button> : null}
@@ -244,15 +232,15 @@ export function Home() {
             </SectionHead>
             {fresh.length ? (
               <>
-                <h3 className="mt-10 mb-4 flex items-center gap-2 font-semibold"><Sparkles className="size-4.5 text-primary" /> Recently added</h3>
+                <h3 className="mt-12 mb-4 flex items-center gap-2 text-lg font-bold"><Sparkles className="size-5 text-primary" /> Recently added</h3>
                 <ScrollRow label="Recently added videos" innerClassName="gap-4 pb-1">
                   {fresh.map((v) => <div key={v.url} className="w-[78vw] max-w-[290px] shrink-0 sm:w-[290px]"><VideoCard v={v} /></div>)}
                 </ScrollRow>
               </>
             ) : null}
-            <h3 className="mt-10 mb-4 flex items-center gap-2 font-semibold"><GraduationCap className="size-4.5 text-primary" /> Free full courses</h3>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {courses.slice(0, 6).map((v) => <VideoCard key={v.url} v={v} />)}
+            <h3 className="mt-12 mb-3 flex items-center gap-2 text-lg font-bold"><GraduationCap className="size-5 text-primary" /> Free full courses</h3>
+            <div className="grid gap-x-10 gap-y-2 md:grid-cols-2">
+              {courses.slice(0, 6).map((v) => <CourseRow key={v.url} v={v} />)}
             </div>
           </div>
         </section>
@@ -261,10 +249,10 @@ export function Home() {
       {/* faq */}
       <section className="mx-auto grid max-w-[1240px] gap-10 px-4 py-16 md:px-6 md:py-20 lg:grid-cols-[1fr_1.4fr]">
         <div>
-          <SectionHead eyebrow="FAQ" title="Questions, answered" desc={`Can't find something? Search the course with Ctrl K, or browse the glossary of ${glossary.length} key terms.`} />
+          <SectionHead title="Questions, answered" desc={`Can't find something? Search the course with Ctrl K, or browse the glossary of ${glossary.length} key terms.`} />
           <Button asChild variant="outline" className="mt-6 h-11 rounded-xl px-5"><a href="#glossary">Open the glossary</a></Button>
         </div>
-        <Accordion type="single" collapsible className="rounded-2xl border bg-card px-5">
+        <Accordion type="single" collapsible className="rounded-2xl border bg-card px-6 shadow-lift">
           {faqs.map((f) => (
             <AccordionItem key={f.q} value={f.q}>
               <AccordionTrigger className="py-4 text-[15.5px]">{f.q}</AccordionTrigger>

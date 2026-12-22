@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Illustration, VideoCard, fade } from "@/components/course/bits"
+import { Illustration, VideoCard, CourseRow, fade } from "@/components/course/bits"
 import { modules, courses, videosFor, videoCount, glossary, moduleById, lessons, lessonById, extraFor, totalMinutes, fmtHours, CHECKED, isNew } from "@/data"
 import { useDone, useQuizScores, useBookmarks, useNotes } from "@/lib/store"
 import { ScrollRow } from "@/components/course/ScrollRow"
@@ -21,7 +21,7 @@ export function PageHead({ icon: Icon, title, desc, children, aside, asideOnMobi
       <div className={cn("relative mx-auto grid max-w-[1240px] items-center gap-10 px-4 py-10 md:px-6 md:py-14", aside && "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14")}>
         <motion.div {...fade} className="min-w-0">
           <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_var(--brand)]"><Icon className="size-5" /></span>
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">{title}</h1>
+          <h1 className="mt-5 text-[2.6rem] leading-[1.02] font-bold text-balance md:text-[3.6rem]">{title}</h1>
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{desc}</p>
           {children}
         </motion.div>
@@ -73,21 +73,21 @@ export function VideosPage() {
         {!shown ? <p className="py-10 text-center text-muted-foreground">No videos match “{q}”.</p> : null}
         {fresh.length ? (
           <section>
-            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold"><Sparkles className="size-5 text-primary" /> Recently added</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-[1.35rem] font-bold"><Sparkles className="size-5 text-primary" /> Recently added</h2>
             <ScrollRow label="Recently added videos" innerClassName="gap-4 pb-1">{fresh.map((v) => <div key={"new-" + v.url} className="w-[78vw] max-w-[300px] shrink-0 sm:w-[300px]"><VideoCard v={v} /></div>)}</ScrollRow>
           </section>
         ) : null}
         {(mod === "all" || mod === "courses") && cs.length ? (
           <section>
-            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold"><GraduationCap className="size-5 text-primary" /> Free full courses</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{cs.map((v) => <VideoCard key={v.url} v={v} />)}</div>
+            <h2 className="mb-4 flex items-center gap-2 text-[1.35rem] font-bold"><GraduationCap className="size-5 text-primary" /> Free full courses</h2>
+            <div className="grid gap-x-10 gap-y-2 md:grid-cols-2">{cs.map((v) => <CourseRow key={v.url} v={v} />)}</div>
           </section>
         ) : null}
         {mod !== "courses" &&
           groups.map(({ m, vids }) => (
             <section key={m.id}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="flex items-center gap-2 text-xl font-semibold"><m.icon className="size-5 text-primary" /> Module {m.n}: {m.title} <span className="text-sm font-normal text-muted-foreground tabular-nums">{vids.length}</span></h2>
+                <h2 className="flex items-center gap-2 text-[1.35rem] font-bold"><m.icon className="size-5 text-primary" /> Module {m.n}: {m.title} <span className="text-sm font-normal text-muted-foreground tabular-nums">{vids.length}</span></h2>
                 <a href={"#" + m.id} className="flex items-center gap-1 text-sm font-medium text-primary hover:underline">Open module <ArrowRight className="size-3.5" /></a>
               </div>
               {asRows ? (
@@ -140,7 +140,7 @@ export function GlossaryPage() {
         <div className="space-y-10">
           {groups.map(([c, items]) => (
             <section key={c} id={"g-" + c} className="scroll-mt-32">
-              <h2 className="mb-4 text-2xl font-semibold text-primary">{c}</h2>
+              <h2 className="mb-4 text-3xl font-bold text-primary">{c}</h2>
               <dl className="grid gap-3 md:grid-cols-2">
                 {items.map((g) => {
                   const m = moduleById[g.moduleId]
@@ -199,7 +199,7 @@ export function ProgressPage() {
           </div>
         </div>
 
-        <h2 className="mt-12 mb-4 text-xl font-semibold">By module</h2>
+        <h2 className="mt-12 mb-4 text-[1.35rem] font-bold">By module</h2>
         <div className="overflow-hidden rounded-2xl border bg-card">
           {modules.map((m) => {
             const md = m.lessons.filter((l) => done.has(l.id)).length
@@ -220,7 +220,7 @@ export function ProgressPage() {
 
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           <section>
-            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold"><Bookmark className="size-5 text-primary" /> Bookmarks</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-[1.35rem] font-bold"><Bookmark className="size-5 text-primary" /> Bookmarks</h2>
             {marked.length ? (
               <ul className="overflow-hidden rounded-2xl border bg-card">
                 {marked.map((l) => (
@@ -241,7 +241,7 @@ export function ProgressPage() {
             )}
           </section>
           <section>
-            <h2 className="mb-4 flex items-center gap-2 text-xl font-semibold"><NotebookPen className="size-5 text-primary" /> My notes</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-[1.35rem] font-bold"><NotebookPen className="size-5 text-primary" /> My notes</h2>
             {noted.length ? (
               <ul className="space-y-3">
                 {noted.map(([id, n]) => {

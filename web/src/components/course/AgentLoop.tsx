@@ -54,7 +54,7 @@ export function AgentLoop({ className }: { className?: string }) {
       </div>
 
       {/* centre terminal */}
-      <div className="absolute inset-[22%] flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0c1222] text-[#d6dcef] shadow-[0_30px_60px_-30px_rgba(15,30,90,.7)]">
+      <div className="absolute inset-[20%] flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0c1222] text-[#d6dcef] shadow-[0_30px_60px_-30px_rgba(15,30,90,.7)]">
         <div className="flex items-center gap-1.5 border-b border-white/10 bg-[#141b2f] px-3 py-2">
           <i className="size-2 rounded-full bg-[#ff6058]" />
           <i className="size-2 rounded-full bg-[#ffbd2e]" />
@@ -74,7 +74,7 @@ export function AgentLoop({ className }: { className?: string }) {
             </motion.p>
           ))}
           <p className="mt-auto text-[#8b93b3]">
-            {steps[i].label.toLowerCase()}…<span className="caret ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 bg-[#d6dcef]" />
+            {steps[i].label.toLowerCase()}…<span className="caret ml-0.5 inline-block h-3 w-1.5 translate-y-0.5 rounded-[1px] bg-[#fbb13c]" />
           </p>
         </div>
       </div>

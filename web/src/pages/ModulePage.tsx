@@ -41,7 +41,7 @@ export function ModulePage({ m }: { m: Module }) {
               <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_var(--brand)]"><m.icon className="size-5" /></span>
               <Badge variant="outline" className="rounded-full">Module {m.n} of {modules.length}</Badge>
             </div>
-            <h1 className="mt-4 text-4xl font-semibold tracking-tight md:text-5xl">{m.title}</h1>
+            <h1 className="mt-5 text-[2.6rem] leading-[1.02] font-bold text-balance md:text-[3.6rem]">{m.title}</h1>
             <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{x?.summary ?? m.blurb}</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5"><BookOpen className="size-4" /> {m.lessons.length} lessons</span>
