@@ -22,11 +22,10 @@ export function Logo() {
   return (
     <a href="#" aria-label="Agentic Coding with Claude Code, home" className="flex shrink-0 items-center gap-2.5">
       <svg viewBox="0 0 256 256" className="size-8 shrink-0 drop-shadow-[0_6px_10px_rgb(34_88_229/0.35)]" aria-hidden="true">
+        {/* "A" for Agentic, with a text cursor as its crossbar (brand/final/tile-small.svg) */}
         <rect width="256" height="256" rx="60" fill="#2258e5" />
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="26">
-          <path stroke="#fbb13c" d="M84 58L168 106.5L103.3 143.85" />
-          <path stroke="#fff" d="M84 186V58" />
-        </g>
+        <path fill="none" stroke="#fff" strokeWidth="36" strokeLinecap="round" strokeLinejoin="round" d="M68 200L128 56L188 200" />
+        <rect x="108" y="156" width="40" height="30" rx="6" fill="#fbb13c" />
       </svg>
       <span className="flex flex-col leading-none">
         <span className="text-[15px] font-semibold tracking-tight whitespace-nowrap">Agentic Coding</span>
